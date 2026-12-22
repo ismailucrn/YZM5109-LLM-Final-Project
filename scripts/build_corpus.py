@@ -26,7 +26,8 @@ AYLAR = "Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kası
 SAAT = re.compile(r"^(\d{2})[.:](\d{2})\s*[-–]\s*(\d{2})[-.:](\d{2})$")
 DERS_KODU = re.compile(r"^[A-ZÇĞİÖŞÜ]{3}\s?\d{4}")
 WS = re.compile(r"\s+")
-CALENDAR_DATES = {"takvim-lisans-2026-2027": "2026-06-25"}  # Senato karari tarihi, dosyanin basliginda
+DATES = {"takvim-lisans-2026-2027": "2026-06-25",   # Senato karari tarihi, dosyanin basliginda
+         "yonetmelik-lisansustu": "2024-09-02"}      # Resmi Gazete tarihi
 
 
 def clean(text):
@@ -382,8 +383,14 @@ def is_html(path):
 
 
 def html_doc_text(path):
-    soup = BeautifulSoup(path.read_bytes().decode("utf-16"), "html.parser")
-    return block_text(soup.body or soup)
+    data = path.read_bytes()
+    if path.suffix != ".htm":
+        soup = BeautifulSoup(data.decode("utf-16"), "html.parser")
+        return block_text(soup.body or soup)
+    # Resmi Gazete sayfasi: yonetmelik, kurum adindan sonra baslar
+    body = BeautifulSoup(data.decode("cp1254", "ignore"), "html.parser").body
+    text = "\n".join(one_line(p.get_text()) for p in body.find_all("p"))
+    return re.sub(r"\n{2,}", "\n", text[text.index("Üniversitesinden:"):].partition("\n")[2]).strip()
 
 
 def docx_revision(path):
@@ -403,7 +410,7 @@ def block_text(el, empty=""):
         c.extract()
     for node in el.find_all(string=True):  # kaynak koddaki satir sonlari anlam tasimaz
         node.replace_with(re.sub(r"\s+", " ", node))
-    for bad in el.select("script,style,img,i,nav,.share-buttons,.print-none,.content-footer"):
+    for bad in el.select("script,style,img,i.ytu-icon,nav,.share-buttons,.print-none,.content-footer"):
         bad.decompose()
     for br in el.find_all("br"):
         br.replace_with("\n")
@@ -552,7 +559,7 @@ def main():
     src = {r["doc_id"]: r for r in csv.DictReader(open(here / "ytu_sources.csv", encoding="utf-8"))}
     tmp = Path(tempfile.mkdtemp())
     try:
-        files = {p.stem: p for p in sorted((raw / "mevzuat").glob("*")) if p.suffix in (".pdf", ".doc", ".docx", ".xlsx")}
+        files = {p.stem: p for p in sorted((raw / "mevzuat").glob("*")) if p.suffix in (".pdf", ".doc", ".docx", ".htm", ".xlsx")}
         old = [p for p in files.values() if p.suffix == ".doc" and not is_html(p)]
         if old:
             subprocess.run(["soffice", "--headless", "--convert-to", "docx", "--outdir", str(tmp), *map(str, old)],
@@ -561,10 +568,10 @@ def main():
             p = files.get(id)
             if p is None:
                 skipped.append((f"mevzuat/{id}", "dosya yok")); continue
-            html = p.suffix == ".doc" and is_html(p)
+            html = p.suffix == ".htm" or p.suffix == ".doc" and is_html(p)
             q = tmp / (id + ".docx") if p.suffix == ".doc" and not html else p
             text = calendar_text(p, "YTÜ " + meta["baslik"]) if p.suffix == ".xlsx" else html_doc_text(p) if html else pdf_text(q) if q.suffix == ".pdf" else docx_text(q)
-            tarih = docx_revision(q) if q.suffix == ".docx" else CALENDAR_DATES.get(id)
+            tarih = docx_revision(q) if q.suffix == ".docx" else DATES.get(id)
             if not tarih:
                 m = re.search(r"(\d{2})\.(\d{2})\.(20\d{2})", text[:300])
                 tarih = f"{m[3]}-{m[2]}-{m[1]}" if m else None

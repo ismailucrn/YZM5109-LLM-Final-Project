@@ -22,6 +22,7 @@ DIRT = {
     "kişisel e-posta (gmail vb.)": r"@(?:gmail|hotmail|outlook|yahoo)\.",
     "11 haneli kimlik numarası": r"(?<![\d+])[1-9]\d{10}(?!\d)",
 }
+SOURCE_GAPS = {"yo-014": {14}, "yo-098": {15}}  # resmi belgenin kendi numaralama hatalari
 
 
 def load(path):
@@ -53,7 +54,7 @@ def main():
     for d in (d for d in docs if d["guncel"] and d["kategori"] in ("yonetmelik", "yonerge")):
         found = {int(m[1]) for c in chunks if c["doc_id"] == d["id"] for m in [re.match(r".*#m(\d+)", c["chunk_id"])] if m}
         repealed = {int(x) for x in re.findall(r"(?i)madde (\d+)[^\n]{0,60}\((?:mülga|yürürlükten)", d["metin"])}
-        gaps = set(range(1, max(found, default=0) + 1)) - found - repealed
+        gaps = set(range(1, max(found, default=0) + 1)) - found - repealed - SOURCE_GAPS.get(d["id"], set())
         if gaps or not found:
             results.append((f"Madde numaraları kesintisiz: {d['baslik']}", max(found, default=0), sorted(gaps) or ["madde bulunamadı"]))
     results.append(("Diğer yönetmelik ve yönergelerde madde numaraları kesintisiz", sum(d["guncel"] and d["kategori"] in ("yonetmelik", "yonerge") for d in docs), []))
@@ -128,7 +129,9 @@ def main():
     out += [f"| {n} | {t} | {'geçti' if not b else f'{len(b)} sorun: ' + ', '.join(map(str, b[:5]))} |" for n, t, b in results]
     out += ["", "## Sınav haftası karşılaştırması", "",
             f"Güncel sınavların {weeks} tanesi akademik takvimdeki sınav haftalarıyla karşılaştırıldı. Hafta dışında kalanlar (hata değildir, bölüm böyle ilan etmiştir): "
-            + (", ".join(outside) or "yok") + ".", "", "## Metin aramasına girmeyen belgeler", "", "| Belge | Karar | Neden |", "|---|---|---|"]
+            + (", ".join(outside) or "yok") + ".", "", "## Kaynaktaki numara hataları", "",
+            "- YÖ-014'te 14. madde yoktur, numara 13'ten 15'e atlar.", "- YÖ-098'de 15. madde yanlışlıkla 13 diye numaralanmıştır (`yo-098#m13b`).",
+            "", "## Metin aramasına girmeyen belgeler", "", "| Belge | Karar | Neden |", "|---|---|---|"]
     out += [f"| {r['baslik']} | {r['karar']} | {r['neden']} |" for r in log if r["karar"] in ("cikar", "arsiv")]
     out += ["", "## Dosya özetleri (SHA-256)", ""]
     for p in (folder / "ytu_clean.jsonl", folder / "ytu_chunks.jsonl", hotpot / "questions.jsonl", hotpot / "corpus.jsonl"):

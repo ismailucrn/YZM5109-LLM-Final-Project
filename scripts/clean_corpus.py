@@ -184,8 +184,13 @@ def legal_sections(text):
         x = lines[i]
         if BOLUM.match(x):
             name = lines[i + 1] if i + 1 < len(lines) and not MADDE.match(lines[i + 1]) else ""
-            bolum = f"{x} {name}".strip()
             i += 2 if name else 1
+            # Iki satira bolunmus bolum adi
+            while name and i + 1 < len(lines) and not MADDE.match(lines[i]) and not MADDE.match(lines[i + 1]) and (
+                    re.search(r"(?:,| VE| ve)$", name) or name.isupper() and lines[i].isupper()):
+                name += " " + lines[i]
+                i += 1
+            bolum = f"{x} {name}".strip()
             continue
         m = MADDE.match(x)
         if m:
@@ -214,7 +219,13 @@ def legal_sections(text):
             cur["satir"].append(x)
         i += 1
     secs.append(cur)
-    return [(s["id"], s["ad"], "\n".join(s["satir"])) for s in secs if s["satir"]]
+    out = []
+    for s in secs:
+        part = re.sub(r"^(?:.*? BÖLÜM|BÖLÜM [IVX]+)\s*", "", s["bolum"])  # "ÜÇÜNCÜ BÖLÜM Çift Anadal" -> "Çift Anadal"
+        name = f"{part} > {s['ad']}" if part and s["id"] not in ("giris", "ek") else s["ad"]
+        if s["satir"]:
+            out.append((s["id"], name, "\n".join(s["satir"])))
+    return out
 
 
 def numbered_sections(text):

@@ -57,8 +57,8 @@ WHERE k.derslik = 'A015' AND p.gun = 'Pazartesi' AND p.guncel = 1 ORDER BY p.bas
 - **Servis dersleri** (MAT, FIZ, MDB, ATA, TDB): bölümün sınav programında derslik yazmaz. Bu sınavlarda `derslik` boş, `notlar` doludur.
 - **Bir kod, iki ders:** YZM2041, YZM3012, YZM4012 ve YZM4240 Bologna'da ikişer farklı derse verilmiş. `dersler.mufredatta = 1` olan güncel müfredattakidir. Birleştirmelerde koda değil `ders_id` alanına bakın.
 - **Eski dönemler** metin aramasında yoktur. Veritabanında `guncel = 0` ile durur.
-- **Kaynaktaki numara hataları:** YÖ-098'de 14. maddeden sonraki madde de "13" diye numaralanmıştır, kimliği `yo-098#m13b`.
-- **Alınmayanlar:** Aday adlarını içeren iki yüksek lisans sınıf listesi (birinde T.C. kimlik no sütunu var), yürürlükten kaldırılmış yönergeler ve öğrenci affı esasları. Lisansüstü yönetmeliğinin kendisi henüz yoktur, uygulama esasları (DD-051) vardır.
+- **Kaynaktaki numara hataları:** YÖ-098'de 14. maddeden sonraki madde de "13" diye numaralanmıştır, kimliği `yo-098#m13b`. YÖ-014'te 14. madde yoktur.
+- **Alınmayanlar:** Aday adlarını içeren iki yüksek lisans sınıf listesi (birinde T.C. kimlik no sütunu var), yürürlükten kaldırılmış yönergeler ve öğrenci affı esasları.
 
 ## Kaynaklar
 
