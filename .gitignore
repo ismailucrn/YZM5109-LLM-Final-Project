@@ -1,0 +1,6 @@
+# Veri depoya konmaz (depo herkese acik); scripts/ ile yeniden uretilir
+/data/*
+!/data/README.md
+
+.DS_Store
+__pycache__/
