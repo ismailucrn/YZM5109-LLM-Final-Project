@@ -12,7 +12,7 @@ fail=0
 
 get() { # url hedef
   [ -s "$2" ] && return 0
-  if curl -fsSLg --retry 2 -m 60 -o "$2.part" "$1"; then mv "$2.part" "$2"
+  if curl -fsSLg -A "Mozilla/5.0" --retry 2 -m 60 -o "$2.part" "$1"; then mv "$2.part" "$2"
   else rm -f "$2.part"; echo "HATA: $1"; fail=$((fail + 1)); fi
   sleep 0.3
 }
@@ -20,7 +20,7 @@ get() { # url hedef
 while IFS=, read -r id tur baslik url; do
   url="${url%$'\r'}"
   case "$url" in
-    *.pdf) ext=pdf ;; *.docx) ext=docx ;; *.doc) ext=doc ;; *) continue ;;
+    *.pdf) ext=pdf ;; *.htm) ext=htm ;; *.xlsx) ext=xlsx ;; *.docx) ext=docx ;; *.doc) ext=doc ;; *) continue ;;
   esac
   get "$url" "$MEV/$id.$ext"
 done < <(tail -n +2 scripts/ytu_sources.csv)
