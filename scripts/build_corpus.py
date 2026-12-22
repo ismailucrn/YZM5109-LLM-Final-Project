@@ -13,9 +13,11 @@ import sys
 import tempfile
 import zipfile
 from collections import Counter
+from datetime import date
 from pathlib import Path
 from urllib.parse import unquote, urljoin
 
+import openpyxl
 import pdfplumber
 from bs4 import BeautifulSoup, Comment
 
@@ -24,6 +26,7 @@ AYLAR = "Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kası
 SAAT = re.compile(r"^(\d{2})[.:](\d{2})\s*[-–]\s*(\d{2})[-.:](\d{2})$")
 DERS_KODU = re.compile(r"^[A-ZÇĞİÖŞÜ]{3}\s?\d{4}")
 WS = re.compile(r"\s+")
+CALENDAR_DATES = {"takvim-lisans-2026-2027": "2026-06-25"}  # Senato karari tarihi, dosyanin basliginda
 
 
 def clean(text):
@@ -65,9 +68,15 @@ def day_label(chars):
     return exact[0] if exact else None
 
 
+def is_red(word):
+    """Ders programlarinda uygulama ve laboratuvar saatleri kirmizi yazilir."""
+    c = word["non_stroking_color"]
+    return c is not None and len(c) == 3 and c[0] > 0.8 and max(c[1:]) < 0.2
+
+
 def timetable(page):
     """Izgara biciminde programi 'gun, saat, sinif: ders / ogretim uyesi / derslik' satirlarina cevirir."""
-    words = page.extract_words(x_tolerance_ratio=0.15, y_tolerance=1)
+    words = page.extract_words(x_tolerance_ratio=0.15, y_tolerance=1, extra_attrs=["non_stroking_color"])
     heads = [w for w in words if lower_tr(w["text"]) == "saat"]
     if not heads or sum(bool(SAAT.match(w["text"])) for w in words) < 10:
         return None
@@ -160,10 +169,11 @@ def timetable(page):
                 elif touching and not new_course:
                     last["end"] = i; last["texts"].append(text)
                 else:
-                    blocks.append({"start": i, "end": i, "texts": [text]})
+                    blocks.append({"start": i, "end": i, "texts": [text], "red": all(is_red(w) for w in ws)})
             for b in blocks:
                 a, z = col["track"][b["start"]], col["track"][b["end"]]
-                out.append((di, a["start"], f"{labels[di] or '?'} {a['start']}-{z['end']}{col['text']}: " + " / ".join(b["texts"])))
+                out.append((di, a["start"], f"{labels[di] or '?'} {a['start']}-{z['end']}{col['text']}: " + " / ".join(b["texts"])
+                            + (" [uygulama/laboratuvar]" if b["red"] else "")))
     out.sort(key=lambda x: (x[0], x[1]))
     lines = [x[2] for x in out]
     empty = [l or "?" for k, l in enumerate(labels) if not any(x[0] == k for x in out)]
@@ -185,23 +195,28 @@ def table_text(rows):
         cells = [c for c in cells if c]
         if not cells:
             continue
-        if len(r) == 1:
+        if len(r) >= 3 and len(cells) == 1 and not one_line(r[0]) and lines and " | " in lines[-1]:
+            lines[-1] += " " + cells[0]  # ust satirdaki hucrenin devami
+        elif len(r) == 1:
             lines.append(clean(r[0]))
         else:
             lines.append(" | ".join(cells))
     return "\n".join(lines)
 
 
-def calendar_rows(rows):
-    """Akademik takvim: her satir tek basina anlasilir olsun."""
-    out = []
-    for r in rows[1:]:
-        d = [one_line(c) for c in r]
-        if len(d) == 6 and d[4]:
-            out.append(f"{d[4]}: {d[1]}. {d[5]} (Dönem: {d[0]})")
-        elif any(d):
-            out.append(" | ".join(x for x in d if x))
-    return "\n".join(out)
+def real_table(tb):
+    """Renkli vurgu kutulari da tablo gibi gorunur; gercek tabloda en az iki satirda iki dolu hucre vardir."""
+    return sum(sum(bool(one_line(c)) for c in r) >= 2 for r in tb.extract()) >= 2
+
+
+def text_between(page, tables, top, bottom):
+    """Tablolarin disinda kalan metin. Sayfa kirpilmaz, cunku kirpma satir ortasindan harf kesiyor."""
+    def keep(o):
+        if o["object_type"] != "char":
+            return True
+        y, x = (o["top"] + o["bottom"]) / 2, (o["x0"] + o["x1"]) / 2
+        return top <= y < bottom and not any(b[0] <= x <= b[2] and b[1] <= y <= b[3] for b in (t.bbox for t in tables))
+    return page.filter(keep).extract_text() or ""
 
 
 def cap_rows(rows):
@@ -224,11 +239,11 @@ def cap_rows(rows):
 def pdf_text(path):
     parts = []
     with pdfplumber.open(path) as pdf:
-        for page in pdf.pages:
+        for number, page in enumerate(pdf.pages, 1):
             t = timetable(page)
             if t:
                 parts.append(t); continue
-            tables = page.find_tables()
+            tables = [t for t in page.find_tables() if real_table(t)]
             if "staj-takvimi" in path.name:  # takvim izgarasi yerine alttaki tarih listesi
                 full = page.extract_text()
                 lines = [re.sub(r"^(?:[A-ZİI] )?(?=\d)", "", x) for x in full.split("\n")]
@@ -237,26 +252,120 @@ def pdf_text(path):
                 continue
             pos = 0
             for tb in sorted(tables, key=lambda t: t.bbox[1]):
-                x0, top, x1, bot = tb.bbox
-                if top > pos + 1:
-                    parts.append(page.crop((0, pos, page.width, min(top, page.height))).extract_text() or "")
+                parts.append(text_between(page, tables, pos, tb.bbox[1]))
                 rows = tb.extract()
                 width = max(len(r) for r in rows)
-                if "takvim-lisans" in path.name:
-                    parts.append(calendar_rows(rows))
-                elif "cap-protokolu" in path.name and width == 22:
+                if "cap-protokolu" in path.name and width == 22:
                     parts.append(cap_rows(rows))
                 else:
                     parts.append(table_text(rows))
-                pos = max(pos, bot)
-            if pos < page.height - 1:
-                parts.append(page.crop((0, max(pos, 0), page.width, page.height)).extract_text() or "")
+                pos = max(pos, tb.bbox[3])
+            rest = text_between(page, tables, pos, page.height)
+            parts.append(re.sub(rf"\n\s*{number}\s*$", "", rest))  # sayfa no
     text = clean("\n".join(parts))
     text = re.sub(r"(?m)^.*\.{6,}\s*\d+$\n?", "", text)            # icindekiler
     text = re.sub(r"(?m)^(?:Sayfa:? ?)?\d+ ?/ ?\d+$\n?", "", text)  # sayfa no
-    text = re.sub(r"(?m)^Doküman No:.*Sayfa:? ?\d+ ?/ ?\d+$\n?|^Sayfa \d+ / \d+.*$\n?", "", text)
+    text = re.sub(r"(?m)^Doküman No:.*(?:Sayfa:? ?\d+ ?/ ?\d+|Revizyon No: ?\d+ \d+)$\n?|^Sayfa \d+ / \d+.*$\n?", "", text)
     text = re.sub(r"(?m)^İÇİNDEKİLER\n(?:(?!YILDIZ TEKNİK).*\n){0,6}?(?=YILDIZ TEKNİK)|^İçindekiler\n", "", text)
     return clean(text)
+
+
+# ---------- Akademik takvim (xlsx) ----------
+
+def tr_date(d):
+    return f"{d.day} {AYLAR[d.month - 1]} {d.year} {GUNLER[d.weekday()]}"
+
+
+def date_range(value):
+    """'28 Aralık 2026-07 Ocak 2027', '16-21 Kasım 2026' veya Excel tarihi -> (baslangic, bitis)."""
+    if hasattr(value, "year"):
+        return (value.date(),) * 2
+    m = re.fullmatch(r"(\d{1,2})(?: (\w+))?(?: (\d{4}))? ?- ?(\d{1,2}) (\w+) (\d{4})", one_line(str(value)))
+    if not m:
+        return None
+    end = date(int(m[6]), AYLAR.index(m[5]) + 1, int(m[4]))
+    return date(int(m[3] or m[6]), AYLAR.index(m[2] or m[5]) + 1, int(m[1])), end
+
+
+def calendar_events(path):
+    """Takvim dosyasindaki olaylar, tarih sirasiyla. Gizli sayfalar eski yillara ait, alinmaz."""
+    events, year = [], re.search(r"\d{4}-\d{4}", path.stem)[0]
+    for ws in openpyxl.load_workbook(path, data_only=True).worksheets:
+        if ws.sheet_state != "visible" or ws.title.startswith("Tatiller"):  # tatiller ders sayfasinda da var
+            continue
+        rows = [[c.value for c in r] for r in ws.iter_rows()]
+        if "lisansustu" in path.name:
+            events += [e for e in graduate_events(rows) if e not in events]
+            continue
+        transfer, term, group = "GEÇİŞ" in ws.title, None, None
+        for r in rows[2:]:
+            span = date_range(r[4]) if r[4] else None
+            if not span:
+                if any(r):
+                    raise ValueError(f"takvim satiri okunamadi: {r}")
+                continue
+            if transfer:
+                term, group = one_line(r[0]) or term, one_line(r[1]) or group
+                name, donem = one_line(r[2]), f"{year} Güz" if "GÜZ" in term else f"{year} Bahar"
+            else:
+                m = re.match(r"(\d{4}-\d{4})? ?(Güz|Bahar)", one_line(r[0]))
+                name, donem = one_line(r[1]), f"{m[1] or year} {m[2]}"
+            holiday = not transfer and "Tatil" in " ".join(str(x) for x in r[:4])
+            note = one_line(r[5])
+            if holiday or re.fullmatch(r"(Güz|Bahar) Yarıyılı", name) or lower_tr(note) == lower_tr(name):
+                name, note = note, ""
+            events.append({"donem": donem, "kategori": "tatil" if holiday else "gecis-basvuru" if transfer else "ders-sinav",
+                           "grup": group if transfer else "", "etkinlik": name, "baslangic": span[0], "bitis": span[1],
+                           "aciklama": note})
+    order = {k: i for i, k in enumerate(dict.fromkeys((e["donem"], e["grup"]) for e in events))}
+    return sorted(events, key=lambda e: (order[e["donem"], e["grup"]], e["baslangic"]))
+
+
+def graduate_events(rows):
+    """Lisansustu takvimde baslangic ve bitis ayri satirlarda; tek olayda birlestirilir."""
+    out, open_, year, term, month = [], {}, None, None, None
+    for r in rows:
+        r = [one_line(str(x)) if x is not None else "" for x in r] + [""] * 5
+        m = re.match(r"(\d{4})-(\d{4}) (Güz|Bahar) Dönemi", r[1])
+        if m:
+            year, term, month = (int(m[1]), int(m[2])), f"{m[1]}-{m[2]} {m[3]}", None
+            continue
+        m = re.match(r"Özel öğrenciler için başvuru tarihleri: ([\d.]+)-([\d.]+) (.*)", r[1])
+        if m:
+            a, b = (date(*map(int, reversed(x.split(".")))) for x in m.groups()[:2])
+            out.append({"donem": term, "kategori": "ders-sinav", "grup": "", "etkinlik": "Özel öğrenci başvuruları", "baslangic": a, "bitis": b,
+                        "aciklama": re.sub(r"^tarihleri arasında yapılmalıdır\. ?", "", m[3])})
+            continue
+        if not r[2].isdigit() or not year:
+            continue
+        month = AYLAR.index(r[1]) + 1 if r[1] else month
+        d = date(year[0] if month >= 9 else year[1], month, int(r[2]))
+        if GUNLER[d.weekday()] != r[3]:
+            raise ValueError(f"takvimde gun uyusmuyor: {d} {r[3]}")
+        name = r[4].replace("Ders Ekle Bitiş", "Ders Ekleme Bitiş")
+        m = re.match(r"(.*) (Başlangıç|Bitiş)$", name)
+        if m and m[2] == "Bitiş":
+            open_.pop(m[1])["bitis"] = d
+            continue
+        e = {"donem": term, "kategori": "ders-sinav", "grup": "", "etkinlik": m[1] if m else name, "baslangic": d, "bitis": d, "aciklama": ""}
+        if m:
+            open_[m[1]] = e
+        out.append(e)
+    assert not open_, open_
+    return out
+
+
+def calendar_text(path, title):
+    lines, last = [title], None
+    for e in calendar_events(path):
+        if (e["donem"], e["grup"]) != last:
+            last = e["donem"], e["grup"]
+            lines += ["", f"{e['donem']} yarıyılı: {e['grup'] or 'ders ve sınav takvimi'}"]
+        a, b = e["baslangic"], e["bitis"]
+        when = tr_date(a) if a == b else f"{tr_date(a)} - {tr_date(b)}"
+        lines.append(f"{when}: {e['etkinlik']}" + (" (resmî tatil)" if e["kategori"] == "tatil" else "")
+                     + (f". {e['aciklama']}" if e["aciklama"] else ""))
+    return "\n".join(lines)
 
 
 # ---------- Word ----------
@@ -330,7 +439,7 @@ def web_page(path):
     col = main.select_one(".col-lg-9") or main
     text = re.sub(r"(?m)^(Geri|Paylaş|Önceki|Sonraki)$\n?", "", block_text(col))
     if "Link kopyalandı!" in text:  # haber sayfasi: paylasim dugmeleri ve diger haber basliklari
-        text = re.split(r"(?m)^Önceki Haber", text)[0]
+        text = re.split(r"(?m)^(?:Önceki|Sonraki) Haber", text)[0]
         m = re.search(r"(\d{1,2}) (\w+) (20\d{2}) \w+ \d{2}:\d{2}", text)
         if m and m[2] in AYLAR:
             date = f"{m[3]}-{AYLAR.index(m[2]) + 1:02d}-{int(m[1]):02d}"
@@ -394,7 +503,8 @@ def course(path, url):
             break
     if lists and lists[0] not in text_all:
         extra = ["Ders öğrenim çıktıları:"] + [f"- {x}" for x in lists] + extra
-    return f"{code} {name}", clean("\n".join(lines + extra)), info
+    text = re.sub(r"(?m)^- PÇ-\d+$\n?", "", "\n".join(lines + extra) + "\n")  # yalnizca cikti numaralari
+    return f"{code} {name}", clean(text), info
 
 
 def program(path):
@@ -442,7 +552,7 @@ def main():
     src = {r["doc_id"]: r for r in csv.DictReader(open(here / "ytu_sources.csv", encoding="utf-8"))}
     tmp = Path(tempfile.mkdtemp())
     try:
-        files = {p.stem: p for p in sorted((raw / "mevzuat").glob("*")) if p.suffix in (".pdf", ".doc", ".docx")}
+        files = {p.stem: p for p in sorted((raw / "mevzuat").glob("*")) if p.suffix in (".pdf", ".doc", ".docx", ".xlsx")}
         old = [p for p in files.values() if p.suffix == ".doc" and not is_html(p)]
         if old:
             subprocess.run(["soffice", "--headless", "--convert-to", "docx", "--outdir", str(tmp), *map(str, old)],
@@ -453,8 +563,8 @@ def main():
                 skipped.append((f"mevzuat/{id}", "dosya yok")); continue
             html = p.suffix == ".doc" and is_html(p)
             q = tmp / (id + ".docx") if p.suffix == ".doc" and not html else p
-            text = html_doc_text(p) if html else pdf_text(q) if q.suffix == ".pdf" else docx_text(q)
-            tarih = docx_revision(q) if q.suffix == ".docx" else None
+            text = calendar_text(p, "YTÜ " + meta["baslik"]) if p.suffix == ".xlsx" else html_doc_text(p) if html else pdf_text(q) if q.suffix == ".pdf" else docx_text(q)
+            tarih = docx_revision(q) if q.suffix == ".docx" else CALENDAR_DATES.get(id)
             if not tarih:
                 m = re.search(r"(\d{2})\.(\d{2})\.(20\d{2})", text[:300])
                 tarih = f"{m[3]}-{m[2]}-{m[1]}" if m else None

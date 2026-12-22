@@ -2,3 +2,4 @@ pdfplumber
 beautifulsoup4
 requests
 pyarrow
+openpyxl

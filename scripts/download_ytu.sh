@@ -20,7 +20,7 @@ get() { # url hedef
 while IFS=, read -r id tur baslik url; do
   url="${url%$'\r'}"
   case "$url" in
-    *.pdf) ext=pdf ;; *.docx) ext=docx ;; *.doc) ext=doc ;; *) continue ;;
+    *.pdf) ext=pdf ;; *.xlsx) ext=xlsx ;; *.docx) ext=docx ;; *.doc) ext=doc ;; *) continue ;;
   esac
   get "$url" "$MEV/$id.$ext"
 done < <(tail -n +2 scripts/ytu_sources.csv)
