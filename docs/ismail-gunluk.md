@@ -27,7 +27,7 @@ Kurulum ve komutlar: [README.md](../README.md).
 - **Parça kimlikleri sabittir.** Soruların kanıtları `chunk_id` ile yazılacak (ör. `yo-098#m12`). `scripts/clean_corpus.py` içindeki bölme kuralları değişirse bu bağlar kopar.
 - **Model, embedding ve veri üç sistemde aynıdır.** Yeni sistemler `load_retriever`, `LLM` ve `rag/prompts.py` üzerinden çalışmalı, kendi kopyalarını kurmamalı.
 - **Veri dosyaları depoya konmaz.** `.gitignore` `data/` klasörünü dışarıda tutar. Veri betiklerle üretilir.
-- **Ekipte herkes aynı veri sürümünü kullanmalı.** Site sonradan değişirse betikler farklı parçalar üretebilir. En güvenlisi, hazır dosyaları (`ytu-temiz-veri-v1.zip`) İsmail'den alıp `data/` altına açmaktır. Kontrol: `shasum -a 256 data/processed/ytu_chunks.jsonl` şunu vermeli: `8310e0144025e0f0951abd01338563f8e09c1bca76529310c92564c14c158294`
+- **Ekipte herkes aynı veri sürümünü kullanmalı.** Site sonradan değişirse betikler farklı parçalar üretebilir. En güvenlisi, hazır dosyaları (`ytu-temiz-veri-v1.zip`) İsmail'den alıp depo kökünde açmaktır, dosyalar `data/` altına yerleşir. Kontrol: `shasum -a 256 data/processed/ytu_chunks.jsonl` şunu vermeli: `8310e0144025e0f0951abd01338563f8e09c1bca76529310c92564c14c158294`
 - **Test sorularını insanlar yazar.** `scripts/deneme_sorulari.jsonl` Claude tarafından yazıldı, yalnızca aramayı denemek içindir. YTÜ-RAG-QA setine katılmaz.
 - **Talimat (prompt) yalnızca dev sorularıyla ayarlanır,** test sorularıyla değil.
 
