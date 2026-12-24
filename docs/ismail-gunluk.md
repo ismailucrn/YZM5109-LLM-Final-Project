@@ -2,7 +2,7 @@
 
 Ekip arkadaşları ve onların agent'ları için: `ismail` branch'inde ne yapıldı, neden öyle yapıldı, ne eksik. Kod değiştirmeden önce "Şu anki durum" ve "Uyulması gerekenler" bölümlerini okuyun.
 
-**Nasıl tutulur:** `ismail` branch'ine giren her iş, aynı commit'te günlüğe bir kayıt ekler (en yeni üstte) ve değiştiyse ilk üç bölümü günceller. Depo herkese açıktır: buraya veri, kişisel bilgi veya anahtar yazılmaz.
+**Nasıl tutulur:** `ismail` branch'inde her adım ayrı commit edilir ve aynı commit'te günlüğe yazılır (en yeni üstte) ve değiştiyse ilk üç bölümü günceller. Depo herkese açıktır: buraya veri, kişisel bilgi veya anahtar yazılmaz.
 
 ## Şu anki durum
 
@@ -43,7 +43,8 @@ Kurulum ve komutlar: [README.md](../README.md).
 ### 24 Aralık 2026: Tek branch ve bu günlük
 
 - İsmail'in işi artık tek branch'te toplanıyor: `ismail`. Her iş için ayrı branch açılmıyor.
-- PR 3'teki iş bu branch'e taşındı.
+- PR 3'teki iş bu branch'e taşındı, yerine PR 4 açıldı.
+- İşi `main` veya `ismail` içinde olan iki eski branch GitHub'dan silindi: `claude/project-thread-9rwqb0` ve `claude/project-thread-f686y2`.
 
 ### 24 Aralık 2026: Ortak metin araması ve Naive RAG
 
