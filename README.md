@@ -54,7 +54,16 @@ python scripts/eval_search.py --contextual                    # bağlamsız ve b
 python -m rag.naive --contextual "Final için mazeret sınavı var mı?"
 ```
 
-- Veri: `data/processed/ytu_chunks_contextual.jsonl`. `ytu_chunks.jsonl` ile aynı satırlar ve ek olarak `baglam` alanı. İsmail'den alınır (`ytu-baglamli-veri-v1.zip`, depo kökünde açılır).
+İlk ölçüm (42 deneme sorusu, multilingual-e5-large, doğru parçanın ilk k sonuçta bulunma oranı, %):
+
+| YTÜ indeksi | @1 | @3 | @5 | @10 | @20 |
+|---|---|---|---|---|---|
+| Bağlamsız (varsayılan) | 64,3 | 85,7 | 92,9 | 100 | 100 |
+| Bağlamlı | 66,7 | 90,5 | 92,9 | 97,6 | 100 |
+
+Belirgin bir fark yok: 27 soruda doğru parçanın sırası aynı, 8'inde daha iyi, 7'sinde daha kötü.
+
+- Veri: `data/processed/ytu_chunks_contextual.jsonl`. `ytu_chunks.jsonl` ile aynı satırlar ve ek olarak `baglam` alanı. İsmail'den alınır (`ytu-baglamli-veri-v1.zip`, depo kökünde açılır, iki hazır YTÜ indeksi de içindedir).
 - Bağlam yalnızca aramada kullanılır. Modele giden metin, parça kimlikleri ve parça sınırları değişmez.
 - Bağlamları Claude Haiku yazdı. Yeniden yazdırmak için: `python scripts/build_contexts.py hazirla`, her girdi dosyasını [talimatla](scripts/baglam_talimati.md) bir modele verin, `python scripts/build_contexts.py birlestir`. Her yazımda metinler biraz farklı çıkar, bu yüzden ekipte hazır dosyayı kullanın.
 

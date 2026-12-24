@@ -35,6 +35,7 @@ Kurulum ve komutlar: [README.md](../README.md).
 
 ## Açık konular
 
+- Contextual retrieval ana deneylerde açılsın mı? 42 deneme sorusunda belirgin fark çıkmadı. Elle yazılacak dev sorularıyla yeniden ölçülüp karar verilmeli.
 - vLLM için GPU nereden bulunacak? Belli değil. Kod başka bir OpenAI uyumlu sunucuyla da çalışır.
 - SQL aracı yalnızca Agentic RAG'de olduğu için SQL sorularında kazanması baştan bellidir. Öneri: SQL sorularının sonucunu ayrı raporlamak. Ekip karar vermedi.
 - Öneride "küçük sentetik veritabanı" yazıyor. Bizimki gerçek ders ve sınav verisi içeriyor, yalnızca derslik kapasiteleri uydurma. Ekip onaylamalı.
@@ -58,7 +59,17 @@ Kurulum ve komutlar: [README.md](../README.md).
 
 **Denetim**
 - 799 parçanın hepsinde bağlam var, hepsi birbirinden farklı. Bağlamlardaki sayılar belgeyle otomatik karşılaştırıldı, belgede olmayan sayı çıkmadı. Bütün metinler tek tek okunmadı.
-- Dosya kontrolü: `shasum -a 256 data/processed/ytu_chunks_contextual.jsonl` şunu vermeli: `90af98c0fe4e4bf9fc4acc18b281fbfdd4ce79b0892ab4bf6c3178ea13e872fc`
+**Ölçüm** (42 deneme sorusu, yalnızca arama, cevap kalitesi ölçülmedi)
+- Doğru parça ilk 5'te: ikisinde de %92,9. İlk 3'te: bağlamsız %85,7, bağlamlı %90,5. İlk 10'da: %100 ve %97,6. Tam tablo README'de.
+- Doğru parçanın sırası 8 soruda iyileşti, 7 soruda kötüleşti, 27 soruda aynı kaldı. Bu kadar soruyla bir kazanç gösterilemiyor, seçenek bu yüzden kapalı duruyor.
+- İyileşen örnek: "Diplomamı kaybettim" (6. sıradan 3.'ye). Kötüleşen örnekler: "Final sınavını kaçıran öğrenciye mazeret hakkı" (2'den 6'ya), "Azami sürem doldu ve tek dersim kaldı" (4'ten 11'e).
+- Olası nedenler (ayrıca denenmedi): parçaların başında belge ve madde adı zaten vardı. Bağlam metni uzattığı için e5'in 512 token sınırını aşan parça sayısı 47'den 108'e çıktı, bu parçaların sonu aramada görünmüyor.
+- Yöntemin asıl halinde BM25 de var. Bizde henüz BM25 yok, Advanced RAG'de eklenirse karşılaştırma tekrarlanmalı.
+- İndeksi bfloat16 ile kurup vektörleri de bfloat16'da normalize etmek sıralamayı değiştiriyor (ilk 5: %95,2). Buradaki sayılar fp32 ile, betiklerin varsayılanıyla alındı.
+
+**Dosyalar**
+- `shasum -a 256 data/processed/ytu_chunks_contextual.jsonl` şunu vermeli: `90af98c0fe4e4bf9fc4acc18b281fbfdd4ce79b0892ab4bf6c3178ea13e872fc`
+- `ytu-baglamli-veri-v1.zip`: bu dosya ve iki hazır YTÜ indeksi (bağlamsız ve bağlamlı). `ytu-temiz-veri-v1.zip` açıldıktan sonra depo kökünde açılır.
 
 ### 24 Aralık 2026: Tek branch ve bu günlük
 
