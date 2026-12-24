@@ -2,7 +2,7 @@
 
 Ekip arkadaşları ve onların agent'ları için: `ismail` branch'inde ne yapıldı, neden öyle yapıldı, ne eksik. Kod değiştirmeden önce "Şu anki durum" ve "Uyulması gerekenler" bölümlerini okuyun.
 
-**Nasıl tutulur:** `ismail` branch'inde her adım ayrı commit edilir ve aynı commit'te günlüğe yazılır (en yeni üstte) ve değiştiyse ilk üç bölümü günceller. Depo herkese açıktır: buraya veri, kişisel bilgi veya anahtar yazılmaz.
+**Nasıl tutulur:** `ismail` branch'inde her adım ayrı commit edilir ve aynı commit'te günlüğe yazılır (en yeni üstte). Durum, kurallar veya açık konular değiştiyse o bölümler de güncellenir. Depo herkese açıktır: buraya veri, kişisel bilgi veya anahtar yazılmaz.
 
 ## Şu anki durum
 
