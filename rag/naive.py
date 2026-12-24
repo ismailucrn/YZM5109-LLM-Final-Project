@@ -22,6 +22,7 @@ class NaiveRAG:
     def settings(self):
         e = self.retriever.embedder
         return {"system": self.name, "corpus": self.corpus, "k": self.k, "embedding": e.key, "embedding_device": e.device,
+                "contextual": self.retriever.contextual,
                 "llm": self.llm.settings}
 
     def answer(self, question):
@@ -52,12 +53,13 @@ def main():
     p.add_argument("--questions", help="id ve question alanları olan JSONL dosyası")
     p.add_argument("--out", help="kayıtların yazılacağı JSONL dosyası")
     p.add_argument("--limit", type=int)
+    p.add_argument("--contextual", action="store_true", help="bağlamlı indekste ara (contextual retrieval)")
     p.add_argument("--seed", type=int, default=0)
     args = p.parse_args()
     if bool(args.question) == bool(args.questions) or bool(args.questions) != bool(args.out):
         p.error("tek bir soru ya da --questions ile --out verin")
 
-    rag = NaiveRAG(load_retriever(args.corpus), LLM(seed=args.seed), args.corpus)
+    rag = NaiveRAG(load_retriever(args.corpus, contextual=args.contextual), LLM(seed=args.seed), args.corpus)
     if args.questions:
         run_questions(rag, args.questions, args.out, args.limit)
         return

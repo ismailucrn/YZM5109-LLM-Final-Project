@@ -104,3 +104,27 @@ def test_index_is_rejected_when_corpus_changes(tmp_path, monkeypatch):
     corpus.write_text(json.dumps({"chunk_id": "x#m1", "metin": "sınav"}) + "\n")
     with pytest.raises(SystemExit):
         search.load_retriever("ytu", "bge-m3", FakeEmbedder())
+
+
+def test_contextual_index_is_separate_and_leaves_model_text_unchanged(server, tmp_path, monkeypatch):
+    plain, contextual = tmp_path / "chunks.jsonl", tmp_path / "contextual.jsonl"
+    rows = [{"chunk_id": "x#m1", "metin": "rapor üç günde verilir"}, {"chunk_id": "x#m2", "metin": "staj"}]
+    write = lambda path, rows: path.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    write(plain, rows)
+    write(contextual, [{**rows[0], "baglam": "sınav mazereti"}, {**rows[1], "baglam": "staj süresi"}])
+    monkeypatch.setitem(search.CORPORA, "ytu", plain)
+    monkeypatch.setitem(search.CONTEXTUAL, "ytu", contextual)
+    monkeypatch.setattr(search, "INDEX_DIR", tmp_path / "index")
+    search.build_index("ytu", FakeEmbedder())
+    with pytest.raises(SystemExit):  # baglamsiz indeks baglamlinin yerine gecmez
+        search.load_retriever("ytu", "bge-m3", FakeEmbedder(), contextual=True)
+    search.build_index("ytu", FakeEmbedder(), contextual=True)
+    before = search.load_retriever("ytu", "bge-m3", FakeEmbedder()).search("sınav")[0]
+    after = search.load_retriever("ytu", "bge-m3", FakeEmbedder(), contextual=True)
+    hit = after.search("sınav")[0]
+    assert hit.chunk.id == "x#m1" and hit.score > before.score
+    run = NaiveRAG(after, LLM(server.url, "m"), k=1).answer("sınav")
+    assert "mazereti" not in run["steps"][1]["messages"][1]["content"]
+    write(plain, rows[:1])
+    with pytest.raises(SystemExit):  # veri degisti, baglamlar eski
+        search.build_index("ytu", FakeEmbedder(), contextual=True)

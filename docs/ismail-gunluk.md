@@ -14,6 +14,7 @@ Son güncelleme: 24 Aralık 2026
 | SQLite veritabanı (`ytu.db`) | Hazır | `scripts/build_db.py` |
 | Ortak metin araması | Hazır | `rag/search.py`, `rag/embedding.py` |
 | Ortak model istemcisi, talimat, kayıt | Hazır, vLLM ile denenmedi | `rag/llm.py`, `rag/prompts.py`, `rag/runs.py` |
+| Contextual retrieval | Hazır, varsayılan olarak kapalı | `scripts/build_contexts.py`, `rag/search.py` (`contextual=True`) |
 | Naive RAG | Hazır | `rag/naive.py` |
 | YTÜ-RAG-QA soruları (yaklaşık 200, elle) | Başlamadı | |
 | Ölçüm kodu (doğruluk, LLM judge) | Başlamadı | |
@@ -26,6 +27,7 @@ Kurulum ve komutlar: [README.md](../README.md).
 
 - **Parça kimlikleri sabittir.** Soruların kanıtları `chunk_id` ile yazılacak (ör. `yo-098#m12`). `scripts/clean_corpus.py` içindeki bölme kuralları değişirse bu bağlar kopar.
 - **Model, embedding ve veri üç sistemde aynıdır.** Yeni sistemler `load_retriever`, `LLM` ve `rag/prompts.py` üzerinden çalışmalı, kendi kopyalarını kurmamalı.
+- **Contextual retrieval açılacaksa üç sistemde birden açılır.** Yoksa farkın mimariden mi indeksten mi geldiği anlaşılmaz. Kayıtlardaki `contextual` alanı hangisinin kullanıldığını gösterir.
 - **Veri dosyaları depoya konmaz.** `.gitignore` `data/` klasörünü dışarıda tutar. Veri betiklerle üretilir.
 - **Ekipte herkes aynı veri sürümünü kullanmalı.** Site sonradan değişirse betikler farklı parçalar üretebilir. En güvenlisi, hazır dosyaları (`ytu-temiz-veri-v1.zip`) İsmail'den alıp depo kökünde açmaktır, dosyalar `data/` altına yerleşir. Kontrol: `shasum -a 256 data/processed/ytu_chunks.jsonl` şunu vermeli: `8310e0144025e0f0951abd01338563f8e09c1bca76529310c92564c14c158294`
 - **Test sorularını insanlar yazar.** `scripts/deneme_sorulari.jsonl` Claude tarafından yazıldı, yalnızca aramayı denemek içindir. YTÜ-RAG-QA setine katılmaz.
@@ -39,6 +41,24 @@ Kurulum ve komutlar: [README.md](../README.md).
 - YÖ-007, YÖ-014, YÖ-097, YÖ-103 ve DD-007'nin metni asıl belgeyle bire bir doğrulanamadı. Bunlardan soru yazarken asıl belgeye de bakın.
 
 ## Kayıtlar
+
+### 24 Aralık 2026: Contextual retrieval
+
+**Yapılan**
+- 799 YTÜ parçasının her birine 1-2 cümlelik Türkçe bağlam yazıldı (ortanca 29 kelime): `data/processed/ytu_chunks_contextual.jsonl`. Eski `ytu_chunks.jsonl` olduğu gibi duruyor.
+- Aramaya `contextual` seçeneği eklendi: `load_retriever("ytu", contextual=True)` ve betiklerde `--contextual`. Bağlamlı ve bağlamsız indeks ayrı klasörlerde. Kapalıyken arama eskisi gibi çalışır.
+- `scripts/eval_search.py --contextual` ikisini aynı sorularla yan yana ölçer.
+- Yeni test: bağlam modele giden metne karışmıyor, veri sürümü değişirse eski bağlamlar reddediliyor.
+
+**Kararlar**
+- Bağlamları Claude Haiku yazdı (Claude Code alt agent'ları, `haiku` seçeneği, 24 Aralık 2026). İsmail Haiku veya Sonnet istedi. Haiku seçildi: ilk 41 bağlam örneklenip okundu ve yeterli bulundu. API anahtarı veya ek ücretli servis kullanılmadı.
+- Talimat: `scripts/baglam_talimati.md`. Her model kendi belgelerinin tamamını okudu. Deneme soruları gösterilmedi.
+- Bağlam yalnızca aranan metne eklenir, cevap yazan modele gitmez. Parça kimlikleri değişmez, sorulara yazılan kanıtlar bozulmaz.
+- HotpotQA'ya eklenmedi: oradaki her paragraf zaten tek başına bir belge.
+
+**Denetim**
+- 799 parçanın hepsinde bağlam var, hepsi birbirinden farklı. Bağlamlardaki sayılar belgeyle otomatik karşılaştırıldı, belgede olmayan sayı çıkmadı. Bütün metinler tek tek okunmadı.
+- Dosya kontrolü: `shasum -a 256 data/processed/ytu_chunks_contextual.jsonl` şunu vermeli: `90af98c0fe4e4bf9fc4acc18b281fbfdd4ce79b0892ab4bf6c3178ea13e872fc`
 
 ### 24 Aralık 2026: Tek branch ve bu günlük
 
