@@ -59,6 +59,7 @@ Kurulum ve komutlar: [README.md](../README.md).
 
 **Denetim**
 - 799 parçanın hepsinde bağlam var, hepsi birbirinden farklı. Bağlamlardaki sayılar belgeyle otomatik karşılaştırıldı, belgede olmayan sayı çıkmadı. Bütün metinler tek tek okunmadı.
+
 **Ölçüm** (42 deneme sorusu, yalnızca arama, cevap kalitesi ölçülmedi)
 - Doğru parça ilk 5'te: ikisinde de %92,9. İlk 3'te: bağlamsız %85,7, bağlamlı %90,5. İlk 10'da: %100 ve %97,6. Tam tablo README'de.
 - Doğru parçanın sırası 8 soruda iyileşti, 7 soruda kötüleşti, 27 soruda aynı kaldı. Bu kadar soruyla bir kazanç gösterilemiyor, seçenek bu yüzden kapalı duruyor.
