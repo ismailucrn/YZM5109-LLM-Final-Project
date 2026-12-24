@@ -1,0 +1,42 @@
+{"id": "deneme-01", "question": "Hastalandığım için vizeye giremedim, raporum en az kaç günlük olmalı?", "evidence": ["dd-007#m1"]}
+{"id": "deneme-02", "question": "Babam sınav sabahı acilen hastaneye kaldırıldı, belgeyi kaç gün içinde vermem gerekiyor?", "evidence": ["dd-007#m2"]}
+{"id": "deneme-03", "question": "Sınava gelirken trafik kazası geçirirsem hangi belgeyi getirmeliyim?", "evidence": ["dd-007#m3"]}
+{"id": "deneme-04", "question": "Üniversite adına bir spor turnuvasına gittiğim için sınavı kaçırdım, ne sunmalıyım?", "evidence": ["dd-007#m5"]}
+{"id": "deneme-05", "question": "Final sınavını kaçıran öğrenciye mazeret hakkı veriliyor mu?", "evidence": ["yonetmelik-lisans#m30"]}
+{"id": "deneme-06", "question": "Tek dersi kalan öğrenci için bütünlemeden sonra yapılan sınav hangisi?", "evidence": ["yonetmelik-lisans#m30"]}
+{"id": "deneme-07", "question": "Derslere devam zorunluluğu yüzde kaç?", "evidence": ["yonetmelik-lisans#m24", "dd-007#m4"]}
+{"id": "deneme-08", "question": "Sınav notuma itiraz etmek istiyorum, kaç günüm var ve nereye başvuracağım?", "evidence": ["yonetmelik-lisans#m31", "dd-042#m1"]}
+{"id": "deneme-09", "question": "Okulu bir dönem dondurabilir miyim?", "evidence": ["yonetmelik-lisans#m35"]}
+{"id": "deneme-10", "question": "Kaç yıl harç yatırmazsam okuldan kaydım silinir?", "evidence": ["yonetmelik-lisans#m36"]}
+{"id": "deneme-11", "question": "Lisansı en fazla kaç yılda bitirmem gerekiyor?", "evidence": ["yo-096#m9", "yonetmelik-lisans#m17"]}
+{"id": "deneme-12", "question": "Azami sürem doldu ve tek dersim kaldı, okuldan atılır mıyım?", "evidence": ["yo-096#m11", "yo-096#m13", "yonetmelik-lisans#m17"]}
+{"id": "deneme-13", "question": "Bir dönemde en fazla kaç kredi ders alabilirim, ortalamam 3'ün üstünde?", "evidence": ["dd-125#m7-1"]}
+{"id": "deneme-14", "question": "İki dersim çakışıyor, ikisini birden seçebilir miyim?", "evidence": ["dd-125#m7-1"]}
+{"id": "deneme-15", "question": "Bölüm değiştirmek için ortalamam en az kaç olmalı?", "evidence": ["yo-098#m5-1"]}
+{"id": "deneme-16", "question": "ÇAP başvurusu için not ortalaması ve başarı sıralaması şartı nedir?", "evidence": ["yo-098#m11-1"]}
+{"id": "deneme-17", "question": "Çift anadal yaparken ana bölümümdeki ortalama düşerse ne olur?", "evidence": ["yo-098#m13b", "yo-098#m18"]}
+{"id": "deneme-18", "question": "Çift anadala en erken ve en geç hangi yarıyılda başvurulur?", "evidence": ["yo-098#m11-1"]}
+{"id": "deneme-19", "question": "Mühendislikte çift anadal kontenjanı nasıl belirleniyor?", "evidence": ["yo-098#m12"]}
+{"id": "deneme-20", "question": "Sınava yarım saat geç kalırsam içeri alınır mıyım?", "evidence": ["yo-075#m5-1"]}
+{"id": "deneme-21", "question": "Sınavda öğrenci kimliğim yanımda değilse ne olur?", "evidence": ["yo-075#m5-1"]}
+{"id": "deneme-22", "question": "Sınav başladıktan ne kadar sonra salondan çıkabilirim?", "evidence": ["yo-075#m5-2"]}
+{"id": "deneme-23", "question": "Stajımı ikiye bölebilir miyim, bir parça en az kaç gün olmalı?", "evidence": ["yo-103#m8"]}
+{"id": "deneme-24", "question": "Önceki üniversitemde yaptığım stajı saydırabilir miyim?", "evidence": ["yo-103#m19"]}
+{"id": "deneme-25", "question": "Stajda ücret alacak mıyım, ne zaman ödenir?", "evidence": ["yo-103#m15", "dosya-eefstajuygulamailkeleri#m14"]}
+{"id": "deneme-26", "question": "Yapay zeka mühendisliği öğrencileri toplam kaç iş günü staj yapıyor?", "evidence": ["web-53d372#b21"]}
+{"id": "deneme-27", "question": "Yaz okulunda bir dersin açılması için kaç öğrenci gerekiyor?", "evidence": ["yo-007#m10"]}
+{"id": "deneme-28", "question": "Yaz okulu kaç hafta sürüyor?", "evidence": ["yo-007#m7"]}
+{"id": "deneme-29", "question": "Diplomamı kaybettim, yenisini nasıl alırım?", "evidence": ["yo-119#m19-1"]}
+{"id": "deneme-30", "question": "Diplomamı benim yerime başkası teslim alabilir mi?", "evidence": ["yo-119#m18-1"]}
+{"id": "deneme-31", "question": "İlk diploma için para ödeniyor mu?", "evidence": ["yo-119#m24"]}
+{"id": "deneme-32", "question": "Bitirme projesinin jürisi kaç kişiden oluşur?", "evidence": ["dd-022#m5"]}
+{"id": "deneme-33", "question": "Bitirme çalışmasını grup halinde yapabilir miyiz?", "evidence": ["dd-022#m3"]}
+{"id": "deneme-34", "question": "Tezli yüksek lisans en fazla kaç dönemde bitirilmeli?", "evidence": ["yonetmelik-lisansustu#m8"]}
+{"id": "deneme-35", "question": "Doktora yeterlik sınavına kaç kez girilebilir?", "evidence": ["yonetmelik-lisansustu#m20"]}
+{"id": "deneme-36", "question": "Doktora tez jürisinde kaç kişi olur?", "evidence": ["yonetmelik-lisansustu#m23"]}
+{"id": "deneme-37", "question": "Yüksek lisansta seminer dersini geçmek için en az hangi notu almalıyım?", "evidence": ["dd-051#m22"]}
+{"id": "deneme-38", "question": "2026-2027 güz final sınavları hangi tarihler arasında?", "evidence": ["takvim-lisans-2026-2027#b1-4"]}
+{"id": "deneme-39", "question": "Bahar dönemi ders kayıtları ne zaman, üçüncü sınıflar hangi gün?", "evidence": ["takvim-lisans-2026-2027#b2-1"]}
+{"id": "deneme-40", "question": "Davutpaşa kampüsüne hangi otobüs ve metroyla gidilir?", "evidence": ["web-53d372#b16"]}
+{"id": "deneme-41", "question": "Yapay zeka bölümünde dersler İngilizce mi, hazırlık okumak zorunlu mu?", "evidence": ["web-53d372#b12", "web-53d372#b23"]}
+{"id": "deneme-42", "question": "Özel öğrenci olarak YTÜ'den ders alan biri kampüse nasıl girer?", "evidence": ["yo-014#m7"]}

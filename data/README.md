@@ -1,6 +1,6 @@
 # Veri
 
-Ham veri 22 Aralık 2026'da indirildi ve aynı gün temizlenip parçalara bölündü ve veritabanına aktarıldı. İndeksleme (embedding) yapılmadı.
+Ham veri 22 Aralık 2026'da indirildi ve aynı gün temizlenip parçalara bölündü ve veritabanına aktarıldı. İndeksleme için: `python scripts/build_index.py`.
 
 **Veri dosyaları bu depoda yoktur**, çünkü depo herkese açık. Aşağıdaki "Yeniden üretme" adımlarıyla indirilir. Site içeriği değişmişse sayılar burada yazanlardan farklı çıkabilir.
 

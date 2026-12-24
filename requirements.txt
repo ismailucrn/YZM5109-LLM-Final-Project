@@ -1,0 +1,4 @@
+numpy
+openai>=2
+sentence-transformers>=5
+pytest
