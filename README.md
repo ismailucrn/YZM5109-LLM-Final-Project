@@ -4,6 +4,8 @@ Naive, Advanced ve Agentic RAG'in YTÜ belgeleri ve HotpotQA üzerinde karşıla
 
 Şu an hazır olanlar: veri betikleri ([data/README.md](data/README.md)), ortak metin araması ve Naive RAG.
 
+**Projeye yeni katılanlar ve agent'lar:** önce [İsmail'in çalışma günlüğünü](docs/ismail-gunluk.md) okuyun. Ne yapıldığı, alınan kararlar ve uyulması gereken kurallar orada.
+
 ## Kurulum
 
 ```bash
