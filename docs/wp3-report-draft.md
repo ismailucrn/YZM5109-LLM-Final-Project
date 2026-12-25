@@ -56,7 +56,7 @@ Wrong answers by exact match over three seeds (540 runs per system):
 
 In seed 0, 19 questions were correct only with Naive RAG. In eight of them Advanced RAG had dropped a supporting paragraph, for example the one needed to answer "What summit is located in the county who's county seat is Helena?". In seven, both paragraphs were present and the answer was close but not an exact match ("II" for "NCAA Division II", "journals" for "journal"). The other four were wrong answers or abstentions. Part of the exact-match gap is therefore answer form, which fits the smaller F1 gap.
 
-Of the 12 questions correct only with Advanced RAG, four were cases where Naive RAG lacked a paragraph. In the rest both systems were shown both paragraphs and Naive RAG misread or abstained, except one where neither system had full evidence.
+Of the 12 questions correct only with Advanced RAG, four were cases where Naive RAG lacked a supporting paragraph (in one of them Advanced RAG lacked it too). In the other eight both systems saw both paragraphs, and Naive RAG gave a wrong or incomplete answer or abstained.
 
 Some gold answers are themselves questionable: "Who has more victories Chelsea or Manchester United?" has the gold answer "Wayne Rooney".
 
