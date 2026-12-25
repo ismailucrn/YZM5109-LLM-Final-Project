@@ -1,5 +1,6 @@
 """Advanced RAG testleri. Model indirmez."""
 import numpy as np
+import pytest
 
 from rag.advanced import AdvancedRAG, split_citations
 from rag.data import Chunk
@@ -68,7 +69,7 @@ def test_answer_runs_fixed_flow_and_sums_both_calls():
     llm, reranker = FakeLLM("diploma kaybı", "Yenisi verilir. [1]"), FakeReranker()
     run = AdvancedRAG(dense(), reranker, llm, candidates=3, k=2).answer("Diplomam yok?")
     assert [s["type"] for s in run["steps"]] == ["llm", "search", "rerank", "llm"]
-    assert run["steps"][1]["query"] == "diploma kaybı"
+    assert run["steps"][1]["queries"] == ["Diplomam yok?", "diploma kaybı"]
     assert reranker.seen[0] == "Diplomam yok?" and len(reranker.seen[1]) == 3
     assert (run["input_tokens"], run["output_tokens"]) == (20, 4)
     assert run["answer"] == "Yenisi verilir." and run["citations"] == [run["steps"][2]["hits"][0]["id"]]
@@ -77,9 +78,10 @@ def test_answer_runs_fixed_flow_and_sums_both_calls():
     assert "hastalık raporu" not in user["content"]  # baglam modele gitmez
 
 
-def test_empty_rewrite_falls_back_to_question():
-    run = AdvancedRAG(dense(), FakeReranker(), FakeLLM("", "x")).answer("staj")
-    assert run["steps"][1]["query"] == "staj"
+@pytest.mark.parametrize("rewrite", ["", "uzun " * 41])
+def test_unusable_rewrite_falls_back_to_question(rewrite):
+    run = AdvancedRAG(dense(), FakeReranker(), FakeLLM(rewrite, "x")).answer("staj")
+    assert run["steps"][1]["queries"] == ["staj"]
 
 
 def test_citations_ignore_unknown_numbers_and_repeats():

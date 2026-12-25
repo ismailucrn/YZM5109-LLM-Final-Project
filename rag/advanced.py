@@ -1,4 +1,4 @@
-"""Advanced RAG: sorguyu yeniden yaz, BM25 + dense ile 20 parca getir, cross-encoder ile 3'e indir, kaynakli cevapla.
+"""Advanced RAG: sorguyu yeniden yaz, asil soru ve yeni sorguyla BM25 + dense aramada 20 parca getir, cross-encoder ile 3'e indir, kaynakli cevapla.
 
 Akis kodda sabittir: her soruda ayni adimlar ayni sirayla, iki model cagrisi.
 
@@ -17,19 +17,23 @@ from rag.search import load_retriever
 
 REWRITE = {
     "ytu": (
-        "Kullanıcının sorusunu, Yıldız Teknik Üniversitesi yönetmelik ve belgelerinde arama yapmak için tek bir arama sorgusuna çevir. "
+        "Kullanıcının sorusunu, Yıldız Teknik Üniversitesi yönetmelik ve belgelerinde arama yapmak için kısa bir arama sorgusuna çevir. "
         "Günlük ifadeler yerine resmî belgelerde geçebilecek terimleri kullan. Ders kodlarını, adları ve sayıları aynen koru. "
-        "Soruyu cevaplama, yeni bilgi ekleme. Yalnızca sorguyu yaz."
+        "Soruyu cevaplama, yeni bilgi ekleme. Yalnızca sorguyu yaz, en fazla 15 kelime.\n\n"
+        "Örnek soru: Okulu bir dönem dondurmak istiyorum, ne yapmam lazım?\nÖrnek sorgu: kayıt dondurma başvurusu koşulları"
     ),
     "hotpotqa": (
-        "Rewrite the user's question as a single search query for finding the relevant Wikipedia paragraphs. "
-        "Keep all names, titles, dates and numbers exactly. Do not answer the question or add new facts. Write only the query."
+        "Rewrite the user's question as one short search query for finding the relevant Wikipedia paragraphs. "
+        "Keep all names, titles, dates and numbers exactly. Do not answer the question or add new facts. "
+        "Write only the query, at most 15 words.\n\n"
+        "Example question: Which university did the author of The Hobbit teach at?\nExample query: The Hobbit author university professor"
     ),
 }
+MAX_QUERY_WORDS = 40  # daha uzunu sorgu degil, aciklama veya tekrar dongusudur: yalnizca asil soru aranir
 # Ortak cevap talimati degismez, yalnizca bu satir eklenir.
 CITE = {
-    "ytu": "Cevabın sonuna, dayandığın belgelerin numarasını köşeli parantezle ekle. Örnek: [1]",
-    "hotpotqa": "After the answer, add the numbers of the documents you used in square brackets. Example: [1]",
+    "ytu": "Önce cevabı yaz, sonra dayandığın belgelerin numarasını köşeli parantezle ekle. Örnek: Başvuru süresi beş iş günüdür. [2]",
+    "hotpotqa": "Write the answer first, then the numbers of the documents you used in square brackets. Example: Oxford University [2]",
 }
 CITATION = re.compile(r"\s*\[(\d+(?:\s*,\s*\d+)*)\]")
 
@@ -55,7 +59,7 @@ class AdvancedRAG:
         return {"system": self.name, "corpus": self.corpus, "k": self.k, "candidates": self.candidates,
                 "embedding": e.key, "embedding_device": e.device, "contextual": self.retriever.contextual,
                 "hybrid": self.hybrid.settings, "reranker": self.reranker.settings,
-                "rewrite_prompt": REWRITE[self.corpus], "cite_prompt": CITE[self.corpus], "llm": self.llm.settings}
+                "rewrite_prompt": REWRITE[self.corpus], "max_query_words": MAX_QUERY_WORDS, "cite_prompt": CITE[self.corpus], "llm": self.llm.settings}
 
     def _chat(self, purpose, messages):
         out = self.llm.chat(messages)
@@ -67,12 +71,15 @@ class AdvancedRAG:
         start = time.perf_counter()
         rewrite, rewrite_step = self._chat("rewrite", [
             {"role": "system", "content": REWRITE[self.corpus]}, {"role": "user", "content": question}])
-        query = " ".join(rewrite.text.split()) or question
+        query = " ".join(rewrite.text.split())
+        if not query or len(query.split()) > MAX_QUERY_WORDS:
+            query = question
+        queries = list(dict.fromkeys([question, query]))
 
         t = time.perf_counter()
-        found = self.hybrid.search(query, self.candidates)
+        found = self.hybrid.search(queries, self.candidates)
         search_s, t = time.perf_counter() - t, time.perf_counter()
-        # Siralama asil soruya gore: yeniden yazma anlami kaydirirsa burada duzelebilir.
+        # Siralama asil soruya gore yapilir.
         hits = self.reranker.rerank(question, found, self.k)
         rerank_s = time.perf_counter() - t
 
@@ -91,7 +98,7 @@ class AdvancedRAG:
             "latency_s": round(time.perf_counter() - start, 4),
             "steps": [
                 rewrite_step,
-                {"type": "search", "query": query, "latency_s": round(search_s, 4), "hits": listed(found)},
+                {"type": "search", "queries": queries, "latency_s": round(search_s, 4), "hits": listed(found)},
                 {"type": "rerank", "query": question, "latency_s": round(rerank_s, 4), "hits": listed(hits)},
                 answer_step,
             ],
@@ -117,7 +124,7 @@ def main():
         run_questions(rag, args.questions, args.out, args.limit)
         return
     run = rag.answer(args.question)
-    print(run["answer"], "\n\nArama sorgusu:", run["steps"][1]["query"], "\nSeçilen parçalar:")
+    print(run["answer"], "\n\nArama sorgusu:", run["steps"][1]["queries"][-1], "\nSeçilen parçalar:")
     for h in run["steps"][2]["hits"]:
         print(f"  {h['score']:.3f}  {h['id']}{'  (kaynak)' if h['id'] in run['citations'] else ''}")
     print(f"\n{run['input_tokens']} + {run['output_tokens']} token, {run['latency_s']:.1f} sn")

@@ -66,10 +66,13 @@ class HybridRetriever:
     def settings(self):
         return {"depth": self.depth, "bm25": {"k1": self.bm25.k1, "b": self.bm25.b, "stem": STEM_LENGTH[self.bm25.corpus]}, "rrf_k": 60}
 
-    def search(self, query, k=20):
-        dense = [self.position[h.chunk.id] for h in self.dense.search(query, self.depth)]
-        fused = rrf([dense, self.bm25.search(query, self.depth)])
-        return [Hit(self.dense.chunks[i], score) for i, score in fused[:k]]
+    def search(self, queries, k=20):
+        """Bir veya birden cok sorgu. Her sorgunun dense ve BM25 siralamasi esit agirliktadir."""
+        rankings = []
+        for query in [queries] if isinstance(queries, str) else queries:
+            rankings.append([self.position[h.chunk.id] for h in self.dense.search(query, self.depth)])
+            rankings.append(self.bm25.search(query, self.depth))
+        return [Hit(self.dense.chunks[i], score) for i, score in rrf(rankings)[:k]]
 
 
 @dataclass(frozen=True)
