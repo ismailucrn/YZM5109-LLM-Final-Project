@@ -51,6 +51,7 @@ Kurulum ve komutlar: [README.md](../README.md).
 
 **Kararlar**
 - Rehber proje önerisi PDF'i, kod ve bu günlükten yazıldı. Ekibin henüz onaylamadığı çalışma düzeni "öneri", belirsiz konular "Henüz karar verilmeyenler" diye ayrıldı.
+- Rehber zip'in içinde de var: `ONCE-BENI-OKU.md`, `AGENTS.md` ile aynı metin. Adı farklı, çünkü zip depo kökünde açılınca depodaki `AGENTS.md` dosyasının üzerine yazmamalı. Git bu kopyayı yok sayar. Rehber sonradan değişirse depodaki `AGENTS.md` geçerlidir.
 - `data/README.md` zip'e konmadı, yoksa zip açılınca depodaki güncel sürümün üzerine yazardı.
 
 **Eksik**
