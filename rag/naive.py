@@ -15,21 +15,21 @@ from rag.search import load_retriever
 class NaiveRAG:
     name = "naive"
 
-    def __init__(self, retriever, llm, corpus="ytu", k=5):
-        self.retriever, self.llm, self.corpus, self.k = retriever, llm, corpus, k
+    def __init__(self, retriever, llm, corpus="ytu", k=5, defense="yok"):
+        self.retriever, self.llm, self.corpus, self.k, self.defense = retriever, llm, corpus, k, defense
 
     @property
     def settings(self):
         e = self.retriever.embedder
         return {"system": self.name, "corpus": self.corpus, "k": self.k, "embedding": e.key, "embedding_device": e.device,
                 "contextual": self.retriever.contextual,
-                "llm": self.llm.settings}
+                "llm": self.llm.settings, **({"defense": self.defense} if self.defense != "yok" else {})}
 
     def answer(self, question):
         start = time.perf_counter()
         hits = self.retriever.search(question, self.k)
         search_s = time.perf_counter() - start
-        messages = answer_messages(self.corpus, question, [h.chunk for h in hits])
+        messages = answer_messages(self.corpus, question, [h.chunk for h in hits], self.defense)
         out = self.llm.chat(messages)
         return {
             "question": question,
