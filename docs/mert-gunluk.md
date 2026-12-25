@@ -1,15 +1,26 @@
 # Mert'in çalışma günlüğü
 
-WP2: Agentic RAG, SQL aracı, verimlilik ölçümü ve SQL sorularının hata analizi. Branch: `mert` (`eren` üzerine kurulu).
+WP2: Agentic RAG, SQL aracı, verimlilik ölçümü ve SQL sorularının hata analizi. Branch: `mert` (`eren` üzerine kurulu), [PR 6](https://github.com/ismailucrn/YZM5109-LLM-Final-Project/pull/6).
+
+**Nasıl okunur:** Önce "Şu anki durum" ve "Açık sorunlar", sonra "Buradan devam etmek için". Ayrıntı ve ölçümler "Kayıtlar"da, en yeni üstte. Denenip vazgeçilenler de yazılır, aynı şey iki kez denenmesin. Depo herkese açıktır: buraya veri, kişisel bilgi veya anahtar yazılmaz.
 
 ## Şu anki durum
 
 | Parça | Durum |
 |---|---|
-| Agentic RAG (`rag/agentic.py`), araçlar (`rag/tools.py`) | Yazıldı, birim testleri geçiyor. 7B modelle ve e5 indeksiyle denenmedi |
+| Agentic RAG (`rag/agentic.py`), araçlar (`rag/tools.py`) | 4-bit 7B ve e5 ile çalışıyor. Araç kullanmadan "belgelerde yok" deme sorunu açık. vLLM ile denenmedi |
 | HotpotQA ve prompt injection'a bağlantı | Kod hazır, çalıştırılmadı |
 | Verimlilik ölçümü (token, gecikme, adım, GPU) | Kayıtlarda token, gecikme, adım ve araç çağrısı var. Tablo kodu ve GPU belleği yok |
 | SQL sorularının hata analizi | Sorular bekleniyor |
+
+## Buradan devam etmek için
+
+1. `git checkout mert`, sonra veri paketini depo kökünde açın ve `pip install -r requirements.txt` çalıştırın (AGENTS.md, "Kurulum").
+2. `python -m pytest tests` model ve veri olmadan çalışır.
+3. OpenAI uyumlu bir sunucu başlatın. Araç çağrısını desteklemeli: vLLM komutu README'de, 8 GB GPU için llama.cpp komutu aşağıdaki "4-bit 7B ile ilk deneme" kaydında. Adresi `RAG_LLM_BASE_URL`, model adını `RAG_LLM_MODEL` ile verin.
+4. `python -m rag.agentic "YZM5109 finali ne zaman?"` ajanın her araç çağrısını ekrana yazar.
+
+Çalıştırma kayıtları `data/runs/` altındadır ve git'e girmez. Bu günlükte adı geçen kayıtları Mert'ten isteyin.
 
 ## Tasarım
 
@@ -31,7 +42,60 @@ WP2: Agentic RAG, SQL aracı, verimlilik ölçümü ve SQL sorularının hata an
 - **Tarih:** `get_date` hep 2026-12-25 Cuma döner. "Bugün" veya "yarın" geçen sorular bu tarihe göre yazılmalı.
 - **Sunucu:** Agentic için bağlam uzunluğu 32768 olmalı. Karşılaştırma için üç sistem de aynı sunucu ayarıyla çalışmalı.
 
+## Açık sorunlar
+
+- **Araç çağırmadan çekimser kalma:** 42 deneme sorusunun 14'ünde ajan hiç arama yapmadan "Bu bilgi belgelerde yok." dedi. Hepsinin cevabı belgelerde var. Olası neden, ortak talimattaki "belgelerde yoksa" cümlesi. Düzeltilmezse H3 (cevaplanamaz sorular) yanlış ölçülür. İki çözüm denendi (26 Aralık kaydı), ikisi birlikte en iyi sonucu verdi. Henüz varsayılan yapılmadı.
+- **Tek arama:** Ajan ilk arama boşa çıkınca yeniden aramıyor. 42 sorunun yalnızca 1'inde birden çok araç çağırdı.
+- **Araç seçimi:** YZM5109 final sorusunda 5 seed'in 5'inde SQL yerine belge aradı ve "belgelerde yok" dedi.
+
+- **Zayıf sorgular:** En iyi varyantta bile doğru parça 42 sorunun yaklaşık 29'unda geliyor, Naive 39'unda buluyor. Kaçanların çoğunda ajan soruyu fazla kısaltıyor (ör. "Okulu bir dönem dondurabilir miyim?" için "okul dönmesi").
+
 ## Kayıtlar
+
+### 26 Aralık 2026: Araçsız cevap sorunu, dört varyant
+
+**Soru:** Ajanın hiç aramadan "belgelerde yok" demesi nasıl önlenir? Geliştirme denemesidir, rapora girmez: 4-bit model, yapay zekâ yazımı sorular.
+
+- **Net talimat:** "Cevaplamadan önce gereken araçları çağır." cümlesinin yerine: *"Sana başta hiçbir belge verilmez. Her soruda önce en az bir araç çağır. "Bu bilgi belgelerde yok." cümlesini yalnızca araçları çağırdıktan sonra, cevap sonuçlarda yoksa yaz."*
+- **Ret:** İlk yanıtta araç yoksa cevap kabul edilmez, bir kez daha sorulur. Kodda `AgenticRAG(..., require_tool=True)`, varsayılan kapalı. Reddedilen yanıt token'a ve adım sayısına dahildir.
+
+42 cevaplanabilir ve 10 cevaplanamaz soru, seed 0, 1 ve 2 (her hücre üç seed'in sayıları):
+
+| | Mevcut | Net talimat | Ret | İkisi birlikte |
+|---|---|---|---|---|
+| Doğru parça modele ulaştı (42) | 16, 14, 15 | 25, 21, 24 | 23, 22, 24 | 30, 27, 30 |
+| Hiç araç çağırmadı (42) | 15, 18, 16 | 11, 14, 11 | 0, 4, 0 | 0, 3, 0 |
+| Cevap varken "belgelerde yok" (42) | 21, 16, 22 | 14, 15, 14 | 6, 4, 6 | 3, 7, 3 |
+| Cevap yokken "belgelerde yok" (10) | 10, 9, 10 | 10, 10, 10 | 7, 6, 6 | 8, 7, 8 |
+| Soru başına token (42 soru) | 2772 | 3216 | 4197 | 4343 |
+
+- İki çözüm de mevcut halden iyi (işaret testi, üç seed toplamı: talimat 13'e 1, p = 0,002; ret 13'e 0, p < 0,001). İkisi birlikte, tek başına talimattan da iyi (9'a 0, p = 0,004).
+- **Bedeli:** token %57 artıyor. Cevaplanamaz sorularda standart cümle azalıyor. Bazı cevaplar aynı şeyi başka sözle söylüyor, bazıları gerçekten uydurma (ör. kablosuz internet için genel tarif). Sayım metin eşleştirmesidir, ayrımı LLM judge yapmalı.
+- Mevcut haldeki yüksek çekimserlik yanıltıcı: cevaplanamaz 10 sorunun 6'sında model hiç aramadan "yok" dedi.
+- Cevapların doğruluğu puanlanmadı, yalnızca doğru parçanın gelip gelmediği sayıldı.
+
+**Geçersiz ilk deneme:** Zorunluluk önce sunucunun `tool_choice="required"` ayarıyla denendi. llama.cpp araçtan önce serbest metne izin verdiği için model "belgelerde yok" yazıp 512 token'da kesildi, araç hiç çağrılmadı. Kural bu yüzden sunucuya değil döngüye kondu. `agentic-varyant-q4.jsonl` içindeki `zorunlu` ve `ikisi` satırları kullanılmamalı.
+
+**Yöntem notu:** Ret varyantları yalnızca modelin hiç araç çağırmadığı 121 çalıştırmada yeniden koşuldu, diğerlerinde kural etkisizdir ve eski kayıt kullanıldı. İlk koşuda iki istek aynı anda gittiği için bu kayıtlardaki süreler kullanılamaz. 4-bit model ara sıra Çince veya Kiril harfli bozuk metin üretiyor.
+
+**Dosyalar** (`data/runs/`): `agentic-varyant-q4.jsonl`, `agentic-varyant-ret-q4.jsonl`, `cevaplanamaz-prob-sorulari.jsonl`, `varyant_deneyi_1.py`, `varyant_deneyi_2.py`.
+
+### 25 Aralık 2026: 4-bit 7B ile ilk deneme
+
+Geliştirme denemesidir, rapora girmez: model 4-bit, sorular yapay zekâ yazımı, tek seed. Cevapların doğruluğu puanlanmadı.
+
+| 42 deneme sorusu, seed 0 | Naive | Agentic |
+|---|---|---|
+| Doğru parça modele ulaştı | 39 | 17 |
+| "Belgelerde yok" dedi | 5 | 21 |
+| Soru başına token | 2078 | 2889 |
+| Soru başına süre, ortalama (sn) | 1,66 | 2,74 |
+
+- Araç kullandığı 28 soruda doğru parça 17 kez geldi. Naive aynı 28 soruda 26 kez buldu. Yani ajanın yazdığı sorgular da asıl sorudan kötü.
+- Bütün sorular modelin kendi cevabıyla bitti, adım veya belge sınırına takılan olmadı. En uzun istek 4.113 token.
+- **SQL:** 6 yeni soruyla (`data/runs/prob-sorulari.jsonl`, Claude yazdı) 5'er seed denendi. SQL yazdığında çoğunlukla doğru: derslik sorusu 4/5, sınav sayısı 4/5, AKTS 5/5. "Finallere kaç gün kaldı" 0/5, tarihleri karıştırıyor.
+- **Geri alınan değişiklik:** SQL aracının tanımına `donem` örneği eklendi, sonuç kötüleşti (derslik 1/5, sınav sayısı 0/5). Eski tanıma dönüldü. Kayıt: `data/runs/agentic-prob-sema-karsilastirma-q4.jsonl`.
+- **Kurulum:** llama.cpp b13712 (Vulkan), RTX 5070 Laptop 8 GB, `Qwen/Qwen2.5-7B-Instruct-GGUF` q4_k_m, e5 CPU'da. Sunucu: `llama-server -m <gguf> --alias qwen2.5-7b-instruct-q4_k_m --device Vulkan0 -ngl 99 -c 16384 -np 1 --jinja --port 8012 --no-cache-prompt`
 
 ### 25 Aralık 2026: Agentic RAG'in ilk sürümü
 
@@ -39,3 +103,14 @@ WP2: Agentic RAG, SQL aracı, verimlilik ölçümü ve SQL sorularının hata an
 - **Görülen:** 1.5B, 5 sorunun 3'ünde hiç araç çağırmadan cevap verdi. Sınav tarihi sorusunda `sql_query` yerine `search_docs` çağırdı ve yanlış cevapladı. `sql_query` gerçek modelle hiç çalışmadı, yalnızca birim testlerinde denendi. Talimat bu küçük modele göre değiştirilmedi, 7B ve dev sorularıyla bakılmalı.
 - **Araç tanımları:** YTÜ'de yaklaşık 800 token, her adımda yeniden gönderilir. Agentic'in maliyetine dahildir.
 - Kod ve testler Claude ile yazıldı, AI kullanım kaydına eklenmeli.
+
+## AI kullanım kaydı (teslim için)
+
+| Tarih | Araç | Amaç | İstek (özet) | Çıktı nasıl kontrol edildi |
+|---|---|---|---|---|
+| 25 Aralık 2026 | Claude Code (Opus 5.6) | Durum incelemesi | "Branch'leri ve dosyaları incele, bana kalan işler ne" | Veri paketinin SHA256 kontrolü, var olan 22 testin çalıştırılması |
+| 25 Aralık 2026 | Claude Code (Opus 5.6) | Agentic RAG, araçlar ve testler | "Agentic RAG'i yaz" | 51 birim testi, 1.5B ile duman testi |
+| 25 Aralık 2026 | Claude Code (Opus 5.6) | 7B denemesi | "7B ile dene" | Kayıtlardan sayım, 5 seed ile karşılaştırma |
+| 25-26 Aralık 2026 | Claude Code (Opus 5.6) | Talimat ve zorunlu araç karşılaştırması | "İkisini karşılaştır" | 52 birim testi, 3 seed, beklenmeyen sonucun kayıtlardan incelenmesi (geçersiz ilk deneme böyle bulundu) |
+
+Mert'in kendi kontrolü (kodu okuma, cevapları okuma) yapıldıkça bu tabloya eklenmeli.

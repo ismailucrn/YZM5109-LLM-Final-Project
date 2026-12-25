@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 
 from rag import agentic
-from rag.agentic import ALREADY_CALLED, FINISH, AgenticRAG
+from rag.agentic import ALREADY_CALLED, FINISH, NO_TOOL, AgenticRAG
 from rag.data import Chunk
 from rag.hotpot_eval import shown_ids
 from rag.injection import announcement, exposed, poisoned
@@ -99,6 +99,17 @@ def sent_reply(step):
 def test_no_tool_call_is_allowed():
     run = agent(ScriptedLLM("Merhaba")).answer("Selam")
     assert (run["llm_calls"], run["tool_calls"], run["shown_ids"]) == (1, 0, [])
+
+
+def test_first_answer_without_a_tool_is_rejected_once_when_required():
+    llm = ScriptedLLM("belgelerde yok", search("staj"), "20 gün")
+    run = agent(llm, require_tool=True).answer("Staj?")
+    assert (run["answer"], run["llm_calls"], run["tool_calls"], run["stop_reason"]) == ("20 gün", 3, 1, "cevap")
+    assert llm.requests[1][0][-1]["content"] == NO_TOOL["ytu"] == run["steps"][1]["messages"][0]["content"]
+    assert [s["rejected"] for s in run["steps"] if s["type"] == "llm"] == [True, False, False]
+    stubborn = agent(ScriptedLLM("bilmiyorum"), require_tool=True).answer("Staj?")
+    assert (stubborn["answer"], stubborn["llm_calls"]) == ("bilmiyorum", 2)
+    assert "no_tool_prompt" in agent(ScriptedLLM("x"), require_tool=True).settings and "no_tool_prompt" not in agent(ScriptedLLM("x")).settings
 
 
 def test_repeated_action_stops_with_a_final_call_without_tools():

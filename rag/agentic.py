@@ -36,6 +36,12 @@ FINISH = {
     "ytu": "Artık araç çağıramazsın. Yukarıdaki sonuçlara dayanarak soruyu şimdi cevapla.",
     "hotpotqa": "You can no longer call tools. Answer the question now using the results above.",
 }
+# require_tool: ilk yanitta arac yoksa cevap kabul edilmez, bu mesajla bir kez daha sorulur. Sunucunun tool_choice secenegi
+# kullanilmaz: llama.cpp arac cagrisindan once serbest metne izin veriyor, sunucular farkli davraniyor.
+NO_TOOL = {
+    "ytu": "Henüz hiç araç çağırmadın. Önce en az bir araç çağır, sonra cevapla.",
+    "hotpotqa": "You have not called any tool yet. Call at least one tool first, then answer.",
+}
 ALREADY_CALLED = {"ytu": "Bu çağrı daha önce yapıldı, sonucu yukarıda.", "hotpotqa": "This call was already made, its result is above."}
 MAX_TOOL_CHARS = 40_000  # bir sorudaki butun arac ciktilari. Kabaca 16 bin token: sunucuda 32768 baglam yeter
 
@@ -73,10 +79,11 @@ def history_arguments(call):
 class AgenticRAG:
     name = "agentic"
 
-    def __init__(self, retriever, llm, corpus="ytu", k=5, max_steps=8, defense="yok", tools=None):
+    def __init__(self, retriever, llm, corpus="ytu", k=5, max_steps=8, defense="yok", tools=None, require_tool=False):
         if max_steps < 2:
             raise ValueError("en az 2 adım gerekir: bir araç çağrısı ve cevap")
         self.retriever, self.llm, self.corpus, self.max_steps, self.defense = retriever, llm, corpus, max_steps, defense
+        self.require_tool = require_tool
         # Veritabani ve tarih YTU'ye aittir, HotpotQA'da yalnizca arama vardir.
         if tools is None:
             tools = [SearchDocs(retriever, corpus, k, defense)] + ([SqlQuery(), GetDate()] if corpus == "ytu" else [])
@@ -91,6 +98,7 @@ class AgenticRAG:
                 "embedding": e.key, "embedding_device": e.device, "contextual": self.retriever.contextual,
                 "tools": {name: t.settings for name, t in self.tools.items()}, "tool_specs": self.specs,
                 "agent_prompt": AGENT[self.corpus], "finish_prompt": FINISH[self.corpus], "llm": self.llm.settings,
+                **({"no_tool_prompt": NO_TOOL[self.corpus]} if self.require_tool else {}),
                 **({"defense": self.defense} if self.defense != "yok" else {})}
 
     def _build(self):
@@ -98,7 +106,7 @@ class AgenticRAG:
         g.add_node("model", self._model)
         g.add_node("tools", self._tools)
         g.add_edge(START, "model")
-        g.add_conditional_edges("model", lambda s: "tools" if s["pending"] else END, ["tools", END])
+        g.add_conditional_edges("model", lambda s: "tools" if s["pending"] else END if s["stop"] else "model", ["tools", "model", END])
         g.add_edge("tools", "model")
         return g.compile()
 
@@ -114,12 +122,15 @@ class AgenticRAG:
         if calls:
             reply["tool_calls"] = [{"id": c["id"], "type": "function", "function": {"name": c["name"] or "unknown", "arguments": history_arguments(c)}}
                                    for c in calls]
+        rejected = self.require_tool and not calls and not stop and state["llm_calls"] == 0
         # `messages` yalnizca bu adimda eklenenlerdir. Modele giden metin, buraya kadarki adimlarin toplamidir.
-        step = {"type": "llm", "final": not calls, "messages": messages[state["sent"]:], "output": out.text, "tool_calls": calls,
+        step = {"type": "llm", "final": not calls and not rejected, "rejected": rejected, "messages": messages[state["sent"]:], "output": out.text, "tool_calls": calls,
                 "input_tokens": out.input_tokens, "output_tokens": out.output_tokens,
                 "latency_s": round(out.latency_s, 4), "finish_reason": out.finish_reason}
-        return {"messages": extra + [reply], "steps": [step], "pending": calls, "sent": len(messages) + 1,
-                "llm_calls": state["llm_calls"] + 1, "stop": "" if calls else stop or "cevap", "answer": "" if calls else out.text}
+        follow = [{"role": "user", "content": NO_TOOL[self.corpus]}] if rejected else []
+        done = not calls and not rejected
+        return {"messages": extra + [reply] + follow, "steps": [step], "pending": calls, "sent": len(messages) + 1,
+                "llm_calls": state["llm_calls"] + 1, "stop": (stop or "cevap") if done else "", "answer": out.text if done else ""}
 
     def _tools(self, state):
         seen, shown, used = list(state["seen"]), list(state["shown"]), state["tool_chars"]
