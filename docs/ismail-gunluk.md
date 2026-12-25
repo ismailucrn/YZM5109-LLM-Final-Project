@@ -1,6 +1,6 @@
 # İsmail'in çalışma günlüğü
 
-Ekip arkadaşları ve onların agent'ları için: `ismail` branch'inde ne yapıldı, neden öyle yapıldı, ne eksik. Kod değiştirmeden önce "Şu anki durum" ve "Uyulması gerekenler" bölümlerini okuyun.
+Ekip arkadaşları ve onların agent'ları için: `ismail` branch'inde ne yapıldı, neden öyle yapıldı, ne eksik. Projeyi ilk kez okuyorsanız [AGENTS.md](../AGENTS.md) ile başlayın. Kod değiştirmeden önce "Şu anki durum" ve "Uyulması gerekenler" bölümlerini okuyun.
 
 **Nasıl tutulur:** `ismail` branch'inde her adım ayrı commit edilir ve aynı commit'te günlüğe yazılır (en yeni üstte). Durum, kurallar veya açık konular değiştiyse o bölümler de güncellenir. Depo herkese açıktır: buraya veri, kişisel bilgi veya anahtar yazılmaz.
 
@@ -29,7 +29,7 @@ Kurulum ve komutlar: [README.md](../README.md).
 - **Model, embedding ve veri üç sistemde aynıdır.** Yeni sistemler `load_retriever`, `LLM` ve `rag/prompts.py` üzerinden çalışmalı, kendi kopyalarını kurmamalı.
 - **Contextual retrieval açılacaksa üç sistemde birden açılır.** Yoksa farkın mimariden mi indeksten mi geldiği anlaşılmaz. Kayıtlardaki `contextual` alanı hangisinin kullanıldığını gösterir.
 - **Veri dosyaları depoya konmaz.** `.gitignore` `data/` klasörünü dışarıda tutar. Veri betiklerle üretilir.
-- **Ekipte herkes aynı veri sürümünü kullanmalı.** Site sonradan değişirse betikler farklı parçalar üretebilir. En güvenlisi, hazır dosyaları (`ytu-temiz-veri-v1.zip`) İsmail'den alıp depo kökünde açmaktır, dosyalar `data/` altına yerleşir. Kontrol: `shasum -a 256 data/processed/ytu_chunks.jsonl` şunu vermeli: `8310e0144025e0f0951abd01338563f8e09c1bca76529310c92564c14c158294`
+- **Ekipte herkes aynı veri sürümünü kullanmalı.** Site sonradan değişirse betikler farklı parçalar üretebilir. En güvenlisi, hazır dosyaları (`ytu-veri-paketi-v1.zip`) İsmail'den alıp depo kökünde açmaktır, dosyalar `data/` altına yerleşir. Kontrol: `shasum -a 256 -c data/SHA256SUMS`. Ayrıca `shasum -a 256 data/processed/ytu_chunks.jsonl` şunu vermeli: `8310e0144025e0f0951abd01338563f8e09c1bca76529310c92564c14c158294`
 - **Test sorularını insanlar yazar.** `scripts/deneme_sorulari.jsonl` Claude tarafından yazıldı, yalnızca aramayı denemek içindir. YTÜ-RAG-QA setine katılmaz.
 - **Talimat (prompt) yalnızca dev sorularıyla ayarlanır,** test sorularıyla değil.
 
@@ -42,6 +42,19 @@ Kurulum ve komutlar: [README.md](../README.md).
 - YÖ-007, YÖ-014, YÖ-097, YÖ-103 ve DD-007'nin metni asıl belgeyle bire bir doğrulanamadı. Bunlardan soru yazarken asıl belgeye de bakın.
 
 ## Kayıtlar
+
+### 25 Aralık 2026: Ekip için başlangıç paketi
+
+**Yapılan**
+- `AGENTS.md`: projeyi hiç bilmeyen bir yapay zekâya verilecek tek dosya. Araştırma sorusu, durum, kurulum, veri, sabitler, yeni sistem yazma biçimi, deney ve depo kuralları. `CLAUDE.md` yalnızca ona yönlendirir, böylece Claude Code da aynı kuralları okur.
+- `ytu-veri-paketi-v1.zip`: normal veri, bağlamlı veri, `ytu.db`, HotpotQA ve iki hazır YTÜ indeksi. Eski iki zip'in (`ytu-temiz-veri-v1.zip`, `ytu-baglamli-veri-v1.zip`) yerine geçer. Veri değişmedi. İçindeki `data/SHA256SUMS` ile dosyalar denetlenir.
+
+**Kararlar**
+- Rehber proje önerisi PDF'i, kod ve bu günlükten yazıldı. Ekibin henüz onaylamadığı çalışma düzeni "öneri", belirsiz konular "Henüz karar verilmeyenler" diye ayrıldı.
+- `data/README.md` zip'e konmadı, yoksa zip açılınca depodaki güncel sürümün üzerine yazardı.
+
+**Eksik**
+- HotpotQA indeksi zip'te yok, `python scripts/build_index.py hotpotqa` ile kurulur.
 
 ### 25 Aralık 2026: PR 4 `main`'e birleştirildi
 

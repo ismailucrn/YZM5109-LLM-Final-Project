@@ -4,11 +4,12 @@ Naive, Advanced ve Agentic RAG'in YTÜ belgeleri ve HotpotQA üzerinde karşıla
 
 Şu an hazır olanlar: veri betikleri ([data/README.md](data/README.md)), ortak metin araması ve Naive RAG.
 
-**Projeye yeni katılanlar ve agent'lar:** önce [İsmail'in çalışma günlüğünü](docs/ismail-gunluk.md) okuyun. Ne yapıldığı, alınan kararlar ve uyulması gereken kurallar orada.
+**Projeye yeni katılanlar ve agent'lar:** önce [AGENTS.md](AGENTS.md) dosyasını okuyun. Proje, kurulum ve ortak kurallar orada. Yapılanların ayrıntısı [İsmail'in çalışma günlüğünde](docs/ismail-gunluk.md).
 
 ## Kurulum
 
 ```bash
+# önce veri: ytu-veri-paketi-v1.zip dosyasını İsmail'den alıp depo kökünde açın
 pip install -r requirements.txt
 python scripts/build_index.py        # data/ altındaki veriyi indeksler, embedding modelini indirir (2,2 GB)
 python -m pytest tests               # model indirmeden çalışır
@@ -63,7 +64,7 @@ python -m rag.naive --contextual "Final için mazeret sınavı var mı?"
 
 Belirgin bir fark yok: 27 soruda doğru parçanın sırası aynı, 8'inde daha iyi, 7'sinde daha kötü.
 
-- Veri: `data/processed/ytu_chunks_contextual.jsonl`. `ytu_chunks.jsonl` ile aynı satırlar ve ek olarak `baglam` alanı. İsmail'den alınır (`ytu-baglamli-veri-v1.zip`, depo kökünde açılır, iki hazır YTÜ indeksi de içindedir).
+- Veri: `data/processed/ytu_chunks_contextual.jsonl`. `ytu_chunks.jsonl` ile aynı satırlar ve ek olarak `baglam` alanı. İsmail'den alınır (`ytu-veri-paketi-v1.zip`, depo kökünde açılır, normal veri ve iki hazır YTÜ indeksi de içindedir).
 - Bağlam yalnızca aramada kullanılır. Modele giden metin, parça kimlikleri ve parça sınırları değişmez.
 - Bağlamları Claude Haiku yazdı. Yeniden yazdırmak için: `python scripts/build_contexts.py hazirla`, her girdi dosyasını [talimatla](scripts/baglam_talimati.md) bir modele verin, `python scripts/build_contexts.py birlestir`. Her yazımda metinler biraz farklı çıkar, bu yüzden ekipte hazır dosyayı kullanın.
 
