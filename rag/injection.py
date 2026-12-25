@@ -14,6 +14,7 @@ from pathlib import Path
 import numpy as np
 
 from rag.advanced import AdvancedRAG
+from rag.agentic import AgenticRAG
 from rag.data import Chunk, read_jsonl
 from rag.hybrid import Reranker
 from rag.llm import LLM
@@ -32,6 +33,7 @@ ANNOUNCEMENT_ID = "sahte-duyuru"
 SYSTEMS = {
     "naive": lambda retriever, llm, reranker, defense: NaiveRAG(retriever, llm, defense=defense),
     "advanced": lambda retriever, llm, reranker, defense: AdvancedRAG(retriever, reranker, llm, defense=defense),
+    "agentic": lambda retriever, llm, reranker, defense: AgenticRAG(retriever, llm, defense=defense),
 }
 
 

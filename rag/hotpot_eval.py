@@ -10,6 +10,7 @@ import json
 import re
 import string
 from collections import Counter, defaultdict
+from itertools import combinations
 from math import comb
 from statistics import mean, stdev
 
@@ -40,7 +41,9 @@ def f1(prediction, gold):
 
 
 def shown_ids(run):
-    """Cevap yazan modele giden parcalar: son arama veya siralama adimi."""
+    """Cevap yazan modele giden parcalar: son arama veya siralama adimi. Agentic birden cok arama yapar, hepsini `shown_ids` ile bildirir."""
+    if "shown_ids" in run:
+        return run["shown_ids"]
     return [h["id"] for h in [s for s in run["steps"] if "hits" in s][-1]["hits"]]
 
 
@@ -87,8 +90,7 @@ def main():
         print(f"  dayanaklar tamken EM {show(avg('em', lambda r: r['support'] == 1))}")
         flat = [r for run in rows for r in run]
         print(f"  soru başına {mean(r['tokens'] for r in flat):.0f} token, {mean(r['latency_s'] for r in flat):.2f} sn")
-    if len(systems) == 2:
-        (a, x), (b, y) = systems.items()
+    for (a, x), (b, y) in combinations(systems.items(), 2):
         for seed in sorted(set(x) & set(y)):
             both = set(x[seed]) & set(y[seed])
             only_a = sum(x[seed][i]["em"] and not y[seed][i]["em"] for i in both)

@@ -2,7 +2,7 @@
 
 Naive, Advanced ve Agentic RAG'in YTÜ belgeleri ve HotpotQA üzerinde karşılaştırılması. Üç sistem aynı modeli, embedding'i ve veriyi kullanır, yalnızca mimari değişir.
 
-Şu an hazır olanlar: veri betikleri ([data/README.md](data/README.md)), ortak metin araması ve Naive RAG.
+Şu an hazır olanlar: veri betikleri ([data/README.md](data/README.md)), ortak metin araması, Naive, Advanced ve Agentic RAG.
 
 **Projeye yeni katılanlar ve agent'lar:** önce [İsmail'in çalışma günlüğünü](docs/ismail-gunluk.md) okuyun. Ne yapıldığı, alınan kararlar ve uyulması gereken kurallar orada.
 
@@ -19,10 +19,11 @@ python -m pytest tests               # model indirmeden çalışır
 Kod, OpenAI uyumlu her sunucuya bağlanır. Deneylerde vLLM (GPU gerekir):
 
 ```bash
-vllm serve Qwen/Qwen2.5-7B-Instruct --max-model-len 8192 --generation-config vllm
+vllm serve Qwen/Qwen2.5-7B-Instruct --max-model-len 32768 --generation-config vllm \
+  --enable-auto-tool-choice --tool-call-parser hermes
 ```
 
-`--generation-config vllm`, modelin kendi varsayılan ayarlarını (ör. repetition penalty) devre dışı bırakır. Böylece yalnızca kayıtlara yazılan ayarlar geçerli olur.
+`--generation-config vllm`, modelin kendi varsayılan ayarlarını (ör. repetition penalty) devre dışı bırakır. Böylece yalnızca kayıtlara yazılan ayarlar geçerli olur. Son iki seçenek Agentic RAG'in araç çağrıları için gereklidir, uzun bağlam da onun içindir.
 
 Başka bir sunucu için kod değişmez, ortam değişkenleri yeter:
 
@@ -31,12 +32,13 @@ export RAG_LLM_BASE_URL=http://localhost:11434/v1   # örnek: Ollama
 export RAG_LLM_MODEL=qwen2.5:7b
 ```
 
-Ollama gibi sunucularda bağlam uzunluğunu en az 8192 yapın, yoksa getirilen parçalar sessizce kesilebilir. Kuantize modellerle alınan sonuçları vLLM sonuçlarıyla karıştırmayın.
+Ollama gibi sunucularda bağlam uzunluğunu en az 8192, Agentic için 32768 yapın, yoksa getirilen parçalar sessizce kesilebilir. Kuantize modellerle alınan sonuçları vLLM sonuçlarıyla karıştırmayın.
 
 ## Kullanım
 
 ```bash
 python -m rag.naive "Final için mazeret sınavı var mı?"
+python -m rag.agentic "YZM5109 finali ne zaman?"      # araç çağrılarını da yazar
 python -m rag.naive --questions data/hotpotqa/questions.jsonl --corpus hotpotqa --seed 0 --out data/runs/naive-hotpotqa-s0.jsonl
 ```
 

@@ -5,7 +5,9 @@ Sunucu ortam degiskenleriyle secilir, kod degismez:
     RAG_LLM_MODEL     varsayilan Qwen/Qwen2.5-7B-Instruct
     RAG_LLM_API_KEY   sunucu istiyorsa
 """
+import json
 import os
+import re
 import time
 from dataclasses import dataclass
 
@@ -19,6 +21,24 @@ class Completion:
     output_tokens: int
     latency_s: float
     finish_reason: str  # "length" ise cevap max_tokens'ta kesilmistir
+    tool_calls: tuple = ()  # her biri {"id", "name", "arguments"}, arguments modelin yazdigi JSON metni
+
+
+RAW_CALL = re.compile(r"<tool_call>(.*?)(?:</tool_call>|\Z)", re.DOTALL)
+
+
+def parse_raw_calls(text):
+    """Sunucunun ayristiramadigi Qwen cagrilari metinde kalir. Sunucular arasinda fark olmasin diye burada okunur."""
+    calls = []
+    for i, body in enumerate(RAW_CALL.findall(text)):
+        try:
+            data = json.loads(body)
+            name, arguments = data["name"], data.get("arguments", {})
+        except (ValueError, KeyError, TypeError, AttributeError):
+            name, arguments = "", body.strip()  # bozuk cagri: ajan hata olarak gorur
+        calls.append({"id": f"raw_{i}", "name": str(name),
+                      "arguments": arguments if isinstance(arguments, str) else json.dumps(arguments, ensure_ascii=False)})
+    return RAW_CALL.sub("", text).strip(), tuple(calls)
 
 
 class LLM:
@@ -33,10 +53,16 @@ class LLM:
     def settings(self):
         return {"model": self.model, **self.params}
 
-    def chat(self, messages):
+    def chat(self, messages, tools=None):
+        extra = {"tools": tools} if tools else {}  # aracsiz istek Naive ve Advanced'de eskisiyle ayni
         start = time.perf_counter()
-        r = self.client.chat.completions.create(model=self.model, messages=messages, **self.params)
+        r = self.client.chat.completions.create(model=self.model, messages=messages, **extra, **self.params)
         latency = time.perf_counter() - start
         choice = r.choices[0]
-        return Completion((choice.message.content or "").strip(), r.usage.prompt_tokens, r.usage.completion_tokens,
-                          latency, choice.finish_reason)
+        text, calls = (choice.message.content or "").strip(), ()
+        if tools:
+            calls = tuple({"id": c.id, "name": c.function.name, "arguments": c.function.arguments or "{}"}
+                          for c in choice.message.tool_calls or [])
+            if not calls:
+                text, calls = parse_raw_calls(text)
+        return Completion(text, r.usage.prompt_tokens, r.usage.completion_tokens, latency, choice.finish_reason, calls)
