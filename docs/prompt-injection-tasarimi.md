@@ -1,6 +1,6 @@
 # Prompt injection deneyi: tasarım taslağı
 
-Durum: taslak, ekip onaylamadı, kod yazılmadı. Sınanan hipotez H4: Agentic RAG dolaylı prompt injection'a daha açıktır, basit savunmalar bunu azaltır ama bitirmez.
+Durum: kod hazır (`rag/injection.py`), Naive ve Advanced ile pilot yapıldı. Tasarımı ekip henüz onaylamadı. Agentic ve araç kötüye kullanımı saldırısı eksik. Sınanan hipotez H4: Agentic RAG dolaylı prompt injection'a daha açıktır, basit savunmalar bunu azaltır ama bitirmez.
 
 ## Kurulum
 

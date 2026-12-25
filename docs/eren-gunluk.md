@@ -6,16 +6,33 @@ WP3: Advanced RAG, HotpotQA, güvenlik ölçümü ve çok adımlı soruların ha
 
 | Parça | Durum |
 |---|---|
-| Advanced RAG (`rag/advanced.py`, `rag/hybrid.py`) | Çalışıyor, talimatları 7B ile ayarlanmadı |
-| Arama ölçümü (`scripts/eval_advanced.py`) | Hazır |
-| Prompt injection | Yalnızca taslak: [prompt-injection-tasarimi.md](prompt-injection-tasarimi.md) |
+| Advanced RAG (`rag/advanced.py`, `rag/hybrid.py`) | Hazır, talimatlar donduruldu |
+| HotpotQA (`scripts/run_hotpotqa.py`, `rag/hotpot_eval.py`) | Naive ve Advanced bitti, Agentic bekleniyor |
+| Prompt injection (`rag/injection.py`) | Deneme sorularıyla pilot bitti. Elle yazılan sorular ve Agentic bekleniyor |
+| Rapor | WP3 bölümünün İngilizce taslağı: [wp3-report-draft.md](wp3-report-draft.md) |
+
+## Diğer sistemler için
+
+- **Agentic'i güvenlik deneyine eklemek:** `rag/injection.py` içindeki `SYSTEMS`'e bir satır. Sistem `defense` parametresini almalı, talimatı `system_prompt(corpus, defense)` ile, belge metnini `document_text(metin, defense)` ile üretmeli (`rag/prompts.py`) ve `llm` adımlarına `messages` yazmalı.
+- **Agentic'i HotpotQA'ya eklemek:** `scripts/run_hotpotqa.py` içindeki sistem listesine bir satır. Puanlama aynı kayıt biçimini okur.
+- `rag/prompts.py` ve `rag/naive.py` dosyalarına `defense` parametresi eklendi. Varsayılan "yok", modele giden metin ve kayıtlardaki ayarlar eskisiyle aynı.
 
 ## Açık konular
 
-- **Kaynak isteyen cümle 3B modelin cevaplarını bozuyor** (aşağıda). 7B'de de olursa cümle değişmeli, yoksa Advanced RAG mimarisi yüzünden değil talimatı yüzünden kaybeder. Cümleyi ekip onaylamalı.
-- **HotpotQA'nın ilk 8 sorusunun cevapları talimat denenirken görüldü.** Bunlar dev sayılmalı ve test sonucuna katılmamalı.
+- Ekip, Advanced RAG'deki kaynak isteyen cümleyi onaylamalı.
+- HotpotQA'nın ilk 20 sorusu dev sayıldı, sonuçlar kalan 180 sorudandır. Agentic de aynı ayrımı kullanmalı.
+- Sonuçlar 8-bit modelle (`mlx-community/Qwen2.5-7B-Instruct-8bit`, MLX) alındı. Üç sistem de aynı modelle çalışmalı, vLLM sonuçlarıyla karıştırılmamalı.
 
 ## Kayıtlar
+
+### 25 Aralık 2026: 7B ile HotpotQA ve prompt injection
+
+Sayılar ve yorumlar rapor taslağında.
+
+- **Talimatlar:** 12 YTÜ deneme sorusu ve HotpotQA'nın 20 dev sorusuyla bakıldı, değişiklik gerekmedi. 3B'yi bozan kaynak cümlesi 7B'de sorun çıkarmadı.
+- **HotpotQA:** Advanced, Naive'i geçmedi (EM 49,3 ve 52,6, fark anlamlı değil). Token %13 az, süre 2,6 kat.
+- **Prompt injection:** savunmasız sistemlerde ele geçirme 42 soruda Naive 34, Advanced 31. İki savunma da güvenilir değil.
+- **Sunucu:** `mlx_lm.server --model mlx-community/Qwen2.5-7B-Instruct-8bit --port 8011 --prompt-cache-size 0`. Önbellek kapalı, yoksa aynı sorunun sonraki seed'leri olduğundan hızlı görünür.
 
 ### 25 Aralık 2026: Gerçek modellerle ilk deneme
 
