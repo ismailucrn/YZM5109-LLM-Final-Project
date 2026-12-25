@@ -6,7 +6,7 @@ Ekip arkadaşları ve onların agent'ları için: `ismail` branch'inde ne yapıl
 
 ## Şu anki durum
 
-Son güncelleme: 24 Aralık 2026
+Son güncelleme: 25 Aralık 2026
 
 | Parça | Durum | Nerede |
 |---|---|---|
@@ -42,6 +42,11 @@ Kurulum ve komutlar: [README.md](../README.md).
 - YÖ-007, YÖ-014, YÖ-097, YÖ-103 ve DD-007'nin metni asıl belgeyle bire bir doğrulanamadı. Bunlardan soru yazarken asıl belgeye de bakın.
 
 ## Kayıtlar
+
+### 25 Aralık 2026: PR 4 `main`'e birleştirildi
+
+- Ortak arama, Naive RAG, contextual retrieval ve bu günlük artık `main`'de. İsmail onayladı.
+- Squash yerine merge commit kullanıldı, çünkü `ismail` kullanılmaya devam ediyor. Squash yapılsaydı sonraki PR'larda aynı değişiklikler yeniden görünür ve çakışabilirdi.
 
 ### 24 Aralık 2026: Contextual retrieval
 
