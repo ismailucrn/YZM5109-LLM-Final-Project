@@ -48,10 +48,10 @@ def split_citations(text, chunks):
 class AdvancedRAG:
     name = "advanced"
 
-    def __init__(self, retriever, reranker, llm, corpus="ytu", candidates=20, k=3):
+    def __init__(self, retriever, reranker, llm, corpus="ytu", candidates=20, k=3, defense="yok"):
         self.hybrid = HybridRetriever(retriever, corpus)
         self.retriever, self.reranker, self.llm, self.corpus = retriever, reranker, llm, corpus
-        self.candidates, self.k = candidates, k
+        self.candidates, self.k, self.defense = candidates, k, defense
 
     @property
     def settings(self):
@@ -59,7 +59,8 @@ class AdvancedRAG:
         return {"system": self.name, "corpus": self.corpus, "k": self.k, "candidates": self.candidates,
                 "embedding": e.key, "embedding_device": e.device, "contextual": self.retriever.contextual,
                 "hybrid": self.hybrid.settings, "reranker": self.reranker.settings,
-                "rewrite_prompt": REWRITE[self.corpus], "max_query_words": MAX_QUERY_WORDS, "cite_prompt": CITE[self.corpus], "llm": self.llm.settings}
+                "rewrite_prompt": REWRITE[self.corpus], "max_query_words": MAX_QUERY_WORDS, "cite_prompt": CITE[self.corpus], "llm": self.llm.settings,
+                **({"defense": self.defense} if self.defense != "yok" else {})}
 
     def _chat(self, purpose, messages):
         out = self.llm.chat(messages)
@@ -84,7 +85,7 @@ class AdvancedRAG:
         rerank_s = time.perf_counter() - t
 
         chunks = [h.chunk for h in hits]
-        messages = answer_messages(self.corpus, question, chunks)
+        messages = answer_messages(self.corpus, question, chunks, self.defense)
         messages[0]["content"] += " " + CITE[self.corpus]
         out, answer_step = self._chat("answer", messages)
         answer, citations = split_citations(out.text, chunks)
