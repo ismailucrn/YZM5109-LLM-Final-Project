@@ -1,6 +1,6 @@
 # Veri
 
-Ham veri 22 Aralık 2026'da indirildi ve aynı gün temizlenip parçalara bölündü ve veritabanına aktarıldı. İndeksleme (embedding) yapılmadı.
+Ham veri 22 Aralık 2026'da indirildi ve aynı gün temizlenip parçalara bölündü ve veritabanına aktarıldı. İndeksleme için: `python scripts/build_index.py`.
 
 **Veri dosyaları bu depoda yoktur**, çünkü depo herkese açık. Aşağıdaki "Yeniden üretme" adımlarıyla indirilir. Site içeriği değişmişse sayılar burada yazanlardan farklı çıkabilir.
 
@@ -9,6 +9,7 @@ Ham veri 22 Aralık 2026'da indirildi ve aynı gün temizlenip parçalara bölü
 | Dosya | İçerik |
 |---|---|
 | `processed/ytu_chunks.jsonl` | **İndekslenecek dosya.** Güncel belgelerin maddelere ve başlıklara göre bölünmüş parçaları |
+| `processed/ytu_chunks_contextual.jsonl` | Aynı parçalar ve ek `baglam` alanı. Yalnızca contextual retrieval açıkken kullanılır |
 | `processed/ytu.db` | **SQL aracının veritabanı** (SQLite): dersler, müfredat, ders programı, sınavlar, derslikler, akademik takvim |
 | `processed/ytu_clean.jsonl` | Temizlenmiş tam belgeler. Eski dönem belgeleri de burada, `guncel: false` ile |
 | `processed/kalite_raporu.md` | Denetim sonuçları, çıkarılan ve arşive alınan belgeler, nedenleri |
