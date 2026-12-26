@@ -27,6 +27,7 @@ WP2: Agentic RAG, SQL aracı, verimlilik ölçümü ve SQL sorularının hata an
 - **Döngü:** LangGraph'ta iki düğüm, model ve araçlar. Bir adım bir model çağrısıdır. En fazla 8 adım, son cevap dahil.
 - **Bitiş nedenleri** (`stop_reason`): `cevap`, `tekrar` (bütün çağrılar daha önce yapılmış), `belge-siniri` (araç çıktıları 40.000 karaktere yaklaştı), `adim-siniri`. Son üçünde model, araçlar kapalıyken bir kez daha çağrılır ve topladığıyla cevap verir.
 - **Hatalar:** bozuk SQL, bozuk JSON veya olmayan araç modele hata olarak döner ve `steps` içinde görünür.
+- **SQL ipuçları:** olmayan veya belirsiz sütunda ilgili tabloların sütunları, tarih çıkarmada `julianday`, olmayan `donem`, `seviye` veya `sinav_turu` değerinde geçerli değerler hata mesajında verilir. Araç açıklamasına yazılmaz (26 Aralık kaydı).
 - **SQL:** dosya salt okunur açılır, SELECT dışındaki her şey (ATTACH ve PRAGMA dahil) reddedilir. En fazla 30 satır döner, sonsuz sorgu kesilir.
 - **Kayıt:** `llm` adımlarındaki `messages` yalnızca o adımda eklenen mesajlardır. `shown_ids`, modele gösterilen bütün parçalardır.
 
@@ -38,6 +39,7 @@ WP2: Agentic RAG, SQL aracı, verimlilik ölçümü ve SQL sorularının hata an
 
 ## Ekibin onaylaması gerekenler
 
+- **SQL ipuçları:** hata mesajları yalnızca Agentic'te var ve onun lehine çalışıyor. Raporda sistemin parçası olarak anlatılmalı.
 - **Arama:** `search_docs`, Naive ile aynı dense ilk 5'i kullanır. Böylece Naive ile fark yalnızca ajandan gelir. Advanced'in hibrit araması kullanılmıyor.
 - **Tarih:** `get_date` hep 2026-12-25 Cuma döner. "Bugün" veya "yarın" geçen sorular bu tarihe göre yazılmalı.
 - **Sunucu:** Agentic için bağlam uzunluğu 32768 olmalı. Karşılaştırma için üç sistem de aynı sunucu ayarıyla çalışmalı.
@@ -45,12 +47,39 @@ WP2: Agentic RAG, SQL aracı, verimlilik ölçümü ve SQL sorularının hata an
 ## Açık sorunlar
 
 - **Araç çağırmadan çekimser kalma:** 42 deneme sorusunun 14'ünde ajan hiç arama yapmadan "Bu bilgi belgelerde yok." dedi. Hepsinin cevabı belgelerde var. Olası neden, ortak talimattaki "belgelerde yoksa" cümlesi. Düzeltilmezse H3 (cevaplanamaz sorular) yanlış ölçülür. İki çözüm denendi (26 Aralık kaydı), ikisi birlikte daha çok doğru parça getirdi, ama 30 dev sorusunda doğruluk kazancı gösterilemedi. Varsayılan yapılmadı.
+- **Bozuk araç çağrısı:** model bazen açılış etiketini bozuk yazıyor ve çağrı metni cevap olarak dönüyor. vLLM'de de olup olmadığına bakılmalı.
 - **Tek arama:** Ajan ilk arama boşa çıkınca yeniden aramıyor. 42 sorunun yalnızca 1'inde birden çok araç çağırdı.
-- **Araç seçimi:** YZM5109 final sorusunda 5 seed'in 5'inde SQL yerine belge aradı ve "belgelerde yok" dedi.
+- **Araç seçimi:** "Bu dönem" diye sorulan bazı sınav ve ders programı sorularında ajan SQL yerine belge arıyor. SQL ipuçları bunu düzeltmez. YZM5109 final sorusunda 5 seed'in 5'inde SQL yerine belge aradı ve "belgelerde yok" dedi.
 
 - **Zayıf sorgular:** En iyi varyantta bile doğru parça 42 sorunun yaklaşık 29'unda geliyor, Naive 39'unda buluyor. Kaçanların çoğunda ajan soruyu fazla kısaltıyor (ör. "Okulu bir dönem dondurabilir miyim?" için "okul dönmesi").
 
 ## Kayıtlar
+
+### 26 Aralık 2026: SQL ipuçları hata mesajına kondu
+
+4-bit 7B, seed 0, 1, 2. **Rapora girmez.** 7 dev SQL sorusu ve Claude'un aynı hata türleri için yazdığı 12 yoklama sorusu. Yoklama soruları sete girmez. Doğruluk otomatik kuralla puanlandı.
+
+| Varyant | Dev (21'de) | Yoklama (36'da) | SQL kullanılmayan (57'de) |
+|---|---|---|---|
+| Önceki hali | 8 | 10 | 11 |
+| Açıklamaya tarih notu | 3 | 4 | 37 |
+| Açıklamaya sınıf notu | 10 | 9 | 29 |
+| Açıklamaya sütun notu | 3 | 6 | 39 |
+| Açıklamaya üçü birden | 6 | 6 | 28 |
+| **Hata mesajında ipucu (alındı)** | **17** | **9** | **11** |
+| İpucu ve ret kuralı | 10 | 11 | 23 |
+| İpucu ve sınıf notu | 12 | 8 | 29 |
+
+- **Açıklamayı uzatmayın.** Eklenen her not, ajanın SQL yerine belge aramasına yol açtı. Daha önceki `donem` örneği de aynı nedenle zarar vermiş olabilir. İpuçları hata mesajında verilince araç seçimi değişmedi.
+- **Neden işe yarıyor:** dev'de hata alan soruların önceden 6'sından 2'si, şimdi 12'sinden 11'i sonunda çalışan bir sorguya ulaşıyor. Yoklamada 13'te 4'ten 17'de 8'e çıktı.
+- **Sınırı:** ipuçları dev sorularındaki hatalara bakılarak yazıldı, yani 8'den 17'ye çıkış iyimserdir. Yoklama sorularında doğruluk artmadı. 19 soruda soru bazında fark anlamlı değil (5 iyi, 1 kötü, p = 0,22). Gerçek etki test bölümünde görülecek.
+- **Yan etki:** diğer 23 dev sorusunda 69 cevabın 65'i aynı kaldı, değişen 4 cevap önceden de yanlıştı. Token 2731'den 3107'ye çıktı (%14).
+- **Denetim:** eski 168 sorgu yeniden çalıştırıldı. Yeni denetimin durdurduğu 17 sorgunun hepsi zaten yanlış veya boş sonuç veriyordu.
+- **Ret kuralı kapalı kaldı.** İpucuyla birlikte dev'de 17 yerine 10 doğru verdi.
+
+Kayıtlar: `data/runs/sql-varyant-q4.jsonl`, `agentic-ipucu-ytu-dev-q4-s*.jsonl`, betikler `sql_deneyi.py`, `sql_rapor.py`, `dev_ipucu.py`.
+
+**Sırada:** araç seçimi (yukarıdaki açık sorun). Açıklamayı uzatmadan, belki kısaltarak denenmeli.
 
 ### 26 Aralık 2026: 30 dev sorusunda Naive ve iki Agentic varyantı
 
@@ -78,7 +107,6 @@ WP2: Agentic RAG, SQL aracı, verimlilik ölçümü ve SQL sorularının hata an
 
 Kayıtlar: `data/runs/{naive,agentic,agentic-ret}-ytu-dev-q4-s{0,1,2}.jsonl`, betikler `data/runs/dev_deneyi.py` ve `dev_puan.py`, puanlar `data/runs/dev-puan-claude.jsonl`.
 
-**Sırada:** şema açıklamasını yukarıdaki üç SQL hatasına göre düzeltip dev'de ölçmek. Daha önce açıklamaya `donem` örneği eklemek sonucu bozmuştu, bu yüzden değişiklikler tek tek denenmeli.
 
 ### 26 Aralık 2026: Verimlilik tablosu ve GPU belleği
 
@@ -160,5 +188,6 @@ Geliştirme denemesidir, rapora girmez: model 4-bit, sorular yapay zekâ yazım�
 | 26 Aralık 2026 | Claude Code (Opus 5.6) | `ismail` ile birleştirme, `--split` | "İsmail'in işini al" | 74 birim testi |
 | 26 Aralık 2026 | Claude Code (Opus 5.6) | Verimlilik tablosu, GPU ölçümü | "Verimlilik tablosu" | 81 birim testi, önceki sayımla karşılaştırma, gerçek sunucuda ölçüm |
 | 26 Aralık 2026 | Claude Code (Opus 5.6) | 30 dev sorusunda ölçüm ve geçici puanlama | "ytu_rag_qa.jsonl bunu ekledim" | Soru dosyasının SHA256 kontrolü, sistem adı gizli puanlama. İnsan kontrolü yapılmadı |
+| 26 Aralık 2026 | Claude Code (Opus 5.6) | SQL hatalarının düzeltilmesi | "SQL'i düzelt" | 87 birim testi, 8 varyant ve 3 seed, eski sorguların yeniden çalıştırılması |
 
 Mert'in kendi kontrolü (kodu okuma, cevapları okuma) yapıldıkça bu tabloya eklenmeli.

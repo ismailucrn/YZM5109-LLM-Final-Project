@@ -3,6 +3,7 @@
 Her arac modele gidecek metni ve kayda yazilacak alanlari dondurur. Modelin yaptigi hata (bozuk SQL, eksik parametre)
 ToolError olur: ajan bunu gorur ve duzeltebilir.
 """
+import re
 import sqlite3
 from datetime import date
 
@@ -30,6 +31,12 @@ SCHEMA_NOTES = (
     "seviye 'Lisans', 'Yüksek Lisans' veya 'Doktora' olur. sinavlar.derslik birden çok dersliği virgülle ayırır. "
     "Aynı ders kodu iki farklı derse ait olabilir, birleştirirken ders_id kullan. dersler.mufredatta = 1 güncel müfredattaki derstir."
 )
+
+
+TABLES = {name: re.sub(r"\[.*?\]", "", columns).split(", ") for name, columns in re.findall(r"^(\w+)\((.*)\)$", SCHEMA, re.M)}
+# Ipuclari arac aciklamasina degil hata mesajina yazilir: aciklama uzayinca model SQL'i birakip belge ariyor (docs/mert-gunluk.md).
+DATE_MINUS = re.compile(r"\b(?:tarih|baslangic|bitis|donem_baslangic|donem_bitis)\s*-", re.I)
+CHECKED = ("donem", "seviye", "sinav_turu")
 
 
 class ToolError(Exception):
@@ -89,25 +96,60 @@ class SqlQuery:
                      f"salt okunur tek bir SELECT sorgusu çalıştırır.\nTablolar:\n{SCHEMA}\n{SCHEMA_NOTES}", "sql", "SQLite SELECT sorgusu")
 
     def __init__(self, path=DB_PATH):
-        self.path = path
+        self.path, self._values = path, {}
         if not path.exists():
             raise SystemExit(f"{path} yok. Veri paketini depo kökünde açın.")
 
     @property
     def settings(self):
-        return {"max_rows": MAX_ROWS, "max_chars": MAX_SQL_CHARS}
+        return {"max_rows": MAX_ROWS, "max_chars": MAX_SQL_CHARS, "hints": True}
 
     def __call__(self, args, shown, budget):
         sql = args.get("sql")
         if not isinstance(sql, str) or not sql.strip():
             raise ToolError("sql is required")
-        columns, rows = run_sql(self.path, sql)
+        self.check(sql)
+        try:
+            columns, rows = run_sql(self.path, sql)
+        except ToolError as e:
+            raise ToolError(f"{e}{column_hint(str(e), sql)}") from e
         lines = [" | ".join(columns)] + [" | ".join("NULL" if v is None else str(v) for v in r) for r in rows[:MAX_ROWS]]
         text = "\n".join(lines) if rows else "Sonuç yok (0 satır)."
         limit = min(MAX_SQL_CHARS, budget)
         if len(rows) > MAX_ROWS or len(text) > limit:
             text = text[:limit] + f"\n(sonuç kesildi, sorguyu daralt; en fazla {MAX_ROWS} satır gösterilir)"
         return text, {"sql": sql, "rows": min(len(rows), MAX_ROWS)}
+
+
+    def check(self, sql):
+        """Hata vermeden yanlis sonuc donduren iki yazim: metin tarihlerin cikarilmasi ve olmayan bir degerle suzme."""
+        if DATE_MINUS.search(sql):
+            raise ToolError("Tarihler metindir, doğrudan çıkarılamaz. Gün farkı: julianday(sonraki) - julianday(önceki)")
+        for column in CHECKED:
+            for value in re.findall(rf"\b{column}\s*=\s*'([^']*)'", sql, re.I):
+                known = self.values(column)
+                if known and value not in known:
+                    note = " Kaçıncı sınıf olduğu sinif sütunundadır (1, 2, 3)." if column == "seviye" else ""
+                    raise ToolError(f"{column} = '{value}' diye bir değer yok. Geçerli değerler: {', '.join(known)}.{note}")
+
+    def values(self, column):
+        if column not in self._values:
+            found = set()
+            for table in (t for t, columns in TABLES.items() if column in columns):
+                try:
+                    found |= {r[0] for r in run_sql(self.path, f"SELECT DISTINCT {column} FROM {table}")[1] if r[0]}
+                except ToolError:  # tablo yok: kontrol edilemeyen deger engellenmez
+                    pass
+            self._values[column] = sorted(found)
+        return self._values[column]
+
+
+def column_hint(error, sql):
+    if "ambiguous column" not in error and "no such column" not in error:
+        return ""
+    used = [t for t in TABLES if re.search(rf"\b{t}\b", sql, re.I)]
+    return ". Sütunlar: " + "; ".join(f"{t}({', '.join(TABLES[t])})" for t in used) + \
+        ". Birden çok tabloda olan sütunu tablosuyla yaz (ör. ders_programi.derslik), gereksiz birleştirme yapma."
 
 
 def run_sql(path, sql):

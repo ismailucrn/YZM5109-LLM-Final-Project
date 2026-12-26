@@ -215,6 +215,37 @@ def test_split_runs_only_that_part_and_the_judge_reads_the_records(tmp_path, mon
     assert read_jsonl(tmp_path / "v.jsonl")[0]["verdict"] == "dogru"
 
 
+@pytest.fixture
+def two_tables(tmp_path):
+    con = sqlite3.connect(tmp_path / "iki.db")
+    con.executescript("""
+        CREATE TABLE sinavlar (donem TEXT, seviye TEXT, sinif INTEGER, tarih TEXT, ders_adi TEXT, derslik TEXT);
+        CREATE TABLE ders_programi (donem TEXT, seviye TEXT, sinif INTEGER, ders_adi TEXT, derslik TEXT);
+        INSERT INTO sinavlar VALUES ('2026-2027 Güz', 'Lisans', 2, '2027-01-05', 'A', 'B020'), ('2026-2027 Güz', 'Lisans', 2, '2026-11-19', 'A', 'B020');
+    """)
+    con.close()
+    return SqlQuery(tmp_path / "iki.db")
+
+
+@pytest.mark.parametrize("sql, hint", [
+    ("SELECT derslik FROM sinavlar JOIN ders_programi USING (ders_adi)", "ambiguous.*ders_programi\\(id, donem"),
+    ("SELECT hoca FROM ders_programi", "no such column: hoca.*ogretim_uyesi"),
+    ("SELECT a.tarih - b.tarih FROM sinavlar a, sinavlar b", "julianday"),
+    ("SELECT COUNT(*) FROM sinavlar WHERE seviye = '2. Sınıf'", "Lisans.*sinif"),
+    ("SELECT * FROM sinavlar WHERE sinavlar.donem='Güz'", "2026-2027 Güz"),
+])
+def test_wrong_sql_gets_a_hint(two_tables, sql, hint):
+    with pytest.raises(ToolError, match=hint):
+        two_tables({"sql": sql}, [], 10_000)
+
+
+def test_correct_sql_is_not_blocked(two_tables):
+    for sql in ("SELECT julianday(MAX(tarih)) - julianday(MIN(tarih)) FROM sinavlar",
+                "SELECT COUNT(DISTINCT tarih) FROM sinavlar WHERE donem = '2026-2027 Güz' AND seviye='Lisans' AND sinif = 2",
+                "SELECT tarih FROM sinavlar WHERE tarih >= '2026-11-19' AND donem LIKE '%Güz'"):
+        assert two_tables({"sql": sql}, [], 10_000)[1]["rows"]
+
+
 def test_date_is_fixed():
     assert GetDate("2026-12-25")({}, [], 100)[0] == "2026-12-25 Cuma"
 
