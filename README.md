@@ -138,7 +138,7 @@ python -m rag.baglilik rapor  data/runs/naive-ytu-s0.jsonl data/runs/agentic-ytu
 
 - Judge cevabı iddialara ayırır ve her biri için belgeden alıntı verir. Bütün iddialar belgelerde varsa cevap `bagli`, biri bile yoksa veya çelişiyorsa `bagsiz` sayılır. Cevap vermeyenler `yok` sayılır ve orana girmez.
 - Alıntının belgede gerçekten geçtiğini kod denetler. Geçmiyorsa rapor uyarır, o cevaplara elle bakılmalı.
-- `--details` (`rag.judge rapor --details` çıktısı) verilirse dört grup çıkar: belgeye dayanan doğru, doğru ama belgede yok (şanslı tahmin), belgeye dayanan yanlış, belgede yok ve yanlış (uydurma).
+- `--details` (`rag.judge rapor --details` çıktısı) verilirse dört grup çıkar: belgeye dayanan doğru, doğru ama belgede yok (şanslı tahmin), belgeye dayanan yanlış, yanlış ve belgede olmayan ya da belgeyle çelişen (uydurma).
 - **İki oranı birlikte okuyun.** "Belgeye bağlı" oranı yalnızca cevap verilen sorulardan hesaplanır, çok "yok" diyen sistem bunda iyi görünebilir. "Dayanaksız cevap" oranı bütün soruları sayar.
 - Belgeler uzundur: judge sunucusunun bağlamı Naive için 8192, Agentic için 32768 token olmalı.
 - Final için `--split test` eklenir. Talimat ([rag/baglilik_talimati.md](rag/baglilik_talimati.md)) yalnızca dev'de değiştirilir.

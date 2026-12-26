@@ -27,7 +27,7 @@ CROSS = {
     (True, "bagli"): "belgeye dayanan doğru cevap",
     (True, "bagsiz"): "doğru ama belgede yok (şanslı tahmin)",
     (False, "bagli"): "belgeye dayanıyor ama yanlış (eksik belge veya yanlış yorum)",
-    (False, "bagsiz"): "belgede yok ve yanlış (uydurma)",
+    (False, "bagsiz"): "yanlış, belgede de yok veya belgeyle çelişiyor (uydurma)",
 }
 
 

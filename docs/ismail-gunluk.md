@@ -46,6 +46,41 @@ Kurulum ve komutlar: [README.md](../README.md).
 
 ## Kayıtlar
 
+### 26 Aralık 2026: Kanıta bağlılığın dev denemesi
+
+Geliştirme denemesidir, rapora girmez: 4-bit Qwen2.5-7B, tek seed, sorular insan kontrolünden geçmedi. Judge: Gemma 4 12B (4-bit, CPU). Test soruları açılmadı.
+
+| | Naive (30 soru) | Doğru belge testi (16 soru) |
+|---|---|---|
+| Cevap verdi | 14 | 15 |
+| Belgeye bağlı | 8/14 | 12/15 |
+| `tek` | 7/7 | 8/8 |
+| `cok` | 0/4 | 4/7 |
+| `sql` | 1/3 | yok |
+| Belgeye dayanan doğru | 7 | 12 |
+| Doğru ama belgede yok (şanslı tahmin) | 1 (`cok-010`) | 0 |
+| Belgeye dayanan yanlış | 1 (`sql-015`) | 0 |
+| Yanlış ve dayanaksız | 5 | 3 |
+
+İki sütunun soruları farklı, oranlar yan yana karşılaştırılmaz. Ortak 16 soruda Naive 4, doğru belge testi 3 dayanaksız cevap verdi, fark yok.
+
+**Görülenler**
+- Naive tek adımlı sorularda uydurmadı. Verdiği 4 çok adımlı cevabın hiçbiri belgelere tam dayanmıyor.
+- Uydurma çoğunlukla sıfırdan değil, belgedeki bir değeri yanlış şeye bağlamaktan geliyor: Erasmus komisyonu başkanına başka hocanın odası (`cok-014`), derse giriş sınavının derslikleri (`sql-007`), bütünlemeye ek sınavların tarihleri (`cok-034`).
+- `cok-010` doğruluk ölçümünde doğru sayılıyor, ama ikinci dersin AKTS'si verilen belgelerde yok. Yalnızca doğruluğa bakınca bu görünmüyor.
+- Doğru belge verilince de 3 cevap belgeyle çelişti (`cok-003`, `cok-019`, `cok-022`). Arama düzelse de model bunları yanlış okuyor.
+
+**Judge'ın denetimi**
+- Claude aynı 31 cevabı judge'ın kararlarını görmeden puanladı, 30'unda uyuştu. Ayrılan `cok-019` (Naive): cevap "çift anadal ve anadal" için 2.72 diyor, judge bunu soruya göre yan dal olarak okudu. İki okuma da savunulabilir, talimat değiştirilmedi. Öteki okumayla Naive'de bağlı cevap 9/14 olur.
+- `var` denen bütün iddiaların alıntısı belgede bulundu. Bazı gerekçelerde küçük hatalar var (ör. 28 Aralık-7 Ocak arasına "7 gün" demesi), kararı etkilemedi.
+- İnsan kontrolü yapılmadı.
+
+**Dosyalar** (proje dosyaları, `judge/`): `baglilik-ayrinti-dev-q4.jsonl` (iddialar ve alıntılar), `baglilik-kararlar-dev-gemma-4-12b-q4.jsonl`, `baglilik-elle-claude-dev-q4.csv`, `baglilik-yapay-*`, `baglilik_yapay_sinama.py`.
+
+**CPU'da tekrar için:** `llama_cpp.server` cevap başına 2 dakika sürdü. `llama-server` ile `--spec-type ngram-simple` alıntıları belgeden kopyaladığı için yazmayı yaklaşık 1,7 kat hızlandırdı. 15 GB bellekte `--cache-ram 0` gerekir, yoksa sunucu bellekten düşüyor.
+
+**Sırada:** Advanced ve Agentic'in dev kayıtları gelince üç sistem karşılaştırılmalı. Test ölçümü final model ve kontrol edilmiş sorularla bir kez yapılmalı.
+
 ### 26 Aralık 2026: Kanıta bağlılık ölçümü
 
 **Yapılan**
