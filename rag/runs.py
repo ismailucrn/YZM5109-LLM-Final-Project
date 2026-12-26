@@ -8,13 +8,14 @@ from pathlib import Path
 from rag.data import read_jsonl
 
 
-def run_questions(system, questions_path, out_path, limit=None):
+def run_questions(system, questions_path, out_path, limit=None, keep=None):
+    """`keep(soru)` verilirse yalnizca onu gecen sorular calisir (or. dev sorulari)."""
     out = Path(out_path)
     done = read_jsonl(out) if out.exists() else []
     if any(r["settings"] != system.settings for r in done):
         raise SystemExit(f"{out} başka ayarlarla üretilmiş. Yeni bir --out dosyası verin.")
     done_ids = {r["id"] for r in done}
-    questions = read_jsonl(questions_path)[:limit]
+    questions = [q for q in read_jsonl(questions_path) if keep is None or keep(q)][:limit]
     out.parent.mkdir(parents=True, exist_ok=True)
     with open(out, "a", encoding="utf-8") as f:
         for i, q in enumerate(questions, 1):

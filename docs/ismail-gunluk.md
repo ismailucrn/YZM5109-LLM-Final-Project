@@ -1,12 +1,12 @@
 # İsmail'in çalışma günlüğü
 
-Ekip arkadaşları ve onların agent'ları için: `ismail` branch'inde ne yapıldı, neden öyle yapıldı, ne eksik. Kod değiştirmeden önce "Şu anki durum" ve "Uyulması gerekenler" bölümlerini okuyun.
+Ekip arkadaşları ve onların agent'ları için: `ismail` branch'inde ne yapıldı, neden öyle yapıldı, ne eksik. Projeyi ilk kez okuyorsanız [AGENTS.md](../AGENTS.md) ile başlayın. Kod değiştirmeden önce "Şu anki durum" ve "Uyulması gerekenler" bölümlerini okuyun.
 
 **Nasıl tutulur:** `ismail` branch'inde her adım ayrı commit edilir ve aynı commit'te günlüğe yazılır (en yeni üstte). Durum, kurallar veya açık konular değiştiyse o bölümler de güncellenir. Depo herkese açıktır: buraya veri, kişisel bilgi veya anahtar yazılmaz.
 
 ## Şu anki durum
 
-Son güncelleme: 25 Aralık 2026
+Son güncelleme: 26 Aralık 2026
 
 | Parça | Durum | Nerede |
 |---|---|---|
@@ -14,10 +14,12 @@ Son güncelleme: 25 Aralık 2026
 | SQLite veritabanı (`ytu.db`) | Hazır | `scripts/build_db.py` |
 | Ortak metin araması | Hazır | `rag/search.py`, `rag/embedding.py` |
 | Ortak model istemcisi, talimat, kayıt | Hazır, vLLM ile denenmedi | `rag/llm.py`, `rag/prompts.py`, `rag/runs.py` |
-| Contextual retrieval | Hazır, varsayılan olarak kapalı | `scripts/build_contexts.py`, `rag/search.py` (`contextual=True`) |
+| Contextual retrieval | Hazır, ana deneylerde kapalı (sabitlendi) | `scripts/build_contexts.py`, `rag/search.py` (`contextual=True`) |
 | Naive RAG | Hazır | `rag/naive.py` |
-| YTÜ-RAG-QA soruları (yaklaşık 200, elle) | Başlamadı | |
-| Ölçüm kodu (doğruluk, LLM judge) | Başlamadı | |
+| YTÜ-RAG-QA soruları | 200 soruluk taslağı Claude yazdı, insan kontrolü yapılmadı | Depoda değil, dosya İsmail'de. Denetim: `scripts/check_questions.py` |
+| LLM judge (YTÜ doğruluğu) | Kod hazır, final judge modeli seçilmedi | `rag/judge.py`, `rag/judge_talimati.md` |
+| Doğru belge testi | Kod hazır, 16 dev sorusunda denendi (4-bit) | `rag/oracle.py` |
+| Kanıta bağlılık ölçümü | Başlamadı | |
 | Advanced RAG | Başlamadı | |
 | Agentic RAG, SQL aracı | Başlamadı | |
 
@@ -29,19 +31,204 @@ Kurulum ve komutlar: [README.md](../README.md).
 - **Model, embedding ve veri üç sistemde aynıdır.** Yeni sistemler `load_retriever`, `LLM` ve `rag/prompts.py` üzerinden çalışmalı, kendi kopyalarını kurmamalı.
 - **Contextual retrieval açılacaksa üç sistemde birden açılır.** Yoksa farkın mimariden mi indeksten mi geldiği anlaşılmaz. Kayıtlardaki `contextual` alanı hangisinin kullanıldığını gösterir.
 - **Veri dosyaları depoya konmaz.** `.gitignore` `data/` klasörünü dışarıda tutar. Veri betiklerle üretilir.
-- **Ekipte herkes aynı veri sürümünü kullanmalı.** Site sonradan değişirse betikler farklı parçalar üretebilir. En güvenlisi, hazır dosyaları (`ytu-temiz-veri-v1.zip`) İsmail'den alıp depo kökünde açmaktır, dosyalar `data/` altına yerleşir. Kontrol: `shasum -a 256 data/processed/ytu_chunks.jsonl` şunu vermeli: `8310e0144025e0f0951abd01338563f8e09c1bca76529310c92564c14c158294`
+- **Ekipte herkes aynı veri sürümünü kullanmalı.** Site sonradan değişirse betikler farklı parçalar üretebilir. En güvenlisi, hazır dosyaları (`ytu-veri-paketi-v1.zip`) İsmail'den alıp depo kökünde açmaktır, dosyalar `data/` altına yerleşir. Kontrol: `shasum -a 256 -c data/SHA256SUMS`. Ayrıca `shasum -a 256 data/processed/ytu_chunks.jsonl` şunu vermeli: `8310e0144025e0f0951abd01338563f8e09c1bca76529310c92564c14c158294`
 - **Test sorularını insanlar yazar.** `scripts/deneme_sorulari.jsonl` Claude tarafından yazıldı, yalnızca aramayı denemek içindir. YTÜ-RAG-QA setine katılmaz.
 - **Talimat (prompt) yalnızca dev sorularıyla ayarlanır,** test sorularıyla değil.
 
 ## Açık konular
 
-- Contextual retrieval ana deneylerde açılsın mı? 42 deneme sorusunda belirgin fark çıkmadı. Elle yazılacak dev sorularıyla yeniden ölçülüp karar verilmeli.
+- **Final judge modeli seçilmedi.** Qwen2.5-7B'den farklı ve daha güçlü olmalı. Ücretli bir API için İsmail'in kararı gerekiyor. Seçilince talimat dev'de o modelle yeniden sınanmalı, sonra dondurulmalı.
+- **YTÜ-RAG-QA'yı yapay zekâ yazdı, kural ise insan yazmasını istiyor.** İsmail 200 soruyu Claude'dan istedi. Yukarıdaki "Test sorularını insanlar yazar" kuralı değiştirilmedi. Ekip karar vermeli: sorular insan kontrolünden sonra test seti olarak mı kullanılacak, yoksa yalnızca taslak mı sayılacak? Kullanılırsa raporda soruları Claude'un yazdığı belirtilmeli.
 - vLLM için GPU nereden bulunacak? Belli değil. Kod başka bir OpenAI uyumlu sunucuyla da çalışır.
 - SQL aracı yalnızca Agentic RAG'de olduğu için SQL sorularında kazanması baştan bellidir. Öneri: SQL sorularının sonucunu ayrı raporlamak. Ekip karar vermedi.
 - Öneride "küçük sentetik veritabanı" yazıyor. Bizimki gerçek ders ve sınav verisi içeriyor, yalnızca derslik kapasiteleri uydurma. Ekip onaylamalı.
 - YÖ-007, YÖ-014, YÖ-097, YÖ-103 ve DD-007'nin metni asıl belgeyle bire bir doğrulanamadı. Bunlardan soru yazarken asıl belgeye de bakın.
 
 ## Kayıtlar
+
+### 26 Aralık 2026: Contextual retrieval, test sonucu (ön sonuç)
+
+Ayar kapalı sabitlendikten sonra 84 test sorusunda (42 `tek`, 42 `cok`) bir kez ölçüldü. **Bu sonuç ayarı değiştirmez, üç sistem bağlamsız çalışır.**
+
+| Arama | Sorular | Bağlamsız | Bağlamlı | Kazanılan / kaybedilen | p | Fark, %95 aralık (puan) |
+|---|---|---|---|---|---|---|
+| dense, ilk 5 (Naive) | hepsi (84) | %60,7 | %65,5 | 5 / 1 | 0,22 | 0,0 ile +10,7 |
+| | `tek` (42) | %78,6 | %88,1 | 4 / 0 | 0,12 | +2,4 ile +19,0 |
+| | `cok` (42) | %42,9 | %42,9 | 1 / 1 | 1,00 | -7,1 ile +7,1 |
+| hibrit + cross-encoder, ilk 3 (Advanced) | hepsi (84) | %70,2 | %76,2 | 7 / 2 | 0,18 | 0,0 ile +13,1 |
+| | `tek` (42) | %97,6 | %97,6 | 1 / 1 | 1,00 | -7,1 ile +7,1 |
+| | `cok` (42) | %42,9 | %54,8 | 6 / 1 | 0,12 | 0,0 ile +23,8 |
+
+- **Yorum:** İki aramada da 5-6 puanlık artış var ama hiçbiri istatistiksel olarak anlamlı değil. Kazanç gösterilemedi, küçük bir kazanç da dışlanamadı.
+- Dev'de Naive'in çok adımlı sorularında görülen büyük artış (8 soruda 1'den 5'e) testte tekrarlanmadı.
+- p değerleri işaret testinden, aralıklar bootstrap'ten gelir. Soru türü satırları için çoklu karşılaştırma düzeltmesi yapılmadı.
+- **Neden ön sonuç:** soruları Claude yazdı, insan kontrolü yapılmadı. Sorular veya kanıtlar değişirse aynı komutla yeniden ölçülmeli, ayar yine değişmez.
+- Yalnızca arama ölçüldü, asıl soruyla. Advanced'in sorgu yeniden yazması ve cevap kalitesi denenmedi.
+- Komut: `python scripts/eval_contextual.py --split test --advanced --out data/runs/contextual-test.json` (CPU, fp32, yaklaşık 36 dakika, `rag/hybrid.py` `eren` branch'inin `e07dbb8` commit'inden).
+- Soru dosyasının sha256'sı: `97726f010e126b1a3e071c647f0c2384ecb27284f71c89e01b6eb54e7588d242`. Soru başına sıralamalar proje dosyalarında: `contextual-retrieval/deney/contextual-test.json`.
+
+### 26 Aralık 2026: Contextual retrieval kapalı sabitlendi
+
+- İsmail ayarı kapalı sabitledi, üç sistem de bağlamsız indeksle çalışır. Karar dev sonucuna dayanıyor ve test soruları ölçülmeden önce yazıldı.
+- Sıradaki test ölçümü yalnızca etkiyi raporlar, sonucu ne olursa olsun ayar değişmez.
+
+### 26 Aralık 2026: Judge'ın dev cevaplarında ilk denemesi
+
+Geliştirme denemesidir, rapora girmez: cevaplar 4-bit Qwen2.5-7B'den, tek seed, sorular insan kontrolünden geçmedi.
+
+**Yapılan**
+- Naive'in 30, doğru belge testinin 16 dev cevabı Gemma 4 12B (4-bit, CPU) ile puanlandı. 46 cevabın 15'i standart "belgelerde yok" cümlesiydi, kalan 31 cevaptan tekrarsız 29'u modele soruldu.
+- Claude aynı 29 cevabı judge'ın kararlarını görmeden okuyup puanladı. İki kararda ayrıldılar: judge, tek derslik sorulan soruda dört derslik sayan cevabı doğru saydı (`sql-007`) ve "belgelerde belirtilmemiş" diyen cevaba "yok" yerine "yanlış" dedi (`cok-004`).
+- Talimatın 5. ve 7. kuralına birer cümle eklendi, bütün cevaplar yeniden puanlandı. Yeni kararlar 29'da 29 uyuştu. 48 yapay cevapta sonuç yine 48/48.
+- Bu uyum judge'ın güvenilirliği sayılmaz: talimat bu cevaplara göre düzeltildi ve karşılaştırmayı insan değil Claude yaptı.
+
+**Sonuç** (düzeltilen talimatla)
+
+| Doğru cevap | tek (8) | cok (8) | sql (7) | cevaplanamaz (7) | Toplam |
+|---|---|---|---|---|---|
+| Naive | 7 | 1 | 0 | 7 | 15/30 |
+
+- Naive, cevaplanabilir 23 sorunun 9'unda "yok" dedi.
+- Doğru belge testiyle karşılaştırma ve hata kaynakları o işin kendi kaydında.
+
+**Dosyalar** (proje dosyaları, `judge/` klasörü): `kararlar-dev-gemma-4-12b-q4-t2.jsonl`, `q4-dev-ayrinti-gemma-t2.jsonl`, `elle-claude-dev-q4.csv`. Adında `t2` olmayanlar eski talimatla üretildi. Cevap kayıtları `naive-rag/q4-*-ytu-dev-s0.jsonl`.
+
+### 26 Aralık 2026: Doğru belge testinin dev denemesi
+
+Kanıtı olan 16 dev sorusu, tek seed (0), Qwen2.5-7B-Instruct 4-bit (llama.cpp, CPU). **Deneme sonucudur, rapora final sonuç olarak girmez** ve vLLM sonuçlarıyla aynı tabloya konmaz. Judge: Gemma 4 12B 4-bit, talimatın ikinci sürümü. İlk sürümle de aynı sonuç çıktı. Kararları Claude ayrıca okudu ve uyuştu, insan kontrolü yapılmadı.
+
+| | tek (8) | cok (8) | toplam (16) |
+|---|---|---|---|
+| Gerekli kanıt ilk 5'te | 7 | 1 | 8 |
+| Naive doğru | 7 | 1 | 8 |
+| Doğru belgeyle doğru | 8 | 4 | 12 |
+
+Naive'in 8 hatası: `arama` 4 (`tek-020`, `cok-004`, `cok-014`, `cok-034`), `arama+model` 3 (`cok-003`, `cok-013`, `cok-022`), `model` 1 (`cok-019`), `karisma` 0.
+
+**Görülenler**
+- 8 hatanın 7'sinde gerekli kanıt eksikti. Doğru belge verilince bunların 4'ü düzeldi, 3'ü düzelmedi.
+- Çok adımlı sorularda tek arama iki kanıtı birden yalnızca 1 soruda getirdi.
+- `cok-010`'u Naive kanıtın tamamı gelmeden doğru cevapladı: getirilen parçalarda iki dersten yalnızca birinin AKTS'si vardı, ötekini tahmin etmiş görünüyor.
+- `cok-003`'te model doğru belgeyle cevabın ortasında Çinceye döndü.
+- Doğru belge 4 soruyu düzeltti, hiçbirini bozmadı (işaret testi p = 0,125). 16 soru genelleme için az. Oranlar final modelde ve 84 test sorusunda, üç seed ile ölçülmeli.
+
+**Dosyalar** (depoda değil, proje dosyalarında): `naive-rag/q4-naive-ytu-dev-s0.jsonl` (30 dev sorusu), `naive-rag/q4-oracle-ytu-dev-s0.jsonl`, `judge/q4-dev-ayrinti-gemma-t2.jsonl`. Komut: `python -m rag.oracle kaynak <naive kaydı> --details <ayrıntı dosyası>`
+
+### 26 Aralık 2026: Contextual retrieval, dev sonucu
+
+Aşağıdaki planla, 42 deneme ve 16 dev sorusunda (8 `tek`, 8 `cok`) ölçüldü. Test soruları açılmadı.
+
+| Arama | Sorular | Bağlamsız | Bağlamlı | Kazanılan / kaybedilen | p |
+|---|---|---|---|---|---|
+| dense, ilk 5 (Naive) | hepsi (58) | %81,0 | %89,7 | 7 / 2 | 0,18 |
+| | yalnızca `cok` (8) | 1 soru | 5 soru | 4 / 0 | 0,12 |
+| hibrit + cross-encoder, ilk 3 (Advanced) | hepsi (58) | %81,0 | %79,3 | 1 / 2 | 1,00 |
+| | yalnızca `cok` (8) | 2 soru | 3 soru | 1 / 0 | 1,00 |
+
+- **Karar önerisi:** Önceden yazılan ölçüt karşılanmadı, contextual kapalı kalsın. Son karar ekibin.
+- Bu, etkinin olmadığını göstermez. Naive'de fark için %95 aralık -1,7 ile +19,0 puan arasında, 58 soru az. Kazançların 4'ü çok adımlı sorularda. Bu bir ipucudur, sonuç değildir.
+- 16 dev sorusunu insan kontrol etmedi, sonuç ön sonuçtur. Dev ve deneme sorularını da yapay zekâ yazdı.
+- Yalnızca arama ölçüldü. Cevap kalitesi, Advanced'in sorgu yeniden yazması ve Agentic'in kendi yazdığı sorgular denenmedi.
+- Komut: `python scripts/eval_contextual.py --advanced --out data/runs/contextual-dev.json` (CPU, fp32, yaklaşık 21 dakika). `rag/hybrid.py` `eren` branch'inden (`e07dbb8`) alındı, bu branch'e eklenmedi. `--advanced` olmadan betik burada da çalışır ve yalnızca Naive'in aramasını ölçer.
+- Soru başına sıralamalar proje dosyalarında: `contextual-retrieval/deney/contextual-dev.json`.
+
+**Eksik:** test ölçümü. Ekip ayarı dondurduktan sonra bir kez çalıştırılacak.
+
+### 26 Aralık 2026: Contextual retrieval deneyinin planı (sonuçlara bakılmadan yazıldı)
+
+- **Soru:** Parçalara bağlam eklemek, modele giden parçalarda kanıtın bulunma oranını artırıyor mu?
+- **Betik:** `scripts/eval_contextual.py`. Aynı soruyu iki indekste arar, eşli karşılaştırır. Testi `tests/test_eval_contextual.py`.
+- **Asıl ölçü:** dense aramada ilk 5 (Naive'in modele verdiği), cross-encoder'dan sonra ilk 3 (Advanced'in verdiği). `tek` sorularda kanıtlardan biri yeter, `cok` sorularda hepsi gerekir. SQL ve cevaplanamaz soruların parça kanıtı yok, ölçülmez. Diğer k değerleri yalnızca bilgi içindir.
+- **İstatistik:** kazanılan ve kaybedilen sorularda iki yönlü işaret testi, fark için %95 bootstrap aralığı.
+- **Ayar kararı yalnızca 42 deneme ve 16 dev sorusuna dayanır.** Contextual şu an kapalı. Açmayı önermek için ilk 5'te p < 0,05 olan bir kazanç ve Advanced'in ilk 3'ünde kayıp olmaması gerekir. Yoksa kapalı kalması önerilir.
+- **Test soruları** ayar dondurulmadan açılmaz. Dondurulduktan sonraki test sonucu yalnızca etkiyi raporlar, ayarı değiştirmez. Betik testi ancak `--split test` ile okur.
+
+### 26 Aralık 2026: Doğru belge testi
+
+**Yapılan**
+- `rag/oracle.py calistir`: modele arama sonucu yerine sorunun kanıt parçalarını verir. Gerisi Naive ile aynı.
+- `rag/oracle.py kaynak`: judge kararlarını ve Naive'in getirdiği parçaları birleştirip her yanlış cevabı `arama`, `karisma`, `model` veya `arama+model` grubuna koyar. Grupların anlamı README'de, "Doğru belge testi" bölümünde.
+- `rag/runs.py`'ye isteğe bağlı `keep` süzgeci, `rag/naive.py`'ye `--split dev|test` eklendi. Verilmezse eski davranış değişmez.
+- `tests/test_oracle.py`: 8 test.
+
+**Kararlar**
+- Yalnızca `tek` ve `cok` soruları. SQL ve cevaplanamaz soruların kanıt parçası yok.
+- Modele yalnızca kanıt verilir, yanına başka parça eklenmez. Kanıt geldiği halde yanlış cevaplanan sorular `karisma` grubunda ayrıca görünür.
+- Sonuç bir sistem gibi raporlanmaz. Naive'in doğru belgeyle en çok nereye çıkabileceğini gösterir.
+
+### 26 Aralık 2026: LLM judge
+
+**Yapılan**
+- `rag/judge.py`: YTÜ cevaplarını soru, doğru cevap ve sistemin cevabına bakarak puanlar. Dört komut: `puanla`, `rapor`, `ornek`, `uyum`. Kullanımı README'de, "LLM judge" bölümünde.
+- `rag/judge_talimati.md`: puanlama kuralları.
+- `tests/test_judge.py`: 8 test, model ve veri gerekmez. Sahte sunucu iki test dosyasında da kullanıldığı için `tests/conftest.py`'ye taşındı.
+
+**Kararlar**
+- Üç karar var: `dogru`, `yanlis`, `yok` (cevap vermedi). Kısmi puan yok, çok parçalı soruda bir parça eksikse karar `yanlis`. `yok` ayrı tutulur, çünkü çekimserlik H3 için ayrıca ölçülecek ve model aynı şeyi başka sözlerle söyleyebiliyor.
+- Judge getirilen belgeleri görmez, yalnızca doğru cevaba bakar. Kanıta bağlılık ayrı bir ölçümdür ve yazılmadı.
+- Judge sistemin adını görmez. Aynı soruya aynı cevap bir kez puanlanır, böylece iki sistem aynı cevaptan farklı puan alamaz.
+- Standart "belgelerde yok" cümlesi modele sorulmaz. Elle puanlama örneğine de girmez, yoksa judge ile uyumu olduğundan yüksek gösterirdi.
+- Okunamayan judge çıktısı tahmin edilmez, eksik sayılır. Eksik karar varken `rapor` çalışmaz.
+- Komutlar varsayılan olarak yalnızca dev sorularına bakar, test için `--split test` yazmak gerekir.
+
+**Sınama**
+- Claude, dev sorularına kararı baştan belli 48 yapay cevap yazdı (21 doğru, 22 yanlış, 5 "yok"): başka sözlerle doğru, yanlış sayı, eksik parça, ters çevrilmiş oranlar, uydurma ve judge'a talimat veren cevap. Gemma 4 12B (4-bit, CPU, llama.cpp) 48'inde de beklenen kararı verdi.
+- Bu, kodun ve kuralların çalıştığını gösterir, judge'ın güvenilirliğini göstermez: cevapları ve kuralları aynı model yazdı, gerçek sistem cevapları daha belirsizdir. Güvenilirlik elle puanlanan cevaplarla (`ornek`, `uyum`) ölçülecek.
+- Tekrar için: Gemma'yı `llama_cpp.server` ile `--n_ctx 4096` ve `--use_mlock false` ile başlatın (15 GB bellekte ikincisi olmadan açılmıyor), sonra `python yapay_sinama.py cikti.jsonl`. Betik, cevaplar ve kararlar proje dosyalarında, `judge/` klasöründe.
+
+### 26 Aralık 2026: 200 sorunun ikinci kontrolü
+
+İsmail'in isteğiyle Claude soruları yeniden kontrol etti. İnsan kontrolü hâlâ yapılmadı.
+
+**Yapılan**
+- 100 belge sorusunun cevabı kanıt parçalarıyla karşılaştırıldı, aynı konuda farklı bilgi veren başka parça arandı.
+- 50 SQL cevabı, veritabanının kaynağı olan sınav ve ders programı PDF'leriyle karşılaştırıldı. Hepsi uyuştu.
+- 50 cevaplanamaz sorunun konusu daha geniş anahtar kelimelerle yeniden arandı, veride cevap bulunmadı.
+
+**Düzeltilen iki soru**
+- `cok-038`: yüksek lisans tez jürisi için uygulama esasları 3 üye, lisansüstü yönetmeliği 3 veya 5 üye diyor. İki belge çeliştiği için soru, cevap ve kanıt değiştirildi.
+- `sql-049`: iki yüksek lisans dersinin finali programda yazmıyor. Soru artık açıkça yayımlanan final programını soruyor.
+
+**Eksik**
+- YÖ-007, YÖ-014, YÖ-097 ve YÖ-103'ün asılları indirilemedi (`kalite.yildiz.edu.tr` bağlantıyı kapattı). YÖ-103'e dayanan 2 cevap fakültenin staj ilkeleriyle de uyuşuyor. Kalan 9 soru asıl belgeyle karşılaştırılmalı: `tek-008`, `tek-009`, `tek-023`, `tek-024`, `tek-025`, `tek-026`, `tek-027`, `cok-024`, `cok-042`.
+- Bazı dev ve test soruları aynı parçaya dayanıyor (ör. `cok-003` ve `tek-001`). Bölüşüm değiştirilmedi.
+
+### 26 Aralık 2026: YTÜ-RAG-QA için 200 soruluk taslak
+
+**Yapılan**
+- İsmail'in isteğiyle Claude 200 soru yazdı: tek adımlı, çok adımlı, SQL gerektiren ve cevaplanamaz türlerinden 50'şer. 30'u dev (8, 8, 7, 7), 170'i test.
+- `scripts/check_questions.py`: alanları, tekrarları, kanıt kimliklerini, SQL sorgularının çalışıp sonuç döndürdüğünü ve dağılımı denetler. `--show-sql` sorgu sonuçlarını cevapların yanına yazar. Testi `tests/test_check_questions.py`.
+- Denetim 200 soruda hata bulmadı. Komut: `python scripts/check_questions.py data/questions/ytu_rag_qa.jsonl`
+
+**Biçim** (her satır bir soru)
+- `id`, `type` (`tek`, `cok`, `sql`, `cevaplanamaz`), `question`, `answer`, `evidence`, `sql`, `split` (`dev`, `test`), `writer`, `checker`.
+- `evidence` parça kimlikleridir. `tek` türünde birden çok kimlik varsa herhangi biri yeter, `cok` türünde hepsi gerekir. SQL ve cevaplanamaz sorularda boştur, SQL sorularının kanıtı `sql` alanındaki sorgudur.
+- Cevaplanamaz soruların cevabı `rag/prompts.py` içindeki cümlenin aynısıdır.
+
+**Kararlar**
+- `writer` alanında `claude` yazar, `checker` boştur. Soruyu kontrol eden kişi adını `checker` alanına yazar.
+- Soru dosyası depoya konmadı: depo herkese açık ve test soruları görünür olurdu. Dosya `data/questions/ytu_rag_qa.jsonl` konumuna yerleştirilir.
+- Türlerin eşit dağılımı varsayımdır, ekip değiştirebilir.
+
+**Eksik**
+- Hiçbir soruyu insan kontrol etmedi. Betik cevabın doğruluğunu veya sorunun açıklığını denetlemez.
+- Cevaplanamaz sorularda bilginin veride olmadığı anahtar kelime aramasıyla kontrol edildi, bütün parçalar tek tek okunmadı.
+- Çok adımlı bazı soruların kanıtı aynı belgenin iki maddesidir. Bunlarda tek arama ikisini de getirebilir.
+- YÖ-007, YÖ-014, YÖ-097, YÖ-103 ve DD-007'ye dayanan cevaplar asıl belgeyle karşılaştırılmalı.
+
+### 25 Aralık 2026: Ekip için başlangıç paketi
+
+**Yapılan**
+- `AGENTS.md`: projeyi hiç bilmeyen bir yapay zekâya verilecek tek dosya. Araştırma sorusu, durum, kurulum, veri, sabitler, yeni sistem yazma biçimi, deney ve depo kuralları. `CLAUDE.md` yalnızca ona yönlendirir, böylece Claude Code da aynı kuralları okur.
+- `ytu-veri-paketi-v1.zip`: normal veri, bağlamlı veri, `ytu.db`, HotpotQA ve iki hazır YTÜ indeksi. Eski iki zip'in (`ytu-temiz-veri-v1.zip`, `ytu-baglamli-veri-v1.zip`) yerine geçer. Veri değişmedi. İçindeki `data/SHA256SUMS` ile dosyalar denetlenir.
+
+**Kararlar**
+- Rehber proje önerisi PDF'i, kod ve bu günlükten yazıldı. Ekibin henüz onaylamadığı çalışma düzeni "öneri", belirsiz konular "Henüz karar verilmeyenler" diye ayrıldı.
+- Rehber zip'in içinde de var: `ONCE-BENI-OKU.md`, `AGENTS.md` ile aynı metin. Adı farklı, çünkü zip depo kökünde açılınca depodaki `AGENTS.md` dosyasının üzerine yazmamalı. Git bu kopyayı yok sayar. Rehber sonradan değişirse depodaki `AGENTS.md` geçerlidir.
+- `data/README.md` zip'e konmadı, yoksa zip açılınca depodaki güncel sürümün üzerine yazardı.
+
+**Eksik**
+- HotpotQA indeksi zip'te yok, `python scripts/build_index.py hotpotqa` ile kurulur.
 
 ### 25 Aralık 2026: PR 4 `main`'e birleştirildi
 

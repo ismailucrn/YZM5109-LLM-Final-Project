@@ -53,6 +53,7 @@ def main():
     p.add_argument("--questions", help="id ve question alanları olan JSONL dosyası")
     p.add_argument("--out", help="kayıtların yazılacağı JSONL dosyası")
     p.add_argument("--limit", type=int)
+    p.add_argument("--split", choices=["dev", "test"], help="soru dosyasının yalnızca bu bölümü (YTÜ-RAG-QA)")
     p.add_argument("--contextual", action="store_true", help="bağlamlı indekste ara (contextual retrieval)")
     p.add_argument("--seed", type=int, default=0)
     args = p.parse_args()
@@ -61,7 +62,7 @@ def main():
 
     rag = NaiveRAG(load_retriever(args.corpus, contextual=args.contextual), LLM(seed=args.seed), args.corpus)
     if args.questions:
-        run_questions(rag, args.questions, args.out, args.limit)
+        run_questions(rag, args.questions, args.out, args.limit, keep=args.split and (lambda q: q["split"] == args.split))
         return
     run = rag.answer(args.question)
     print(run["answer"], "\n\nGetirilen parçalar:")
