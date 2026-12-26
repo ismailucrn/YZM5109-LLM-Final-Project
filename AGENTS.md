@@ -2,7 +2,7 @@
 
 Bu dosya projeyi hiç bilmeyen bir ajana gereken ortak bilgiyi verir: ne yapıyoruz, ne hazır, hangi kurallara uyuyoruz. Codex ve Cursor gibi araçlar depo kökündeki `AGENTS.md` dosyasını, Claude Code ise ona yönlendiren `CLAUDE.md` dosyasını kendiliğinden okur. Diğer araçlara dosyayı sohbetin başında verin.
 
-Son güncelleme: 25 Aralık 2026. Depo: https://github.com/ismailucrn/YZM5109-LLM-Final-Project
+Son güncelleme: 26 Aralık 2026. Depo: https://github.com/ismailucrn/YZM5109-LLM-Final-Project
 
 ## Ajan: işe başlamadan önce
 
@@ -54,7 +54,7 @@ Soruları herkes yazar ve birbirininkini kontrol eder.
 | Naive RAG | Hazır | `rag/naive.py` |
 | Advanced RAG | Başlamadı | |
 | Agentic RAG ve araçları | Başlamadı | |
-| YTÜ-RAG-QA (elle yaklaşık 200 soru) | Başlamadı | |
+| YTÜ-RAG-QA (200 soru) | Taslak hazır, Claude yazdı, insan kontrolü yapılmadı. Ayrıntı: `docs/ismail-gunluk.md` | Depoda değil, denetim: `scripts/check_questions.py` |
 | Ölçüm kodu (doğruluk, LLM judge) | Başlamadı | |
 | Prompt injection deneyi | Başlamadı | |
 

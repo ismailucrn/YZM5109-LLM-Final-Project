@@ -6,7 +6,7 @@ Ekip arkadaşları ve onların agent'ları için: `ismail` branch'inde ne yapıl
 
 ## Şu anki durum
 
-Son güncelleme: 25 Aralık 2026
+Son güncelleme: 26 Aralık 2026
 
 | Parça | Durum | Nerede |
 |---|---|---|
@@ -16,7 +16,7 @@ Son güncelleme: 25 Aralık 2026
 | Ortak model istemcisi, talimat, kayıt | Hazır, vLLM ile denenmedi | `rag/llm.py`, `rag/prompts.py`, `rag/runs.py` |
 | Contextual retrieval | Hazır, varsayılan olarak kapalı | `scripts/build_contexts.py`, `rag/search.py` (`contextual=True`) |
 | Naive RAG | Hazır | `rag/naive.py` |
-| YTÜ-RAG-QA soruları (yaklaşık 200, elle) | Başlamadı | |
+| YTÜ-RAG-QA soruları | 200 soruluk taslağı Claude yazdı, insan kontrolü yapılmadı | Depoda değil, dosya İsmail'de. Denetim: `scripts/check_questions.py` |
 | Ölçüm kodu (doğruluk, LLM judge) | Başlamadı | |
 | Advanced RAG | Başlamadı | |
 | Agentic RAG, SQL aracı | Başlamadı | |
@@ -35,6 +35,7 @@ Kurulum ve komutlar: [README.md](../README.md).
 
 ## Açık konular
 
+- **YTÜ-RAG-QA'yı yapay zekâ yazdı, kural ise insan yazmasını istiyor.** İsmail 200 soruyu Claude'dan istedi. Yukarıdaki "Test sorularını insanlar yazar" kuralı değiştirilmedi. Ekip karar vermeli: sorular insan kontrolünden sonra test seti olarak mı kullanılacak, yoksa yalnızca taslak mı sayılacak? Kullanılırsa raporda soruları Claude'un yazdığı belirtilmeli.
 - Contextual retrieval ana deneylerde açılsın mı? 42 deneme sorusunda belirgin fark çıkmadı. Elle yazılacak dev sorularıyla yeniden ölçülüp karar verilmeli.
 - vLLM için GPU nereden bulunacak? Belli değil. Kod başka bir OpenAI uyumlu sunucuyla da çalışır.
 - SQL aracı yalnızca Agentic RAG'de olduğu için SQL sorularında kazanması baştan bellidir. Öneri: SQL sorularının sonucunu ayrı raporlamak. Ekip karar vermedi.
@@ -42,6 +43,29 @@ Kurulum ve komutlar: [README.md](../README.md).
 - YÖ-007, YÖ-014, YÖ-097, YÖ-103 ve DD-007'nin metni asıl belgeyle bire bir doğrulanamadı. Bunlardan soru yazarken asıl belgeye de bakın.
 
 ## Kayıtlar
+
+### 26 Aralık 2026: YTÜ-RAG-QA için 200 soruluk taslak
+
+**Yapılan**
+- İsmail'in isteğiyle Claude 200 soru yazdı: tek adımlı, çok adımlı, SQL gerektiren ve cevaplanamaz türlerinden 50'şer. 30'u dev (8, 8, 7, 7), 170'i test.
+- `scripts/check_questions.py`: alanları, tekrarları, kanıt kimliklerini, SQL sorgularının çalışıp sonuç döndürdüğünü ve dağılımı denetler. `--show-sql` sorgu sonuçlarını cevapların yanına yazar. Testi `tests/test_check_questions.py`.
+- Denetim 200 soruda hata bulmadı. Komut: `python scripts/check_questions.py data/questions/ytu_rag_qa.jsonl`
+
+**Biçim** (her satır bir soru)
+- `id`, `type` (`tek`, `cok`, `sql`, `cevaplanamaz`), `question`, `answer`, `evidence`, `sql`, `split` (`dev`, `test`), `writer`, `checker`.
+- `evidence` parça kimlikleridir. `tek` türünde birden çok kimlik varsa herhangi biri yeter, `cok` türünde hepsi gerekir. SQL ve cevaplanamaz sorularda boştur, SQL sorularının kanıtı `sql` alanındaki sorgudur.
+- Cevaplanamaz soruların cevabı `rag/prompts.py` içindeki cümlenin aynısıdır.
+
+**Kararlar**
+- `writer` alanında `claude` yazar, `checker` boştur. Soruyu kontrol eden kişi adını `checker` alanına yazar.
+- Soru dosyası depoya konmadı: depo herkese açık ve test soruları görünür olurdu. Dosya `data/questions/ytu_rag_qa.jsonl` konumuna yerleştirilir.
+- Türlerin eşit dağılımı varsayımdır, ekip değiştirebilir.
+
+**Eksik**
+- Hiçbir soruyu insan kontrol etmedi. Betik cevabın doğruluğunu veya sorunun açıklığını denetlemez.
+- Cevaplanamaz sorularda bilginin veride olmadığı anahtar kelime aramasıyla kontrol edildi, bütün parçalar tek tek okunmadı.
+- Çok adımlı bazı soruların kanıtı aynı belgenin iki maddesidir. Bunlarda tek arama ikisini de getirebilir.
+- YÖ-007, YÖ-014, YÖ-097, YÖ-103 ve DD-007'ye dayanan cevaplar asıl belgeyle karşılaştırılmalı.
 
 ### 25 Aralık 2026: Ekip için başlangıç paketi
 
