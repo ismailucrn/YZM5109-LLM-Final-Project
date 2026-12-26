@@ -4,7 +4,7 @@ Naive, Advanced ve Agentic RAG'in YTÜ belgeleri ve HotpotQA üzerinde karşıla
 
 Şu an hazır olanlar: veri betikleri ([data/README.md](data/README.md)), ortak metin araması, Naive RAG, YTÜ cevapları için LLM judge ve kanıta bağlılık ölçümü.
 
-**Projeye yeni katılanlar ve agent'lar:** önce [AGENTS.md](AGENTS.md) dosyasını okuyun. Proje, kurulum ve ortak kurallar orada. Yapılanların ayrıntısı [İsmail'in çalışma günlüğünde](docs/ismail-gunluk.md).
+**Projeye yeni katılanlar ve agent'lar:** önce [AGENTS.md](AGENTS.md) dosyasını okuyun. Proje, kurulum ve ortak kurallar orada. Mert ve Eren'in sıradaki işleri [ekip rehberinde](docs/ekip-rehberi.md). Yapılanların ayrıntısı [İsmail'in çalışma günlüğünde](docs/ismail-gunluk.md).
 
 ## Kurulum
 

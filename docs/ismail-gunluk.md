@@ -6,14 +6,14 @@ Ekip arkadaşları ve onların agent'ları için: `ismail` branch'inde ne yapıl
 
 ## Şu anki durum
 
-Son güncelleme: 26 Aralık 2026
+Son güncelleme: 27 Aralık 2026
 
 | Parça | Durum | Nerede |
 |---|---|---|
 | Veri indirme, temizleme, parçalama | Hazır | `scripts/`, [data/README.md](../data/README.md) |
 | SQLite veritabanı (`ytu.db`) | Hazır | `scripts/build_db.py` |
 | Ortak metin araması | Hazır | `rag/search.py`, `rag/embedding.py` |
-| Ortak model istemcisi, talimat, kayıt | Hazır, vLLM ile denenmedi | `rag/llm.py`, `rag/prompts.py`, `rag/runs.py` |
+| Ortak model istemcisi, talimat, kayıt | Hazır | `rag/llm.py`, `rag/prompts.py`, `rag/runs.py` |
 | Contextual retrieval | Hazır, ana deneylerde kapalı (sabitlendi) | `scripts/build_contexts.py`, `rag/search.py` (`contextual=True`) |
 | Naive RAG | Hazır | `rag/naive.py` |
 | Naive'e daha çok belge (ek deney) | Dev'de denendi (4-bit), final modelle yapılmadı | `rag/naive.py --k` |
@@ -41,12 +41,19 @@ Kurulum ve komutlar: [README.md](../README.md).
 
 - **Final judge modeli seçilmedi.** Qwen2.5-7B'den farklı ve daha güçlü olmalı. Ücretli bir API için İsmail'in kararı gerekiyor. Seçilince talimat dev'de o modelle yeniden sınanmalı, sonra dondurulmalı.
 - **YTÜ-RAG-QA'nın insan kontrolü eksik.** 200 sorunun hiçbirinde kontrol edenin adı yok. Raporda soruları Claude'un yazdığı ve kontrolün nasıl yapıldığı belirtilmeli.
-- vLLM için GPU nereden bulunacak? Belli değil. Kod başka bir OpenAI uyumlu sunucuyla da çalışır.
 - SQL aracı yalnızca Agentic RAG'de olduğu için SQL sorularında kazanması baştan bellidir. Öneri: SQL sorularının sonucunu ayrı raporlamak. Ekip karar vermedi.
 - Öneride "küçük sentetik veritabanı" yazıyor. Bizimki gerçek ders ve sınav verisi içeriyor, yalnızca derslik kapasiteleri uydurma. Ekip onaylamalı.
 - YÖ-007, YÖ-014, YÖ-097, YÖ-103 ve DD-007'nin metni asıl belgeyle bire bir doğrulanamadı. Bunlardan soru yazarken asıl belgeye de bakın.
 
 ## Kayıtlar
+
+### 27 Aralık 2026: Mert ve Eren için ekip rehberi
+
+- **Yeni dosya:** [ekip-rehberi.md](ekip-rehberi.md). Mert'in ve Eren'in ajanları okusun diye: bizim yaptıklarımız onları nasıl bağlıyor, koşu bitene kadar ne değişmez, kime hangi iş kalıyor. Ortak kurallar `AGENTS.md`'de kaldı, rehber onlara bağlantı verir.
+- **`AGENTS.md` güncellendi:** son koşuların modeli, sunucusu ve makinesi artık belli (4-bit, llama.cpp, Eren'in Mac'i), "karar verilmeyenler"den çıkarıldı. Soru dosyasının biçimi de yazıldı.
+- **Önceki dev denemelerimiz eski sunucu ayarıyla alındı.** Eren llama.cpp'nin örnekleme sırasında ve sohbet şablonunda hata buldu (`eren`, `60a6364`). "Daha çok belge", öğrenci dili ve üç sistemli kanıta bağlılık denemeleri düzeltmeden önceki ayarla çalıştı. Ajanın bu kayıtlardaki 150 cevabından 1'i ham araç çağrısı (`cok-014`, seed 1, "daha çok belge"). Örnekleme ayarı cevapların tümünü değiştirebildiği için sayılar son koşularla aynı tabloya konmaz.
+- **Denetim:** `eren` (`60a6364`) kodunda testler geçti (98 geçti, 1 atlandı). `ismail` ile `eren` çakışmadan birleşiyor. Rehberdeki koşular çalıştırılmadı.
+- **Eksik:** kişi başına işler öneridir, Mert ve Eren onaylamadı.
 
 ### 26 Aralık 2026: "Naive'e daha çok belge" deneyi, dev sonucu
 
