@@ -46,6 +46,25 @@ Kurulum ve komutlar: [README.md](../README.md).
 
 ## Kayıtlar
 
+### 26 Aralık 2026: Öğrenci diliyle sorular, aramanın sonucu (dev)
+
+Aşağıdaki planla, 42 deneme ve 16 dev sorusunda (8 `tek`, 8 `cok`). **Ön sonuç:** öğrenci dilini insan kontrol etmedi, sorular da yapay zekâ yazımı.
+
+| Gerekli kanıt modele giden parçalarda (58 soru) | Asıl | Karaktersiz | Öğrenci dili |
+|---|---|---|---|
+| dense, ilk 5 (Naive) | %81,0 | %74,1 (bozulan 6, düzelen 2, p = 0,29) | **%63,8** (11 / 1, p = 0,006) |
+| hibrit + cross-encoder, ilk 3 (Advanced) | %81,0 | %82,8 (0 / 1, p = 1,00) | **%72,4** (5 / 0, p = 0,06) |
+| yalnızca BM25, ilk 5 | %65,5 | %41,4 (14 / 0, p < 0,001) | %41,4 (15 / 1, p < 0,001) |
+| hibrit aday listesi, ilk 20 | %94,8 | %89,7 | %81,0 |
+
+- **Naive'in araması bozuluyor:** 58 sorunun 11'inde kanıt ilk 5'ten düştü. Advanced'de düşüş yarısı kadar (8,6'ya karşı 17,2 puan), ama iki düşüş arasındaki fark için %95 aralık -1,7 ile +19,0 puan, yani Advanced'in daha dayanıklı olduğu kanıtlanmış değil.
+- **Türkçe karakterlerin yokluğu en çok BM25'i vuruyor.** "bütünleme" ile "butunleme" onun için iki ayrı kelime. Cross-encoder bunu telafi ediyor: karaktersiz yazımda Advanced hiç soru kaybetmedi.
+- **Yazım hatası ve kısaltma cross-encoder'ı da aşıyor,** çünkü doğru parça ilk 20 adaya giremeyebiliyor.
+- **Olası düzeltme (denenmedi, ekip kararı ister):** BM25'te hem belgeden hem sorgudan Türkçe karakterleri düşürmek. `rag/hybrid.py` Eren'in dosyasıdır.
+- Bu ölçümde sorgu yeniden yazma yok. Agentic kendi sorgusunu yazdığı için de burada yer almaz, ikisi cevap ölçümünde görülecek.
+- **Çalıştırma:** `python scripts/eval_student.py arama --advanced`, `mert` branch'inin `fdd4ef4` commit'inde. Hız için cross-encoder bfloat16 ile çalıştı. Asıl yazımda ilk 3, önceki fp32 kaydıyla 58 sorunun 58'inde aynı çıktı.
+- Kayıt ve yazımlar proje dosyalarında: `ogrenci-dili/ogrenci-arama-dev.json`, `ogrenci-dili/ogrenci_yazim.csv`.
+
 ### 26 Aralık 2026: Öğrenci diliyle sorular, plan (sonuçlara bakılmadan yazıldı)
 
 - **Soru:** "butunleme ne zmn" gibi yazılınca hangi sistem bozuluyor, bozulma nereden geliyor?
