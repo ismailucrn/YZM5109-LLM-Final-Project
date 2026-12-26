@@ -19,6 +19,7 @@ Son güncelleme: 26 Aralık 2026
 | YTÜ-RAG-QA soruları | 200 soruluk taslağı Claude yazdı, insan kontrolü yapılmadı | Depoda değil, dosya İsmail'de. Denetim: `scripts/check_questions.py` |
 | LLM judge (YTÜ doğruluğu) | Kod hazır, final judge modeli seçilmedi | `rag/judge.py`, `rag/judge_talimati.md` |
 | Doğru belge testi | Kod hazır, 16 dev sorusunda denendi (4-bit) | `rag/oracle.py` |
+| Öğrenci diliyle sorular | Dev denemesi bitti (4-bit), yazımların insan kontrolü bekliyor | `scripts/student_questions.py`, `scripts/eval_student.py` |
 | Kanıta bağlılık ölçümü | Kod hazır, final judge modeli seçilmedi | `rag/baglilik.py`, `rag/baglilik_talimati.md` |
 | Advanced RAG | Eren'de, ilk sürüm hazır | `eren` branch'i |
 | Agentic RAG, SQL aracı | Mert'te, ilk sürüm hazır | `mert` branch'i |
@@ -45,6 +46,33 @@ Kurulum ve komutlar: [README.md](../README.md).
 - YÖ-007, YÖ-014, YÖ-097, YÖ-103 ve DD-007'nin metni asıl belgeyle bire bir doğrulanamadı. Bunlardan soru yazarken asıl belgeye de bakın.
 
 ## Kayıtlar
+
+### 26 Aralık 2026: Öğrenci diliyle sorular, üç sistemin cevapları (dev)
+
+30 dev sorusu, seed 0, Qwen2.5-7B-Instruct 4-bit (llama.cpp, CPU). **Deneme sonucudur, rapora final sonuç olarak girmez.** Judge: Gemma 4 12B 4-bit. Öğrenci dilini insan kontrol etmedi.
+
+| Doğru cevap, asıl -> öğrenci dili | tek (8) | cok (8) | sql (7) | cevaplanamaz (7) | Toplam (30) |
+|---|---|---|---|---|---|
+| Naive | 7 -> 7 | 1 -> 1 | 0 -> 0 | 7 -> 7 | 15 -> 15 |
+| Advanced | 7 -> 8 | 3 -> 1 | 0 -> 0 | 7 -> 7 | 17 -> 16 |
+| Agentic | 4 -> 5 | 2 -> 2 | **4 -> 1** | 5 -> 5 | 15 -> 13 |
+
+- **Toplam doğrulukta hiçbir sistem için bozulma gösterilemedi.** En büyük fark Agentic'te (bozulan 5, düzelen 3, p = 0,73).
+- **En belirgin düşüş ajanın SQL sorularında.** Asıl yazımda 7 sorunun 7'sinde SQL aracını kullandı, öğrenci dilinde yalnızca 1'inde. Gerisinde belge aradı, oysa sınav ve ders saatleri belgelerde yok.
+- **Ek kontrol, plandan sonra eklendi:** aynı 7 soruda ajanın ilk seçtiği araç, üç seed.
+
+| İlk araç SQL (21 deneme) | Asıl | Karaktersiz | Öğrenci dili |
+|---|---|---|---|
+| | 19 | 11 | 5 |
+
+  Öğrenci dilinde 7 sorunun 6'sında SQL seçimi azaldı, hiçbirinde artmadı (işaret testi p = 0,03). Yalnızca Türkçe karakterleri kaldırmak bile düşürüyor. Fark sonuçlara bakılınca görüldüğü için test bölümünde doğrulanmalı.
+- **Aramadaki kayıp neden cevaplara yansımadı?** Naive'in arama kayıplarının hepsi 42 deneme sorusundaydı, onlar için cevap alınmadı. Bu 16 dev sorusunda kanıt Naive'e 8 yerine 9 kez ulaştı (Advanced 11 -> 11, Agentic 6 -> 8). Yani bu tablo "Naive etkilenmiyor" demek değildir.
+- **Ajan belge sorularında daha çok aradı:** hiç araç çağırmadığı `tek` ve `cok` soruları 6'dan 2'ye indi.
+- **Sorgu yeniden yazma** iki yazımda da bazen soruda olmayan kod veya tarih uyduruyor (ör. "yetenek3 son basvuru tarihi 2026-05-20"). Asıl soru da arandığı için etkisi sınırlı kalıyor.
+- **Çalıştırma:** `mert` branch'i (`fdd4ef4`), ajan varsayılan ayarda (ret kuralı kapalı). Advanced'in cross-encoder'ı bfloat16. Naive'in asıl kaydı önceki denemeden alındı, yeniden çalıştırılan ilk 4 cevap birebir aynı çıktı. Süreler karşılaştırılamaz: sunucu ayarı arada değişti.
+- **Elle verilen tek karar:** Agentic'in öğrenci dilindeki `cok-019` cevabında judge 1024 token'da bitiremedi. Claude "yanlış" yazdı (yandal ortalaması ve sertifika eksik), kararlar dosyasında işaretli.
+- **Eksik:** öğrenci dilinin insan kontrolü, final modelle üç seed, 170 test sorusu.
+- Kayıtlar proje dosyalarında, `ogrenci-dili/`: `cevaplar/`, `ogr-kararlar.jsonl`, `ogr-ayrinti.jsonl`, `ogr-ilk-arac.jsonl`. Araç seçimi sayımı `scripts/eval_student.py arac` ile tekrarlanır (sayılar aynı isteği gönderen geçici bir betikten).
 
 ### 26 Aralık 2026: Soruların elle yazılması şartı kaldırıldı
 

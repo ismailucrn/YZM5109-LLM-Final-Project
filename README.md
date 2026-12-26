@@ -157,6 +157,7 @@ python -m rag.naive --questions data/questions/ytu_rag_qa-ogrenci.jsonl --split 
 python -m rag.judge puanla naive=data/runs/naive-ytu-s0.jsonl naive-ogrenci=data/runs/naive-ogrenci-ytu-s0.jsonl
 python -m rag.judge rapor  naive=data/runs/naive-ytu-s0.jsonl naive-ogrenci=data/runs/naive-ogrenci-ytu-s0.jsonl --details data/judge/ogrenci.jsonl
 python scripts/eval_student.py cevap data/judge/ogrenci.jsonl   # sistem başına bozulan ve düzelen sorular
+python scripts/eval_student.py arac --out data/runs/ogrenci-ilk-arac.jsonl   # SQL sorularında ajan önce hangi aracı seçiyor
 ```
 
 - **İnsan kontrolü:** CSV'de her satıra bakılır, anlam aynıysa `karar` sütununa `ok`, soru atılacaksa `ret` yazılır. Yazım doğrudan `ogrenci` sütununda düzeltilir. Sonra ilk betik yeniden çalıştırılır.
