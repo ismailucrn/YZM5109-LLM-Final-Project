@@ -14,7 +14,7 @@ Son güncelleme: 26 Aralık 2026
 | SQLite veritabanı (`ytu.db`) | Hazır | `scripts/build_db.py` |
 | Ortak metin araması | Hazır | `rag/search.py`, `rag/embedding.py` |
 | Ortak model istemcisi, talimat, kayıt | Hazır, vLLM ile denenmedi | `rag/llm.py`, `rag/prompts.py`, `rag/runs.py` |
-| Contextual retrieval | Hazır, varsayılan olarak kapalı | `scripts/build_contexts.py`, `rag/search.py` (`contextual=True`) |
+| Contextual retrieval | Hazır, ana deneylerde kapalı (sabitlendi) | `scripts/build_contexts.py`, `rag/search.py` (`contextual=True`) |
 | Naive RAG | Hazır | `rag/naive.py` |
 | YTÜ-RAG-QA soruları | 200 soruluk taslağı Claude yazdı, insan kontrolü yapılmadı | Depoda değil, dosya İsmail'de. Denetim: `scripts/check_questions.py` |
 | LLM judge (YTÜ doğruluğu) | Kod hazır, final judge modeli seçilmedi | `rag/judge.py`, `rag/judge_talimati.md` |
@@ -39,13 +39,17 @@ Kurulum ve komutlar: [README.md](../README.md).
 
 - **Final judge modeli seçilmedi.** Qwen2.5-7B'den farklı ve daha güçlü olmalı. Ücretli bir API için İsmail'in kararı gerekiyor. Seçilince talimat dev'de o modelle yeniden sınanmalı, sonra dondurulmalı.
 - **YTÜ-RAG-QA'yı yapay zekâ yazdı, kural ise insan yazmasını istiyor.** İsmail 200 soruyu Claude'dan istedi. Yukarıdaki "Test sorularını insanlar yazar" kuralı değiştirilmedi. Ekip karar vermeli: sorular insan kontrolünden sonra test seti olarak mı kullanılacak, yoksa yalnızca taslak mı sayılacak? Kullanılırsa raporda soruları Claude'un yazdığı belirtilmeli.
-- Contextual retrieval ana deneylerde açılsın mı? 42 deneme ve 16 dev sorusunda anlamlı fark çıkmadı, öneri kapalı kalması. Ekip karar verince ayar dondurulup test soruları ölçülecek.
 - vLLM için GPU nereden bulunacak? Belli değil. Kod başka bir OpenAI uyumlu sunucuyla da çalışır.
 - SQL aracı yalnızca Agentic RAG'de olduğu için SQL sorularında kazanması baştan bellidir. Öneri: SQL sorularının sonucunu ayrı raporlamak. Ekip karar vermedi.
 - Öneride "küçük sentetik veritabanı" yazıyor. Bizimki gerçek ders ve sınav verisi içeriyor, yalnızca derslik kapasiteleri uydurma. Ekip onaylamalı.
 - YÖ-007, YÖ-014, YÖ-097, YÖ-103 ve DD-007'nin metni asıl belgeyle bire bir doğrulanamadı. Bunlardan soru yazarken asıl belgeye de bakın.
 
 ## Kayıtlar
+
+### 26 Aralık 2026: Contextual retrieval kapalı sabitlendi
+
+- İsmail ayarı kapalı sabitledi, üç sistem de bağlamsız indeksle çalışır. Karar dev sonucuna dayanıyor ve test soruları ölçülmeden önce yazıldı.
+- Sıradaki test ölçümü yalnızca etkiyi raporlar, sonucu ne olursa olsun ayar değişmez.
 
 ### 26 Aralık 2026: Judge'ın dev cevaplarında ilk denemesi
 

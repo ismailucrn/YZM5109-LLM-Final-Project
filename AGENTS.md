@@ -110,7 +110,7 @@ Bunlardan biri tek sistemde değişirse karşılaştırma geçersiz olur. Deği�
 | Model | `Qwen/Qwen2.5-7B-Instruct` | `rag/llm.py` |
 | Üretim ayarları | `temperature=0.7`, `top_p=0.8`, `max_tokens=512`, seed 0, 1 ve 2 | `rag/llm.py` |
 | Cevap talimatı ve "belgelerde yok" cümlesi | YTÜ: `Bu bilgi belgelerde yok.` | `rag/prompts.py` |
-| Contextual retrieval | Kapalı. Açılırsa üç sistemde birden açılır | `load_retriever(..., contextual=...)` |
+| Contextual retrieval | Kapalı, üç sistemde de. 26 Aralık 2026'da İsmail sabitledi | `load_retriever(..., contextual=...)` |
 
 ## Yeni bir sistem nasıl yazılır
 
@@ -175,7 +175,6 @@ Ajan bunları kesinleşmiş saymaz, kullanıcısına sorar.
 
 - Kimin hangi iş paketini aldığı ve teslim tarihi
 - vLLM için GPU'nun nereden bulunacağı
-- Contextual retrieval'ın ana deneylerde açılıp açılmayacağı. 42 deneme ve 16 dev sorusunda anlamlı fark çıkmadı, öneri kapalı kalması (`docs/ismail-gunluk.md`)
 - SQL sorularının ayrı raporlanıp raporlanmayacağı. SQL aracı yalnızca Agentic'te olduğu için orada kazanması baştan bellidir
 - Gerçek ders verisi içeren veritabanının, önerideki "sentetik veritabanı" yerine kabul edilip edilmeyeceği
 - Soru dosyasının biçimi. Koddaki araçlar `id`, `question` ve `evidence` (parça kimlikleri listesi) alanlarını okuyor. SQL sorularında kanıtın nasıl yazılacağı belli değil
