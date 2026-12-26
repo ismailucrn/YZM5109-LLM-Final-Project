@@ -143,6 +143,25 @@ python -m rag.baglilik rapor  data/runs/naive-ytu-s0.jsonl data/runs/agentic-ytu
 - Belgeler uzundur: judge sunucusunun bağlamı Naive için 8192, Agentic için 32768 token olmalı.
 - Final için `--split test` eklenir. Talimat ([rag/baglilik_talimati.md](rag/baglilik_talimati.md)) yalnızca dev'de değiştirilir.
 
+## Öğrenci diliyle sorular
+
+"butunleme ne zmn" gibi yazılan sorularda hangi sistem bozuluyor? Aynı sorular üç yazımla ölçülür: `asil`, `karaktersiz` (otomatik: Türkçe karakter, büyük harf ve noktalama yok) ve `ogrenci` (buna ek olarak yazım hatası, kısaltma, konuşma dili). Öğrenci dili `data/questions/ogrenci_yazim.csv` dosyasındadır ve depoda yoktur, İsmail'den alınır. Advanced ve Agentic bu branch'te olmadığı için üç sistem, hepsini içeren branch'te çalıştırılır.
+
+```bash
+python scripts/student_questions.py        # tabloyu denetler, ytu_rag_qa-karaktersiz.jsonl ve ytu_rag_qa-ogrenci.jsonl yazar
+python scripts/eval_student.py arama --advanced --out data/runs/ogrenci-arama-dev.json   # yalnızca arama, model sunucusu gerekmez
+
+# cevaplar: her sistem iki soru dosyasında da çalışır, kayıtlar judge'a adlarıyla verilir
+python -m rag.naive --questions data/questions/ytu_rag_qa.jsonl         --split dev --out data/runs/naive-ytu-s0.jsonl
+python -m rag.naive --questions data/questions/ytu_rag_qa-ogrenci.jsonl --split dev --out data/runs/naive-ogrenci-ytu-s0.jsonl
+python -m rag.judge puanla naive=data/runs/naive-ytu-s0.jsonl naive-ogrenci=data/runs/naive-ogrenci-ytu-s0.jsonl
+python -m rag.judge rapor  naive=data/runs/naive-ytu-s0.jsonl naive-ogrenci=data/runs/naive-ogrenci-ytu-s0.jsonl --details data/judge/ogrenci.jsonl
+python scripts/eval_student.py cevap data/judge/ogrenci.jsonl   # sistem başına bozulan ve düzelen sorular
+```
+
+- **İnsan kontrolü:** CSV'de her satıra bakılır, anlam aynıysa `karar` sütununa `ok`, soru atılacaksa `ret` yazılır. Yazım doğrudan `ogrenci` sütununda düzeltilir. Sonra ilk betik yeniden çalıştırılır.
+- Judge ve doğru belge testi soruyu asıl haliyle görür, yalnızca sistemler öğrenci diliyle sorulan soruyu alır.
+
 ## Diğer sistemler için
 
 | Modül | Ne sağlar |

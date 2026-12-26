@@ -55,12 +55,13 @@ def main():
     p.add_argument("--limit", type=int)
     p.add_argument("--split", choices=["dev", "test"], help="soru dosyasının yalnızca bu bölümü (YTÜ-RAG-QA)")
     p.add_argument("--contextual", action="store_true", help="bağlamlı indekste ara (contextual retrieval)")
+    p.add_argument("--k", type=int, default=5, help="modele verilen parça sayısı. Asıl Naive 5'tir, başkası yalnızca ek deney içindir")
     p.add_argument("--seed", type=int, default=0)
     args = p.parse_args()
     if bool(args.question) == bool(args.questions) or bool(args.questions) != bool(args.out):
         p.error("tek bir soru ya da --questions ile --out verin")
 
-    rag = NaiveRAG(load_retriever(args.corpus, contextual=args.contextual), LLM(seed=args.seed), args.corpus)
+    rag = NaiveRAG(load_retriever(args.corpus, contextual=args.contextual), LLM(seed=args.seed), args.corpus, args.k)
     if args.questions:
         run_questions(rag, args.questions, args.out, args.limit, keep=args.split and (lambda q: q["split"] == args.split))
         return

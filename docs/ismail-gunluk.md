@@ -64,6 +64,46 @@ Kurulum ve komutlar: [README.md](../README.md).
 - Claude'un yazdığı, kararı baştan belli 26 yapay cevapta Gemma 4 12B (4-bit, CPU) 25 kez beklenen kararı verdi. Ayrıldığı cevap: belgede "21.12.2026" yazarken "21 Aralık 2026 Pazartesi" diyen cevabı, gün adı belgede geçmediği için dayanaksız saydı. Talimat buna göre değiştirilmedi.
 - Doğruluk judge'ında olduğu gibi bu, güvenilirliği göstermez: cevapları ve kuralları aynı model yazdı.
 
+### 26 Aralık 2026: Öğrenci diliyle sorular, aramanın sonucu (dev)
+
+Aşağıdaki planla, 42 deneme ve 16 dev sorusunda (8 `tek`, 8 `cok`). **Ön sonuç:** öğrenci dilini insan kontrol etmedi, sorular da yapay zekâ yazımı.
+
+| Gerekli kanıt modele giden parçalarda (58 soru) | Asıl | Karaktersiz | Öğrenci dili |
+|---|---|---|---|
+| dense, ilk 5 (Naive) | %81,0 | %74,1 (bozulan 6, düzelen 2, p = 0,29) | **%63,8** (11 / 1, p = 0,006) |
+| hibrit + cross-encoder, ilk 3 (Advanced) | %81,0 | %82,8 (0 / 1, p = 1,00) | **%72,4** (5 / 0, p = 0,06) |
+| yalnızca BM25, ilk 5 | %65,5 | %41,4 (14 / 0, p < 0,001) | %41,4 (15 / 1, p < 0,001) |
+| hibrit aday listesi, ilk 20 | %94,8 | %89,7 | %81,0 |
+
+- **Naive'in araması bozuluyor:** 58 sorunun 11'inde kanıt ilk 5'ten düştü. Advanced'de düşüş yarısı kadar (8,6'ya karşı 17,2 puan), ama iki düşüş arasındaki fark için %95 aralık -1,7 ile +19,0 puan, yani Advanced'in daha dayanıklı olduğu kanıtlanmış değil.
+- **Türkçe karakterlerin yokluğu en çok BM25'i vuruyor.** "bütünleme" ile "butunleme" onun için iki ayrı kelime. Cross-encoder bunu telafi ediyor: karaktersiz yazımda Advanced hiç soru kaybetmedi.
+- **Yazım hatası ve kısaltma cross-encoder'ı da aşıyor,** çünkü doğru parça ilk 20 adaya giremeyebiliyor.
+- **Olası düzeltme (denenmedi, ekip kararı ister):** BM25'te hem belgeden hem sorgudan Türkçe karakterleri düşürmek. `rag/hybrid.py` Eren'in dosyasıdır.
+- Bu ölçümde sorgu yeniden yazma yok. Agentic kendi sorgusunu yazdığı için de burada yer almaz, ikisi cevap ölçümünde görülecek.
+- **Çalıştırma:** `python scripts/eval_student.py arama --advanced`, `mert` branch'inin `fdd4ef4` commit'inde. Hız için cross-encoder bfloat16 ile çalıştı. Asıl yazımda ilk 3, önceki fp32 kaydıyla 58 sorunun 58'inde aynı çıktı.
+- Kayıt ve yazımlar proje dosyalarında: `ogrenci-dili/ogrenci-arama-dev.json`, `ogrenci-dili/ogrenci_yazim.csv`.
+
+### 26 Aralık 2026: Öğrenci diliyle sorular, plan (sonuçlara bakılmadan yazıldı)
+
+- **Soru:** "butunleme ne zmn" gibi yazılınca hangi sistem bozuluyor, bozulma nereden geliyor?
+- **Üç yazım, aynı soru:** `asil`; `karaktersiz` (otomatik: Türkçe karakter, büyük harf ve noktalama yok); `ogrenci` (buna ek olarak yazım hatası, kısaltma, konuşma dili). Böylece bozulmanın harflerden mi kelimelerden mi geldiği ayrılır.
+- **Öğrenci dilini Claude yazdı** (İsmail'in isteğiyle): 200 soru ve 42 deneme sorusu, hepsi hiçbir ölçüme bakılmadan. Kişi adları, ders adları, kodlar ve sayılar korunur, ders adlarına yazım hatası konmaz. **İnsan kontrolü bekliyor.**
+- **Asıl ölçü, arama:** 42 deneme ve 16 dev sorusunda gerekli kanıtın Naive'in ilk 5'inde ve Advanced'in ilk 3'ünde bulunması. Arama rastgelelik içermez.
+- **İkinci ölçü, cevap:** 30 dev sorusunda üç sistemin asıl ve öğrenci diliyle verdiği cevaplar, judge ile. Judge soruyu asıl haliyle görür. Tek seed ve 4-bit model: `temperature=0.7` yüzünden bazı cevaplar yazım değişmese de değişirdi, tek soruya anlam yüklenmez.
+- **Sistemlere dokunulmaz.** Sonuca bakıp düzeltme (ör. sorgudan Türkçe karakter düşürme) yapılacaksa bu ayrı bir ekip kararıdır. Test soruları açılmaz.
+- **Betikler:** `scripts/student_questions.py`, `scripts/eval_student.py`. Yeni yazımlar soru dosyası gibi depoda değildir.
+
+### 26 Aralık 2026: "Naive'e daha çok belge" deneyinin planı (sonuçlara bakılmadan yazıldı)
+
+- **Soru:** Agentic'in harcadığı kadar token'ı Naive daha çok belge okumaya harcarsa aradaki fark kapanıyor mu? Bu ek bir deneydir, **asıl Naive 5 parçada kalır.**
+- **Yalnızca 30 dev sorusu,** seed 0, 1 ve 2. Test soruları açılmaz.
+- **Ajan:** Mert'in `mert` branch'indeki (`bf42494`) en iyi varyantı, yani net talimat ve `require_tool=True` birlikte. Aynı soru ve seed'lerle, aynı sunucuda çalıştırılır. Bu varyant henüz ajanın varsayılanı değil.
+- **Eşit bütçe:** Naive, k = 5, 10 ve 20 ile çalışır. Soru başına ortalama token'ı (girdi + çıktı) ajanınkine en yakın olan k "eşit bütçe" sayılır, diğerleri eğriyi gösterir. Seçim doğruluğa değil yalnızca token'a bakar.
+- **Asıl ölçü:** SQL hariç 23 soruda judge doğruluğu, eşit bütçeli Naive ile ajan arasında. SQL ayrı verilir: o bilgiler belgelerde yok, daha çok belge bunu değiştiremez.
+- **Yan ölçüler:** gerekli kanıtın modele ulaşması (16 soru), soru türüne göre doğruluk, cevaplanabilir sorularda gereksiz "yok".
+- **Yorum sınırı:** 30 soruyla ve 4-bit modelle bu bir ön denemedir. Üç seed aynı soruların tekrarıdır, bağımsız soru sayılmaz. Süreler karşılaştırılmaz: istem önbelleği açık çalışır.
+- `rag/naive.py`'ye `--k` eklendi, verilmezse eski davranış değişmez.
+
 ### 26 Aralık 2026: Mert ve Eren'in branch'lerine uyum
 
 - **Düzeltilen hata:** `rag/oracle.py kaynak` Advanced'de modele giden 3 parça yerine 20 adaya bakıyordu, Agentic'te kanıtı hiç göremiyordu. İkisinde de hata vermeden yanlış grup yazardı. Naive etkilenmiyordu, önceki sonuçlar geçerli.
