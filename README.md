@@ -98,6 +98,33 @@ python -m rag.judge uyum   data/judge/elle-ismail.csv
 - Tam olarak "Bu bilgi belgelerde yok." yazan cevaplar modele sorulmaz, doğrudan `yok` sayılır. Bunlar judge'ı ölçmediği için elle puanlama örneğine de girmez.
 - Aynı sistemin iki varyantı `ad=yol` ile ayrılır: `naive-baglam=data/runs/x.jsonl`.
 
+## Doğru belge testi (hatanın kaynağı)
+
+Naive RAG yanlış cevap verdiğinde sorun aramada mı, modelde mi? `rag/oracle.py` modele arama sonucu yerine sorunun `evidence` alanındaki parçaları verir. Model, ayarlar ve talimat Naive ile aynıdır. Yalnızca kanıtı olan sorularda (`tek`, `cok`) çalışır. Bu dördüncü bir sistem değil, tanı testidir.
+
+```bash
+python -m rag.naive --questions data/questions/ytu_rag_qa.jsonl --split dev --out data/runs/naive-ytu-s0.jsonl
+python -m rag.oracle calistir --out data/runs/oracle-ytu-s0.jsonl
+python -m rag.judge puanla data/runs/naive-ytu-s0.jsonl data/runs/oracle-ytu-s0.jsonl
+python -m rag.judge rapor  data/runs/naive-ytu-s0.jsonl data/runs/oracle-ytu-s0.jsonl --details data/judge/ayrinti.jsonl
+python -m rag.oracle kaynak data/runs/naive-ytu-s0.jsonl --details data/judge/ayrinti.jsonl --out data/judge/kaynak.jsonl
+```
+
+Final için Naive, `oracle` ve `judge` komutlarının hepsine `--split test` eklenir. Her seed için iki sistem de ayrı dosyaya çalıştırılır, `kaynak` birden çok Naive dosyası alır.
+
+`kaynak`, Naive'in her yanlış cevabını dört gruptan birine koyar:
+
+| Grup | Kanıt ilk 5'te miydi? | Doğru belgeyle cevap | Anlamı |
+|---|---|---|---|
+| `arama` | Hayır | Doğru | Arama düzelirse cevap da düzelebilir |
+| `karisma` | Evet | Doğru | Model kanıtı gördü ama öteki parçalar arasında kullanamadı |
+| `model` | Evet | Yanlış | Arama yeterli, model yetmiyor |
+| `arama+model` | Hayır | Yanlış | Yalnızca aramayı düzeltmek yetmez |
+
+- `tek` türünde kanıtlardan biri yeterli sayılır ve modele ilki verilir. `cok` türünde hepsi gerekir ve hepsi verilir.
+- `temperature=0.7` olduğu için tek bir soru şans eseri grup değiştirebilir. Üç seed'in toplamına bakın, tek soruya değil.
+- `model` grubundaki sorularda önce sorunun ve doğru cevabın kendisi kontrol edilmeli, hata orada da olabilir.
+
 ## Diğer sistemler için
 
 | Modül | Ne sağlar |

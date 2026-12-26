@@ -56,6 +56,7 @@ Soruları herkes yazar ve birbirininkini kontrol eder.
 | Agentic RAG ve araçları | Başlamadı | |
 | YTÜ-RAG-QA (200 soru) | Taslak hazır, Claude yazdı, insan kontrolü yapılmadı. Ayrıntı: `docs/ismail-gunluk.md` | Depoda değil, denetim: `scripts/check_questions.py` |
 | LLM judge (YTÜ doğruluğu) | Kod hazır, final judge modeli seçilmedi | `rag/judge.py`, talimat: `rag/judge_talimati.md` |
+| Doğru belge testi (hata aramadan mı, modelden mi) | Kod hazır. Sistem değil, tanı testi | `rag/oracle.py` |
 | Kanıta bağlılık ölçümü | Başlamadı | |
 | Prompt injection deneyi | Başlamadı | |
 

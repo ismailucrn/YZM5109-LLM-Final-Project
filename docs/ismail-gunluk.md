@@ -18,6 +18,7 @@ Son güncelleme: 26 Aralık 2026
 | Naive RAG | Hazır | `rag/naive.py` |
 | YTÜ-RAG-QA soruları | 200 soruluk taslağı Claude yazdı, insan kontrolü yapılmadı | Depoda değil, dosya İsmail'de. Denetim: `scripts/check_questions.py` |
 | LLM judge (YTÜ doğruluğu) | Kod hazır, final judge modeli seçilmedi | `rag/judge.py`, `rag/judge_talimati.md` |
+| Doğru belge testi | Kod hazır | `rag/oracle.py` |
 | Kanıta bağlılık ölçümü | Başlamadı | |
 | Advanced RAG | Başlamadı | |
 | Agentic RAG, SQL aracı | Başlamadı | |
@@ -45,6 +46,19 @@ Kurulum ve komutlar: [README.md](../README.md).
 - YÖ-007, YÖ-014, YÖ-097, YÖ-103 ve DD-007'nin metni asıl belgeyle bire bir doğrulanamadı. Bunlardan soru yazarken asıl belgeye de bakın.
 
 ## Kayıtlar
+
+### 26 Aralık 2026: Doğru belge testi
+
+**Yapılan**
+- `rag/oracle.py calistir`: modele arama sonucu yerine sorunun kanıt parçalarını verir. Gerisi Naive ile aynı.
+- `rag/oracle.py kaynak`: judge kararlarını ve Naive'in getirdiği parçaları birleştirip her yanlış cevabı `arama`, `karisma`, `model` veya `arama+model` grubuna koyar. Grupların anlamı README'de, "Doğru belge testi" bölümünde.
+- `rag/runs.py`'ye isteğe bağlı `keep` süzgeci, `rag/naive.py`'ye `--split dev|test` eklendi. Verilmezse eski davranış değişmez.
+- `tests/test_oracle.py`: 8 test.
+
+**Kararlar**
+- Yalnızca `tek` ve `cok` soruları. SQL ve cevaplanamaz soruların kanıt parçası yok.
+- Modele yalnızca kanıt verilir, yanına başka parça eklenmez. Kanıt geldiği halde yanlış cevaplanan sorular `karisma` grubunda ayrıca görünür.
+- Sonuç bir sistem gibi raporlanmaz. Naive'in doğru belgeyle en çok nereye çıkabileceğini gösterir.
 
 ### 26 Aralık 2026: LLM judge
 
