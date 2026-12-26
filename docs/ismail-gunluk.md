@@ -46,6 +46,39 @@ Kurulum ve komutlar: [README.md](../README.md).
 
 ## Kayıtlar
 
+### 26 Aralık 2026: Kanıta bağlılık, üç sistem (dev)
+
+Geliştirme denemesidir, rapora girmez: 4-bit Qwen2.5-7B, tek seed, 30 dev sorusu, insan kontrolü yok. Cevaplar ve doğruluk puanları öğrenci dili deneyinin asıl yazımla sorulan kayıtlarından. Agentic, `mert` branch'inin `fdd4ef4` commit'indeki varsayılan haliyle çalıştı (ret kuralı kapalı). Judge: Gemma 4 12B (4-bit).
+
+| | Naive | Advanced | Agentic |
+|---|---|---|---|
+| Doğru (30 soruda) | 15 | 17 | 15 |
+| Cevap verdi | 14 | 15 | 15 |
+| Belgeye bağlı | 8/14 | 10/15 | 10/15, elle düzeltince 9/15 |
+| `tek` | 7/7 | 7/8 | 3/5 |
+| `cok` | 0/4 | 2/4 | 1/3 |
+| `sql` | 1/3 | 1/3 | 5/5 |
+| `cevaplanamaz` (cevap vermemeliydi) | cevap yok | cevap yok | 1/2, elle düzeltince 0/2 |
+| Belgeye dayanan doğru | 7 | 9 | 8 |
+| Doğru ama dayanaksız | 1 | 1 | 2 |
+| Belgeye dayanan yanlış | 1 | 1 | 2, elle düzeltince 1 |
+| Yanlış ve dayanaksız | 5 | 4 | 3, elle düzeltince 4 |
+
+**Sonuç:** Sistemler arasında gösterilebilir bir fark yok. Dayanaksız cevap Naive'de 6, Advanced'de 5, Agentic'te 5 (elle düzeltince 6), işaret testlerinde p = 1,00.
+
+**Görülenler**
+- Agentic'in SQL cevaplarının beşi de sorgu sonucuna dayanıyor. SQL aracı yalnızca onda olduğu için bu bir mimari üstünlüğü sayılmaz.
+- Agentic iki cevaplanamaz soruda sorgudan dönen 0'ı cevap sandı: "kayıtlı öğrenci yok", "priz yok" (`cevaplanamaz-005`, `cevaplanamaz-037`). Sorgular başka şeyleri sayıyordu. H3 için izlenmeli.
+- Doğru ama dayanaksız cevaplarda (`tek-009`, `cok-034`) sorulan bilgi doğru çıkmış, ama cevapta belgede olmayan bir iddia da var.
+
+**Judge'ın denetimi**
+- Claude 47 kararı ayrıca puanladı, 45'i uyuştu. `cok-019` (Naive) iki türlü okunabiliyor. `cevaplanamaz-005` (Agentic) judge'ın açık hatası: ders programı satırlarını sayan sorgudan "kayıtlı öğrenci yok" sonucunu kabul etti.
+- Buna bir SQL kuralı eklemek denendi (iki yazım, 5 yeni yapay örnek), ikisi de 4/5 aldı ve ikincisi asıl hatayı düzeltmedi (birincisi onda denenmedi). Kural geri alındı, talimat değişmedi. Rapor artık SQL sonucuyla `bagli` sayılan cevapları elle bakılsın diye listeliyor. Final judge modeli seçilince yeniden bakılmalı.
+- Judge bir kez de "belgelerde yok" diyen uzun cevabı `bagli` saydı (`cok-004`, Advanced). Artık doğruluk judge'ının `yok` dediği cevap burada da `yok` sayılıyor, 45 bu düzeltmeden sonraki sayıdır. Rapor bu yüzden `--details` ile alınmalı.
+- Yapay örnekler 31'e çıktı, değişmeyen talimatla 30'u beklenen gibi.
+
+**Dosyalar** (proje dosyaları): `judge/baglilik-ayrinti-dev-uc-sistem-q4.jsonl`, `judge/baglilik-kararlar-dev-gemma-4-12b-q4.jsonl`, `judge/baglilik-elle-claude-dev-q4.csv`. Kayıtlar `ogrenci-dili/cevaplar/`, doğruluk `ogrenci-dili/ogr-ayrinti.jsonl`.
+
 ### 26 Aralık 2026: Kanıta bağlılığın dev denemesi
 
 Geliştirme denemesidir, rapora girmez: 4-bit Qwen2.5-7B, tek seed, sorular insan kontrolünden geçmedi. Judge: Gemma 4 12B (4-bit, CPU). Test soruları açılmadı.
@@ -79,7 +112,7 @@ Geliştirme denemesidir, rapora girmez: 4-bit Qwen2.5-7B, tek seed, sorular insa
 
 **CPU'da tekrar için:** `llama_cpp.server` cevap başına 2 dakika sürdü. `llama-server` ile `--spec-type ngram-simple` alıntıları belgeden kopyaladığı için yazmayı yaklaşık 1,7 kat hızlandırdı. 15 GB bellekte `--cache-ram 0` gerekir, yoksa sunucu bellekten düşüyor.
 
-**Sırada:** Advanced ve Agentic'in dev kayıtları gelince üç sistem karşılaştırılmalı. Test ölçümü final model ve kontrol edilmiş sorularla bir kez yapılmalı.
+**Sırada:** Test ölçümü final model ve kontrol edilmiş sorularla bir kez yapılmalı.
 
 ### 26 Aralık 2026: Kanıta bağlılık ölçümü
 

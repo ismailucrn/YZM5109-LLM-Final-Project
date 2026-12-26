@@ -93,7 +93,7 @@ def test_judge_and_report(tmp_path, capsys):
         collect(systems, QUESTIONS, saved)
 
     systems = load_runs([a], QUESTIONS)
-    details = [{"system": "naive", "seed": 0, "id": i, "answer": r["answer"], "correct": True} for i, r in systems["naive"][0].items()]
+    details = [{"system": "naive", "seed": 0, "id": i, "answer": r["answer"], "label": "dogru", "correct": True} for i, r in systems["naive"][0].items()]
     capsys.readouterr()
     rows = collect(systems, QUESTIONS, saved, details)
     report(rows, crossed=True)
@@ -101,6 +101,12 @@ def test_judge_and_report(tmp_path, capsys):
     assert {i: r["label"] for i, r in rows["naive"][0].items()} == {"t1": "bagli", "t2": "bagsiz", "y1": "yok"}
     assert "belgeye bağlı           1/2   50.0" in text and "dayanaksız cevap        33.3" in text
     assert "1  doğru ama belgede yok" in text and "UYARI" not in text
+    assert "SQL sonucuyla" not in text
+    rows["naive"][0]["t1"]["sql"] = True
+    report(rows)
+    assert "elle bakın: t1" in capsys.readouterr().out
+    abstained = [{**d, "label": "yok"} if d["id"] == "t2" else d for d in details]
+    assert collect(systems, QUESTIONS, saved, abstained)["naive"][0]["t2"]["label"] == "yok"
     with pytest.raises(SystemExit, match="doğruluk kararı yok"):
         collect(systems, QUESTIONS, saved, details[1:])
 
