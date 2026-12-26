@@ -11,7 +11,7 @@ WP2: Agentic RAG, SQL aracı, verimlilik ölçümü ve SQL sorularının hata an
 | Agentic RAG (`rag/agentic.py`), araçlar (`rag/tools.py`) | 4-bit 7B ve e5 ile çalışıyor. Araç kullanmadan "belgelerde yok" deme sorunu açık. vLLM ile denenmedi |
 | HotpotQA ve prompt injection'a bağlantı | Kod hazır, çalıştırılmadı |
 | Verimlilik ölçümü (token, gecikme, adım, GPU) | Kod hazır (`rag/efficiency.py`), kullanımı README'de. Son deneylerle çalıştırılacak |
-| SQL sorularının hata analizi | Sorular bekleniyor |
+| SQL sorularının hata analizi | Dev sorularında ilk inceleme yapıldı (26 Aralık kaydı). Test sorularına bakılmadı |
 
 ## Buradan devam etmek için
 
@@ -44,13 +44,41 @@ WP2: Agentic RAG, SQL aracı, verimlilik ölçümü ve SQL sorularının hata an
 
 ## Açık sorunlar
 
-- **Araç çağırmadan çekimser kalma:** 42 deneme sorusunun 14'ünde ajan hiç arama yapmadan "Bu bilgi belgelerde yok." dedi. Hepsinin cevabı belgelerde var. Olası neden, ortak talimattaki "belgelerde yoksa" cümlesi. Düzeltilmezse H3 (cevaplanamaz sorular) yanlış ölçülür. İki çözüm denendi (26 Aralık kaydı), ikisi birlikte en iyi sonucu verdi. Henüz varsayılan yapılmadı.
+- **Araç çağırmadan çekimser kalma:** 42 deneme sorusunun 14'ünde ajan hiç arama yapmadan "Bu bilgi belgelerde yok." dedi. Hepsinin cevabı belgelerde var. Olası neden, ortak talimattaki "belgelerde yoksa" cümlesi. Düzeltilmezse H3 (cevaplanamaz sorular) yanlış ölçülür. İki çözüm denendi (26 Aralık kaydı), ikisi birlikte daha çok doğru parça getirdi, ama 30 dev sorusunda doğruluk kazancı gösterilemedi. Varsayılan yapılmadı.
 - **Tek arama:** Ajan ilk arama boşa çıkınca yeniden aramıyor. 42 sorunun yalnızca 1'inde birden çok araç çağırdı.
 - **Araç seçimi:** YZM5109 final sorusunda 5 seed'in 5'inde SQL yerine belge aradı ve "belgelerde yok" dedi.
 
 - **Zayıf sorgular:** En iyi varyantta bile doğru parça 42 sorunun yaklaşık 29'unda geliyor, Naive 39'unda buluyor. Kaçanların çoğunda ajan soruyu fazla kısaltıyor (ör. "Okulu bir dönem dondurabilir miyim?" için "okul dönmesi").
 
 ## Kayıtlar
+
+### 26 Aralık 2026: 30 dev sorusunda Naive ve iki Agentic varyantı
+
+4-bit 7B (llama.cpp), seed 0, 1, 2. **Rapora girmez.** Test bölümü çalıştırılmadı. "Ret": net talimat ve araçsız ilk cevabı reddetme birlikte.
+
+| | Naive | Agentic (şu anki) | Agentic (ret) |
+|---|---|---|---|
+| Doğru cevap, 30 soruda (3 seed) | 15 / 14 / 15 | 14 / 11 / 14 | 17 / 13 / 15 |
+| Üç seed'de de doğru | 13 | 9 | 11 |
+| Tek adımlı (8) | 7 / 7 / 6 | 4 / 3 / 4 | 5 / 5 / 6 |
+| Çok adımlı (8) | 1 / 0 / 2 | 2 / 2 / 1 | 5 / 2 / 3 |
+| SQL (7) | 0 / 0 / 0 | 3 / 1 / 4 | 2 / 1 / 1 |
+| Cevaplanamaz (7) | 7 / 7 / 7 | 5 / 5 / 5 | 5 / 5 / 5 |
+| Soru başına token | 2283 | 2731 | 3911 |
+| Soru başına süre (sn) | 1,52 | 2,29 | 3,17 |
+
+- **Puanlar geçici.** Judge modeli seçilmediği için cevapları Claude, `rag/judge_talimati.md` kurallarıyla ve sistem adını görmeden puanladı. İnsan kontrolü yok. Soru taslağı da Claude tarafından yazıldı. Final judge ile yeniden puanlanmalı.
+- **Ret kuralı kararı verilemedi.** Şu anki haline göre soru bazında fark hiçbir seed'de anlamlı değil (işaret testi p = 0,51, 0,63, 1,00). Tek ve çok adımlıda daha iyi, SQL'de daha kötü görünüyor, token %43 fazla. 30 soru küçük farkları ayıramaz.
+- **Ret kuralı SQL'de neden kötü:** kesin değil. Bir vize tarihi sorusunda seed 0 ve 1'de ajan SQL yerine belge aradı ve "belgelerde yok" dedi, şu anki hali aynı soruyu seed 0'da SQL ile doğru cevapladı.
+- **SQL hataları** (iki varyantta 82 sorgunun 32'si hata verdi):
+  1. Birleştirmede tablo adı yazılmayan veya uydurulan sütun. Hatadan sonra düzeltemeyip "belgelerde yok" diyor.
+  2. Tarihleri doğrudan çıkarma. SQLite yalnızca yılları çıkarıyor, fark 1 geliyor. `julianday` gerekir.
+  3. Sınıf düzeyini `sinif` yerine `seviye` sütununda arama. Sonuç 0 geliyor ve ajan bunu gerçek sanıyor.
+- **Bozuk araç çağrısı:** 180 ajan cevabının 2'sinde ham çağrı metni cevap olarak döndü (açılış etiketi bozuk). `parse_raw_calls` bunu yakalamıyor. 4-bit modele özgü olabilir, vLLM'de bakılmalı.
+
+Kayıtlar: `data/runs/{naive,agentic,agentic-ret}-ytu-dev-q4-s{0,1,2}.jsonl`, betikler `data/runs/dev_deneyi.py` ve `dev_puan.py`, puanlar `data/runs/dev-puan-claude.jsonl`.
+
+**Sırada:** şema açıklamasını yukarıdaki üç SQL hatasına göre düzeltip dev'de ölçmek. Daha önce açıklamaya `donem` örneği eklemek sonucu bozmuştu, bu yüzden değişiklikler tek tek denenmeli.
 
 ### 26 Aralık 2026: Verimlilik tablosu ve GPU belleği
 
@@ -131,5 +159,6 @@ Geliştirme denemesidir, rapora girmez: model 4-bit, sorular yapay zekâ yazım�
 | 25-26 Aralık 2026 | Claude Code (Opus 5.6) | Talimat ve zorunlu araç karşılaştırması | "İkisini karşılaştır" | 52 birim testi, 3 seed, beklenmeyen sonucun kayıtlardan incelenmesi (geçersiz ilk deneme böyle bulundu) |
 | 26 Aralık 2026 | Claude Code (Opus 5.6) | `ismail` ile birleştirme, `--split` | "İsmail'in işini al" | 74 birim testi |
 | 26 Aralık 2026 | Claude Code (Opus 5.6) | Verimlilik tablosu, GPU ölçümü | "Verimlilik tablosu" | 81 birim testi, önceki sayımla karşılaştırma, gerçek sunucuda ölçüm |
+| 26 Aralık 2026 | Claude Code (Opus 5.6) | 30 dev sorusunda ölçüm ve geçici puanlama | "ytu_rag_qa.jsonl bunu ekledim" | Soru dosyasının SHA256 kontrolü, sistem adı gizli puanlama. İnsan kontrolü yapılmadı |
 
 Mert'in kendi kontrolü (kodu okuma, cevapları okuma) yapıldıkça bu tabloya eklenmeli.
