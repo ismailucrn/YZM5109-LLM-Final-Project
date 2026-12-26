@@ -49,7 +49,7 @@ Kurulum ve komutlar: [README.md](../README.md).
 
 ### 26 Aralık 2026: Doğru belge testinin dev denemesi
 
-Kanıtı olan 16 dev sorusu, tek seed (0), Qwen2.5-7B-Instruct 4-bit (llama.cpp, CPU). **Deneme sonucudur, rapora final sonuç olarak girmez** ve vLLM sonuçlarıyla aynı tabloya konmaz. Judge: Gemma 4 12B 4-bit, ilk puanlama. Judge talimatına sonradan iki cümle eklendi, aynı cevaplar onunla yeniden puanlanıyor.
+Kanıtı olan 16 dev sorusu, tek seed (0), Qwen2.5-7B-Instruct 4-bit (llama.cpp, CPU). **Deneme sonucudur, rapora final sonuç olarak girmez** ve vLLM sonuçlarıyla aynı tabloya konmaz. Judge: Gemma 4 12B 4-bit, talimatın ikinci sürümü. İlk sürümle de aynı sonuç çıktı. Kararları Claude ayrıca okudu ve uyuştu, insan kontrolü yapılmadı.
 
 | | tek (8) | cok (8) | toplam (16) |
 |---|---|---|---|
@@ -64,9 +64,9 @@ Naive'in 8 hatası: `arama` 4 (`tek-020`, `cok-004`, `cok-014`, `cok-034`), `ara
 - Çok adımlı sorularda tek arama iki kanıtı birden yalnızca 1 soruda getirdi.
 - `cok-010`'u Naive kanıtın tamamı gelmeden doğru cevapladı: getirilen parçalarda iki dersten yalnızca birinin AKTS'si vardı, ötekini tahmin etmiş görünüyor.
 - `cok-003`'te model doğru belgeyle cevabın ortasında Çinceye döndü.
-- 16 soru genelleme için az. Oranlar final modelde ve 84 test sorusunda, üç seed ile ölçülmeli.
+- Doğru belge 4 soruyu düzeltti, hiçbirini bozmadı (işaret testi p = 0,125). 16 soru genelleme için az. Oranlar final modelde ve 84 test sorusunda, üç seed ile ölçülmeli.
 
-**Dosyalar** (depoda değil, proje dosyalarında): `naive-rag/q4-naive-ytu-dev-s0.jsonl` (30 dev sorusu), `naive-rag/q4-oracle-ytu-dev-s0.jsonl`, `judge/q4-dev-ayrinti-gemma.jsonl`. Komut: `python -m rag.oracle kaynak <naive kaydı> --details <ayrıntı dosyası>`
+**Dosyalar** (depoda değil, proje dosyalarında): `naive-rag/q4-naive-ytu-dev-s0.jsonl` (30 dev sorusu), `naive-rag/q4-oracle-ytu-dev-s0.jsonl`, `judge/q4-dev-ayrinti-gemma-t2.jsonl`. Komut: `python -m rag.oracle kaynak <naive kaydı> --details <ayrıntı dosyası>`
 
 ### 26 Aralık 2026: Contextual retrieval, dev sonucu
 
