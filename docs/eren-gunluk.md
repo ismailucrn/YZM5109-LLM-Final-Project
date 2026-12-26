@@ -25,6 +25,16 @@ WP3: Advanced RAG, HotpotQA, güvenlik ölçümü ve çok adımlı soruların ha
 
 ## Kayıtlar
 
+### 27 Aralık 2026: 4-bit sunucuda bozuk araç çağrıları düzeltildi
+
+- **Belirti:** ajanın dev cevaplarında seed 1'de 30 cevabın 8'i ham araç çağrısı metniydi (`brtc {"name": "sql_query"...`), seed 0 ve 2'de hiç yoktu.
+- **Asıl neden, örnekleme sırası:** llama.cpp `top_p`'yi `temperature`'dan önce uygular. Model `<tool_call>` parçasına çoğu soruda %60-80 olasılık veriyor, `top_p` 0,8 bu yüzden anlamsız parçaları da aday bırakıyor. Seed her soruda aynı ilk rastgele sayıyı verdiği için hata tek bir seed'de toplanıyor. vLLM önce `temperature` uygular (kaynak kodundan bakıldı). Bu sırayla 30 dev sorusunun hiçbirinde ilk parçada anlamsız aday kalmıyor.
+- **İkinci hata, şablon:** GGUF içindeki sohbet şablonu da araç çağrısı örneğini çift parantezle gösteriyor. Resmi Qwen deposundaki şablon tek parantezli. Tek başına düzeltmek yetmedi (seed 1'de 7 bozuk cevap).
+- **Düzeltme:** `scripts/serve_llama.py` artık `--samplers "temperature;top_p"` ve `scripts/qwen2.5-sablon.jinja` kullanır. Aynı 30 soruda seed 1 ile bozuk cevap 8'den 0'a indi. Araçsız isteklerde şablon aynı metni üretir (90 kayıtlı istekle denetlendi), örnekleme sırası ise üç sistemi de etkiler.
+- Eski ayarla alınan bütün 4-bit kayıtlar geçersiz sayıldı, deneyler baştan başlatıldı. Eski ayarla yapılan dev denemeleri (ajanın "ret" kuralı ve `require_tool` kararları dahil) bu hatadan etkilenmiş olabilir.
+- GPU belleği (llama.cpp'nin kendi dökümü, Apple M5 Pro 24 GB, Mac17,9): model 4168, bağlam 1792, hesaplama 120, toplam 6080 MiB. Üç sistem aynı sunucuyu kullanır, sistemler arasında fark göstermez.
+- Hata Claude ile bulundu ve düzeltildi, AI kullanım kaydına eklenmeli.
+
 ### 26 Aralık 2026: 4-bit modele geçiş ve toplu çalıştırma
 
 - Son deneyler Eren'in Mac'inde (M5 Pro), üç sistem de aynı ayarla: llama.cpp b13712 (Metal), `Qwen/Qwen2.5-7B-Instruct-GGUF` q4_k_m, bağlam 32768. Sunucu: `scripts/serve_llama.py`. Önceki 8-bit sonuçlar bu tablolara karıştırılmaz.
