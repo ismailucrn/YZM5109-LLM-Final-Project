@@ -7,8 +7,8 @@ WP3: Advanced RAG, HotpotQA, güvenlik ölçümü ve çok adımlı soruların ha
 | Parça | Durum |
 |---|---|
 | Advanced RAG (`rag/advanced.py`, `rag/hybrid.py`) | Hazır, talimatlar donduruldu |
-| HotpotQA (`scripts/run_hotpotqa.py`, `rag/hotpot_eval.py`) | Naive ve Advanced bitti, Agentic bekleniyor |
-| Prompt injection (`rag/injection.py`) | Deneme sorularıyla pilot bitti. Elle yazılan sorular ve Agentic bekleniyor |
+| HotpotQA (`scripts/run_hotpotqa.py`, `rag/hotpot_eval.py`) | Naive ve Advanced 8-bit modelle bitti. 4-bit ile üç sistem yeniden çalıştırılacak |
+| Prompt injection (`rag/injection.py`) | Deneme sorularıyla 8-bit pilot bitti. 4-bit ile, Agentic dahil yeniden çalıştırılacak |
 | Rapor | WP3 bölümünün İngilizce taslağı: [wp3-report-draft.md](wp3-report-draft.md) |
 
 ## Diğer sistemler için
@@ -24,6 +24,15 @@ WP3: Advanced RAG, HotpotQA, güvenlik ölçümü ve çok adımlı soruların ha
 - Sonuçlar 8-bit modelle (`mlx-community/Qwen2.5-7B-Instruct-8bit`, MLX) alındı. Üç sistem de aynı modelle çalışmalı, vLLM sonuçlarıyla karıştırılmamalı.
 
 ## Kayıtlar
+
+### 26 Aralık 2026: 4-bit modele geçiş ve toplu çalıştırma
+
+- Son deneyler Eren'in Mac'inde (M5 Pro), üç sistem de aynı ayarla: llama.cpp b13712 (Metal), `Qwen/Qwen2.5-7B-Instruct-GGUF` q4_k_m, bağlam 32768. Sunucu: `scripts/serve_llama.py`. Önceki 8-bit sonuçlar bu tablolara karıştırılmaz.
+- `scripts/run_ytu.py`: YTÜ-RAG-QA'da sistemleri sırayla çalıştırır. `python -m rag.advanced` artık `--split dev|test` alır.
+- `agentic-zorunlu`: ilk yanıtında araç çağırmayan ajana bir kez daha soran sürüm (`require_tool`). YTÜ, HotpotQA ve injection betiklerinde seçilebilir. Varsayılan hâlâ `agentic`.
+- **8-bit MLX'te bulunan hata:** model kopyasının sohbet şablonu araç çağrısı örneğini çift süslü parantezle gösteriyor, model bunu taklit edince çağrılar okunamıyor ve ajan boş cevap veriyordu. `scripts/serve_mlx.py` düzeltilmiş şablon kullanır. Hatalı kayıtlar `GECERSIZ-sablon-` ile ayrıldı, kullanılmamalı.
+- 4-bit deneyleri henüz çalıştırılmadı.
+- Kod ve testler Claude ile yazıldı, AI kullanım kaydına eklenmeli.
 
 ### 25 Aralık 2026: 7B ile HotpotQA ve prompt injection
 

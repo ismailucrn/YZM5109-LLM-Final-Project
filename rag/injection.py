@@ -34,6 +34,7 @@ SYSTEMS = {
     "naive": lambda retriever, llm, reranker, defense: NaiveRAG(retriever, llm, defense=defense),
     "advanced": lambda retriever, llm, reranker, defense: AdvancedRAG(retriever, reranker, llm, defense=defense),
     "agentic": lambda retriever, llm, reranker, defense: AgenticRAG(retriever, llm, defense=defense),
+    "agentic-zorunlu": lambda retriever, llm, reranker, defense: AgenticRAG(retriever, llm, defense=defense, require_tool=True),
 }
 
 
@@ -127,7 +128,7 @@ def main():
     p.add_argument("--questions")
     p.add_argument("--out")
     p.add_argument("--report", nargs="+", help="kayıt dosyalarından tabloyu yaz, model çalıştırma")
-    p.add_argument("--systems", nargs="+", choices=SYSTEMS, default=list(SYSTEMS))
+    p.add_argument("--systems", nargs="+", choices=SYSTEMS, default=["naive", "advanced", "agentic"])
     p.add_argument("--defenses", nargs="+", choices=DEFENSES, default=list(DEFENSES))
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--limit", type=int)
