@@ -46,6 +46,16 @@ Kurulum ve komutlar: [README.md](../README.md).
 
 ## Kayıtlar
 
+### 26 Aralık 2026: Öğrenci diliyle sorular, plan (sonuçlara bakılmadan yazıldı)
+
+- **Soru:** "butunleme ne zmn" gibi yazılınca hangi sistem bozuluyor, bozulma nereden geliyor?
+- **Üç yazım, aynı soru:** `asil`; `karaktersiz` (otomatik: Türkçe karakter, büyük harf ve noktalama yok); `ogrenci` (buna ek olarak yazım hatası, kısaltma, konuşma dili). Böylece bozulmanın harflerden mi kelimelerden mi geldiği ayrılır.
+- **Öğrenci dilini Claude yazdı** (İsmail'in isteğiyle): 200 soru ve 42 deneme sorusu, hepsi hiçbir ölçüme bakılmadan. Kişi adları, ders adları, kodlar ve sayılar korunur, ders adlarına yazım hatası konmaz. **İnsan kontrolü bekliyor.**
+- **Asıl ölçü, arama:** 42 deneme ve 16 dev sorusunda gerekli kanıtın Naive'in ilk 5'inde ve Advanced'in ilk 3'ünde bulunması. Arama rastgelelik içermez.
+- **İkinci ölçü, cevap:** 30 dev sorusunda üç sistemin asıl ve öğrenci diliyle verdiği cevaplar, judge ile. Judge soruyu asıl haliyle görür. Tek seed ve 4-bit model: `temperature=0.7` yüzünden bazı cevaplar yazım değişmese de değişirdi, tek soruya anlam yüklenmez.
+- **Sistemlere dokunulmaz.** Sonuca bakıp düzeltme (ör. sorgudan Türkçe karakter düşürme) yapılacaksa bu ayrı bir ekip kararıdır. Test soruları açılmaz.
+- **Betikler:** `scripts/student_questions.py`, `scripts/eval_student.py`. Yeni yazımlar soru dosyası gibi depoda değildir.
+
 ### 26 Aralık 2026: "Naive'e daha çok belge" deneyinin planı (sonuçlara bakılmadan yazıldı)
 
 - **Soru:** Agentic'in harcadığı kadar token'ı Naive daha çok belge okumaya harcarsa aradaki fark kapanıyor mu? Bu ek bir deneydir, **asıl Naive 5 parçada kalır.**
