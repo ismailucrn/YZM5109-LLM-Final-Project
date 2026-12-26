@@ -47,6 +47,27 @@ Kurulum ve komutlar: [README.md](../README.md).
 
 ## Kayıtlar
 
+### 26 Aralık 2026: Judge'ın dev cevaplarında ilk denemesi
+
+Geliştirme denemesidir, rapora girmez: cevaplar 4-bit Qwen2.5-7B'den, tek seed, sorular insan kontrolünden geçmedi.
+
+**Yapılan**
+- Naive'in 30, doğru belge testinin 16 dev cevabı Gemma 4 12B (4-bit, CPU) ile puanlandı. 17 cevap standart "belgelerde yok" cümlesiydi, kalan 29 farklı cevap modele soruldu.
+- Claude aynı 29 cevabı judge'ın kararlarını görmeden okuyup puanladı. İki kararda ayrıldılar: judge, tek derslik sorulan soruda dört derslik sayan cevabı doğru saydı (`sql-007`) ve "belgelerde belirtilmemiş" diyen cevaba "yok" yerine "yanlış" dedi (`cok-004`).
+- Talimatın 5. ve 7. kuralına birer cümle eklendi, bütün cevaplar yeniden puanlandı. Yeni kararlar 29'da 29 uyuştu. 48 yapay cevapta sonuç yine 48/48.
+- Bu uyum judge'ın güvenilirliği sayılmaz: talimat bu cevaplara göre düzeltildi ve karşılaştırmayı insan değil Claude yaptı.
+
+**Sonuç** (düzeltilen talimatla)
+
+| Doğru cevap | tek (8) | cok (8) | sql (7) | cevaplanamaz (7) | Toplam |
+|---|---|---|---|---|---|
+| Naive | 7 | 1 | 0 | 7 | 15/30 |
+
+- Naive, cevaplanabilir 23 sorunun 9'unda "yok" dedi.
+- Doğru belge testiyle karşılaştırma ve hata kaynakları o işin kendi kaydında.
+
+**Dosyalar** (proje dosyaları, `judge/` klasörü): `kararlar-dev-gemma-4-12b-q4-t2.jsonl`, `q4-dev-ayrinti-gemma-t2.jsonl`, `elle-claude-dev-q4.csv`. Adında `t2` olmayanlar eski talimatla üretildi. Cevap kayıtları `naive-rag/q4-*-ytu-dev-s0.jsonl`.
+
 ### 26 Aralık 2026: Doğru belge testinin dev denemesi
 
 Kanıtı olan 16 dev sorusu, tek seed (0), Qwen2.5-7B-Instruct 4-bit (llama.cpp, CPU). **Deneme sonucudur, rapora final sonuç olarak girmez** ve vLLM sonuçlarıyla aynı tabloya konmaz. Judge: Gemma 4 12B 4-bit, talimatın ikinci sürümü. İlk sürümle de aynı sonuç çıktı. Kararları Claude ayrıca okudu ve uyuştu, insan kontrolü yapılmadı.
