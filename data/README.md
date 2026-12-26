@@ -2,7 +2,7 @@
 
 Ham veri 22 Aralık 2026'da indirildi ve aynı gün temizlenip parçalara bölündü ve veritabanına aktarıldı. İndeksleme için: `python scripts/build_index.py`.
 
-**Veri dosyaları bu depoda yoktur**, çünkü depo herkese açık. Aşağıdaki "Yeniden üretme" adımlarıyla indirilir. Site içeriği değişmişse sayılar burada yazanlardan farklı çıkabilir.
+**Veri dosyaları bu depoda yoktur**, çünkü depo herkese açık. Ekipte herkes `ytu-veri-paketi-v1.zip` dosyasını İsmail'den alıp depo kökünde açar. Veri aşağıdaki "Yeniden üretme" adımlarıyla baştan da üretilebilir, ama site içeriği değişmişse sayılar burada yazanlardan farklı çıkabilir.
 
 ## Kullanılacak dosyalar
 
