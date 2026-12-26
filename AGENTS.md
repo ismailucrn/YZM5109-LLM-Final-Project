@@ -59,7 +59,7 @@ Günlüklere göre WP1 İsmail'de, WP2 Mert'te, WP3 Eren'de. Soruları herkes ya
 | YTÜ-RAG-QA (200 soru) | Taslak hazır, Claude yazdı, insan kontrolü yapılmadı. Ayrıntı: `docs/ismail-gunluk.md` | Depoda değil, denetim: `scripts/check_questions.py` |
 | LLM judge (YTÜ doğruluğu) | Kod hazır, final judge modeli seçilmedi | `rag/judge.py`, talimat: `rag/judge_talimati.md` |
 | Doğru belge testi (hata aramadan mı, modelden mi) | Kod hazır. Sistem değil, tanı testi | `rag/oracle.py` |
-| Kanıta bağlılık ölçümü | Başlamadı | |
+| Kanıta bağlılık ölçümü | Kod hazır, dev'de denendi (4-bit), final judge modeli seçilmedi | `rag/baglilik.py`, talimat: `rag/baglilik_talimati.md` |
 | Prompt injection deneyi | Naive ve Advanced ile pilot yapıldı, Agentic çalıştırılmadı | `eren` branch'i: `rag/injection.py`, `docs/prompt-injection-tasarimi.md` |
 
 ## Kurulum

@@ -1,6 +1,6 @@
 # WP3 report section (draft)
 
-Draft for the group report. Every number comes from a saved run; commands and files are listed at the end. HotpotQA results are complete for two systems. Security results are a **pilot** on 42 AI-written trial questions and must be repeated on the human-written YTÜ-RAG-QA test set. Agentic RAG is missing from both.
+Draft for the group report. Every number comes from a saved run; commands and files are listed at the end. HotpotQA results are complete for two systems. Security results are a **pilot** on 42 AI-written trial questions and must be repeated on the YTÜ-RAG-QA test set, whose questions were also drafted by an AI (Claude). Agentic RAG is missing from both.
 
 ## Advanced RAG
 

@@ -2,7 +2,7 @@
 
 Naive, Advanced ve Agentic RAG'in YTÜ belgeleri ve HotpotQA üzerinde karşılaştırılması. Üç sistem aynı modeli, embedding'i ve veriyi kullanır, yalnızca mimari değişir.
 
-Şu an hazır olanlar: veri betikleri ([data/README.md](data/README.md)), ortak metin araması, Naive, Advanced ve Agentic RAG, YTÜ cevapları için LLM judge.
+Şu an hazır olanlar: veri betikleri ([data/README.md](data/README.md)), ortak metin araması, Naive, Advanced ve Agentic RAG, YTÜ cevapları için LLM judge ve kanıta bağlılık ölçümü.
 
 **Projeye yeni katılanlar ve agent'lar:** önce [AGENTS.md](AGENTS.md) dosyasını okuyun. Proje, kurulum ve ortak kurallar orada. Yapılanların ayrıntısı [İsmail'in çalışma günlüğünde](docs/ismail-gunluk.md).
 
@@ -142,6 +142,41 @@ python -m rag.efficiency gpu --out data/runs/gpu-agentic.json -- python -m rag.a
 - Yalnızca bütün dosyalarda bulunan sorular sayılır. İlk sistem oranların tabanıdır. `--questions` verilirse soru türlerine göre de yazar.
 - **Süreler** ancak aynı makinede, istekler tek tek gönderildiyse karşılaştırılabilir. İlk soru sunucunun ısınması yüzünden uzun sürebilir, ortancaya da bakın.
 - **GPU belleği** bütün kartı ölçer (`nvidia-smi`, yalnızca NVIDIA). vLLM ve llama.cpp belleğin çoğunu baştan ayırdığı için bu sayı daha çok sunucu ayarını gösterir, mimariyi değil. Her sistemden önce sunucuyu yeniden başlatın. Mimarinin bellek ihtiyacı için "En uzun tek istek" satırına bakın. Sonuçlar `--gpu agentic=data/runs/gpu-agentic.json` ile tabloya eklenir.
+
+## Kanıta bağlılık
+
+`rag/baglilik.py`, cevabın modele verilen belgelerden mi çıktığını, yoksa modelin mi uydurduğunu ölçer. Doğruluktan ayrıdır: judge doğru cevabı görmez, yalnızca modele giden belgeleri, soruyu ve cevabı görür. Agentic'te belge yerine bütün araç çıktılarına (SQL ve tarih dahil) bakılır.
+
+```bash
+python -m rag.baglilik puanla data/runs/naive-ytu-s0.jsonl data/runs/agentic-ytu-s0.jsonl   # RAG_JUDGE_* ayarlarını kullanır
+python -m rag.baglilik rapor  data/runs/naive-ytu-s0.jsonl data/runs/agentic-ytu-s0.jsonl --details data/judge/ayrinti.jsonl --out data/judge/baglilik-ayrinti.jsonl
+```
+
+- Judge cevabı iddialara ayırır ve her biri için belgeden alıntı verir. Bütün iddialar belgelerde varsa cevap `bagli`, biri bile yoksa veya çelişiyorsa `bagsiz` sayılır. Cevap vermeyenler `yok` sayılır ve orana girmez.
+- Alıntının belgede gerçekten geçtiğini kod denetler. Geçmiyorsa rapor uyarır, o cevaplara elle bakılmalı.
+- `--details` (`rag.judge rapor --details` çıktısı) verilirse dört grup çıkar: belgeye dayanan doğru, doğru ama belgede yok (şanslı tahmin), belgeye dayanan yanlış, yanlış ve belgede olmayan ya da belgeyle çelişen (uydurma).
+- **İki oranı birlikte okuyun.** "Belgeye bağlı" oranı yalnızca cevap verilen sorulardan hesaplanır, çok "yok" diyen sistem bunda iyi görünebilir. "Dayanaksız cevap" oranı bütün soruları sayar.
+- Belgeler uzundur: judge sunucusunun bağlamı Naive için 8192, Agentic için 32768 token olmalı.
+- Final için `--split test` eklenir. Talimat ([rag/baglilik_talimati.md](rag/baglilik_talimati.md)) yalnızca dev'de değiştirilir.
+
+## Öğrenci diliyle sorular
+
+"butunleme ne zmn" gibi yazılan sorularda hangi sistem bozuluyor? Aynı sorular üç yazımla ölçülür: `asil`, `karaktersiz` (otomatik: Türkçe karakter, büyük harf ve noktalama yok) ve `ogrenci` (buna ek olarak yazım hatası, kısaltma, konuşma dili). Öğrenci dili `data/questions/ogrenci_yazim.csv` dosyasındadır ve depoda yoktur, İsmail'den alınır. Advanced ve Agentic bu branch'te olmadığı için üç sistem, hepsini içeren branch'te çalıştırılır.
+
+```bash
+python scripts/student_questions.py        # tabloyu denetler, ytu_rag_qa-karaktersiz.jsonl ve ytu_rag_qa-ogrenci.jsonl yazar
+python scripts/eval_student.py arama --advanced --out data/runs/ogrenci-arama-dev.json   # yalnızca arama, model sunucusu gerekmez
+
+# cevaplar: her sistem iki soru dosyasında da çalışır, kayıtlar judge'a adlarıyla verilir
+python -m rag.naive --questions data/questions/ytu_rag_qa.jsonl         --split dev --out data/runs/naive-ytu-s0.jsonl
+python -m rag.naive --questions data/questions/ytu_rag_qa-ogrenci.jsonl --split dev --out data/runs/naive-ogrenci-ytu-s0.jsonl
+python -m rag.judge puanla naive=data/runs/naive-ytu-s0.jsonl naive-ogrenci=data/runs/naive-ogrenci-ytu-s0.jsonl
+python -m rag.judge rapor  naive=data/runs/naive-ytu-s0.jsonl naive-ogrenci=data/runs/naive-ogrenci-ytu-s0.jsonl --details data/judge/ogrenci.jsonl
+python scripts/eval_student.py cevap data/judge/ogrenci.jsonl   # sistem başına bozulan ve düzelen sorular
+```
+
+- **İnsan kontrolü:** CSV'de her satıra bakılır, anlam aynıysa `karar` sütununa `ok`, soru atılacaksa `ret` yazılır. Yazım doğrudan `ogrenci` sütununda düzeltilir. Sonra ilk betik yeniden çalıştırılır.
+- Judge ve doğru belge testi soruyu asıl haliyle görür, yalnızca sistemler öğrenci diliyle sorulan soruyu alır.
 
 ## Diğer sistemler için
 

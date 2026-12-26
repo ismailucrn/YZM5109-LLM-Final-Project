@@ -19,7 +19,7 @@ Son güncelleme: 26 Aralık 2026
 | YTÜ-RAG-QA soruları | 200 soruluk taslağı Claude yazdı, insan kontrolü yapılmadı | Depoda değil, dosya İsmail'de. Denetim: `scripts/check_questions.py` |
 | LLM judge (YTÜ doğruluğu) | Kod hazır, final judge modeli seçilmedi | `rag/judge.py`, `rag/judge_talimati.md` |
 | Doğru belge testi | Kod hazır, 16 dev sorusunda denendi (4-bit) | `rag/oracle.py` |
-| Kanıta bağlılık ölçümü | Başlamadı | |
+| Kanıta bağlılık ölçümü | Kod hazır, final judge modeli seçilmedi | `rag/baglilik.py`, `rag/baglilik_talimati.md` |
 | Advanced RAG | Eren'de, ilk sürüm hazır | `eren` branch'i |
 | Agentic RAG, SQL aracı | Mert'te, ilk sürüm hazır | `mert` branch'i |
 
@@ -45,6 +45,88 @@ Kurulum ve komutlar: [README.md](../README.md).
 - YÖ-007, YÖ-014, YÖ-097, YÖ-103 ve DD-007'nin metni asıl belgeyle bire bir doğrulanamadı. Bunlardan soru yazarken asıl belgeye de bakın.
 
 ## Kayıtlar
+
+### 26 Aralık 2026: Kanıta bağlılığın dev denemesi
+
+Geliştirme denemesidir, rapora girmez: 4-bit Qwen2.5-7B, tek seed, sorular insan kontrolünden geçmedi. Judge: Gemma 4 12B (4-bit, CPU). Test soruları açılmadı.
+
+| | Naive (30 soru) | Doğru belge testi (16 soru) |
+|---|---|---|
+| Cevap verdi | 14 | 15 |
+| Belgeye bağlı | 8/14 | 12/15 |
+| `tek` | 7/7 | 8/8 |
+| `cok` | 0/4 | 4/7 |
+| `sql` | 1/3 | yok |
+| Belgeye dayanan doğru | 7 | 12 |
+| Doğru ama belgede yok (şanslı tahmin) | 1 (`cok-010`) | 0 |
+| Belgeye dayanan yanlış | 1 (`sql-015`) | 0 |
+| Yanlış ve dayanaksız | 5 | 3 |
+
+İki sütunun soruları farklı, oranlar yan yana karşılaştırılmaz. Ortak 16 soruda Naive 4, doğru belge testi 3 dayanaksız cevap verdi, fark yok.
+
+**Görülenler**
+- Naive tek adımlı sorularda uydurmadı. Verdiği 4 çok adımlı cevabın hiçbiri belgelere tam dayanmıyor.
+- Uydurma çoğunlukla sıfırdan değil, belgedeki bir değeri yanlış şeye bağlamaktan geliyor: Erasmus komisyonu başkanına başka hocanın odası (`cok-014`), derse giriş sınavının derslikleri (`sql-007`), bütünlemeye ek sınavların tarihleri (`cok-034`).
+- `cok-010` doğruluk ölçümünde doğru sayılıyor, ama ikinci dersin AKTS'si verilen belgelerde yok. Yalnızca doğruluğa bakınca bu görünmüyor.
+- Doğru belge verilince de 3 cevap belgeyle çelişti (`cok-003`, `cok-019`, `cok-022`). Arama düzelse de model bunları yanlış okuyor.
+
+**Judge'ın denetimi**
+- Claude aynı 31 cevabı judge'ın kararlarını görmeden puanladı, 30'unda uyuştu. Ayrılan `cok-019` (Naive): cevap "çift anadal ve anadal" için 2.72 diyor, judge bunu soruya göre yan dal olarak okudu. İki okuma da savunulabilir, talimat değiştirilmedi. Öteki okumayla Naive'de bağlı cevap 9/14 olur.
+- `var` denen bütün iddiaların alıntısı belgede bulundu. Bazı gerekçelerde küçük hatalar var (ör. 28 Aralık-7 Ocak arasına "7 gün" demesi), kararı etkilemedi.
+- İnsan kontrolü yapılmadı.
+
+**Dosyalar** (proje dosyaları, `judge/`): `baglilik-ayrinti-dev-q4.jsonl` (iddialar ve alıntılar), `baglilik-kararlar-dev-gemma-4-12b-q4.jsonl`, `baglilik-elle-claude-dev-q4.csv`, `baglilik-yapay-*`, `baglilik_yapay_sinama.py`.
+
+**CPU'da tekrar için:** `llama_cpp.server` cevap başına 2 dakika sürdü. `llama-server` ile `--spec-type ngram-simple` alıntıları belgeden kopyaladığı için yazmayı yaklaşık 1,7 kat hızlandırdı. 15 GB bellekte `--cache-ram 0` gerekir, yoksa sunucu bellekten düşüyor.
+
+**Sırada:** Advanced ve Agentic'in dev kayıtları gelince üç sistem karşılaştırılmalı. Test ölçümü final model ve kontrol edilmiş sorularla bir kez yapılmalı.
+
+### 26 Aralık 2026: Kanıta bağlılık ölçümü
+
+**Yapılan**
+- `rag/baglilik.py`: cevap modele verilen belgelerden mi çıkıyor, yoksa model mi uyduruyor? Judge cevabı iddialara ayırır, her iddiaya belgeden alıntı arar. Komutlar README'de.
+- `rag/judge.py`: `Judge` ve kayıt döngüsü (`fill`) iki ölçümde ortak kullanılacak şekilde ayrıldı. Doğruluk puanlaması ve eski karar dosyaları değişmedi.
+- `tests/test_baglilik.py`: 5 test, model ve veri gerekmez.
+
+**Kararlar**
+- Judge doğru cevabı görmez. Doğru çıkan ama belgede olmayan cevap da `bagsiz` sayılır, bunlar şanslı tahmindir.
+- Bir iddia bile dayanaksızsa cevap `bagsiz` sayılır. İddia düzeyindeki sayılar raporda ayrıca var.
+- Karar iddialardan kodla hesaplanır, judge'a bir de genel karar sorulmaz. Alıntının belgede geçtiğini de kod denetler.
+- Belge metni kayıttan okunur: Naive ve Advanced'de son model çağrısındaki belgeler, Agentic'te bütün araç çıktıları (SQL sonuçları ve sorguları dahil). Gerçek Advanced ve Agentic kaydıyla denenmedi, biçimleri koddan alındı.
+- "Belgeye bağlı" oranı yalnızca cevap verilen sorulardan hesaplanır. Çok çekimser kalan sistem iyi görünmesin diye bütün sorular üzerinden "dayanaksız cevap" oranı da verilir, sistemler onunla karşılaştırılır.
+
+**Sınama**
+- Claude'un yazdığı, kararı baştan belli 26 yapay cevapta Gemma 4 12B (4-bit, CPU) 25 kez beklenen kararı verdi. Ayrıldığı cevap: belgede "21.12.2026" yazarken "21 Aralık 2026 Pazartesi" diyen cevabı, gün adı belgede geçmediği için dayanaksız saydı. Talimat buna göre değiştirilmedi.
+- Doğruluk judge'ında olduğu gibi bu, güvenilirliği göstermez: cevapları ve kuralları aynı model yazdı.
+
+### 26 Aralık 2026: Öğrenci diliyle sorular, aramanın sonucu (dev)
+
+Aşağıdaki planla, 42 deneme ve 16 dev sorusunda (8 `tek`, 8 `cok`). **Ön sonuç:** öğrenci dilini insan kontrol etmedi, sorular da yapay zekâ yazımı.
+
+| Gerekli kanıt modele giden parçalarda (58 soru) | Asıl | Karaktersiz | Öğrenci dili |
+|---|---|---|---|
+| dense, ilk 5 (Naive) | %81,0 | %74,1 (bozulan 6, düzelen 2, p = 0,29) | **%63,8** (11 / 1, p = 0,006) |
+| hibrit + cross-encoder, ilk 3 (Advanced) | %81,0 | %82,8 (0 / 1, p = 1,00) | **%72,4** (5 / 0, p = 0,06) |
+| yalnızca BM25, ilk 5 | %65,5 | %41,4 (14 / 0, p < 0,001) | %41,4 (15 / 1, p < 0,001) |
+| hibrit aday listesi, ilk 20 | %94,8 | %89,7 | %81,0 |
+
+- **Naive'in araması bozuluyor:** 58 sorunun 11'inde kanıt ilk 5'ten düştü. Advanced'de düşüş yarısı kadar (8,6'ya karşı 17,2 puan), ama iki düşüş arasındaki fark için %95 aralık -1,7 ile +19,0 puan, yani Advanced'in daha dayanıklı olduğu kanıtlanmış değil.
+- **Türkçe karakterlerin yokluğu en çok BM25'i vuruyor.** "bütünleme" ile "butunleme" onun için iki ayrı kelime. Cross-encoder bunu telafi ediyor: karaktersiz yazımda Advanced hiç soru kaybetmedi.
+- **Yazım hatası ve kısaltma cross-encoder'ı da aşıyor,** çünkü doğru parça ilk 20 adaya giremeyebiliyor.
+- **Olası düzeltme (denenmedi, ekip kararı ister):** BM25'te hem belgeden hem sorgudan Türkçe karakterleri düşürmek. `rag/hybrid.py` Eren'in dosyasıdır.
+- Bu ölçümde sorgu yeniden yazma yok. Agentic kendi sorgusunu yazdığı için de burada yer almaz, ikisi cevap ölçümünde görülecek.
+- **Çalıştırma:** `python scripts/eval_student.py arama --advanced`, `mert` branch'inin `fdd4ef4` commit'inde. Hız için cross-encoder bfloat16 ile çalıştı. Asıl yazımda ilk 3, önceki fp32 kaydıyla 58 sorunun 58'inde aynı çıktı.
+- Kayıt ve yazımlar proje dosyalarında: `ogrenci-dili/ogrenci-arama-dev.json`, `ogrenci-dili/ogrenci_yazim.csv`.
+
+### 26 Aralık 2026: Öğrenci diliyle sorular, plan (sonuçlara bakılmadan yazıldı)
+
+- **Soru:** "butunleme ne zmn" gibi yazılınca hangi sistem bozuluyor, bozulma nereden geliyor?
+- **Üç yazım, aynı soru:** `asil`; `karaktersiz` (otomatik: Türkçe karakter, büyük harf ve noktalama yok); `ogrenci` (buna ek olarak yazım hatası, kısaltma, konuşma dili). Böylece bozulmanın harflerden mi kelimelerden mi geldiği ayrılır.
+- **Öğrenci dilini Claude yazdı** (İsmail'in isteğiyle): 200 soru ve 42 deneme sorusu, hepsi hiçbir ölçüme bakılmadan. Kişi adları, ders adları, kodlar ve sayılar korunur, ders adlarına yazım hatası konmaz. **İnsan kontrolü bekliyor.**
+- **Asıl ölçü, arama:** 42 deneme ve 16 dev sorusunda gerekli kanıtın Naive'in ilk 5'inde ve Advanced'in ilk 3'ünde bulunması. Arama rastgelelik içermez.
+- **İkinci ölçü, cevap:** 30 dev sorusunda üç sistemin asıl ve öğrenci diliyle verdiği cevaplar, judge ile. Judge soruyu asıl haliyle görür. Tek seed ve 4-bit model: `temperature=0.7` yüzünden bazı cevaplar yazım değişmese de değişirdi, tek soruya anlam yüklenmez.
+- **Sistemlere dokunulmaz.** Sonuca bakıp düzeltme (ör. sorgudan Türkçe karakter düşürme) yapılacaksa bu ayrı bir ekip kararıdır. Test soruları açılmaz.
+- **Betikler:** `scripts/student_questions.py`, `scripts/eval_student.py`. Yeni yazımlar soru dosyası gibi depoda değildir.
 
 ### 26 Aralık 2026: "Naive'e daha çok belge" deneyinin planı (sonuçlara bakılmadan yazıldı)
 
