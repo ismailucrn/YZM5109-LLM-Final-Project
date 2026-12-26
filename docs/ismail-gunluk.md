@@ -39,13 +39,33 @@ Kurulum ve komutlar: [README.md](../README.md).
 
 - **Final judge modeli seçilmedi.** Qwen2.5-7B'den farklı ve daha güçlü olmalı. Ücretli bir API için İsmail'in kararı gerekiyor. Seçilince talimat dev'de o modelle yeniden sınanmalı, sonra dondurulmalı.
 - **YTÜ-RAG-QA'yı yapay zekâ yazdı, kural ise insan yazmasını istiyor.** İsmail 200 soruyu Claude'dan istedi. Yukarıdaki "Test sorularını insanlar yazar" kuralı değiştirilmedi. Ekip karar vermeli: sorular insan kontrolünden sonra test seti olarak mı kullanılacak, yoksa yalnızca taslak mı sayılacak? Kullanılırsa raporda soruları Claude'un yazdığı belirtilmeli.
-- Contextual retrieval ana deneylerde açılsın mı? 42 deneme sorusunda belirgin fark çıkmadı. Elle yazılacak dev sorularıyla yeniden ölçülüp karar verilmeli.
+- Contextual retrieval ana deneylerde açılsın mı? 42 deneme ve 16 dev sorusunda anlamlı fark çıkmadı, öneri kapalı kalması. Ekip karar verince ayar dondurulup test soruları ölçülecek.
 - vLLM için GPU nereden bulunacak? Belli değil. Kod başka bir OpenAI uyumlu sunucuyla da çalışır.
 - SQL aracı yalnızca Agentic RAG'de olduğu için SQL sorularında kazanması baştan bellidir. Öneri: SQL sorularının sonucunu ayrı raporlamak. Ekip karar vermedi.
 - Öneride "küçük sentetik veritabanı" yazıyor. Bizimki gerçek ders ve sınav verisi içeriyor, yalnızca derslik kapasiteleri uydurma. Ekip onaylamalı.
 - YÖ-007, YÖ-014, YÖ-097, YÖ-103 ve DD-007'nin metni asıl belgeyle bire bir doğrulanamadı. Bunlardan soru yazarken asıl belgeye de bakın.
 
 ## Kayıtlar
+
+### 26 Aralık 2026: Contextual retrieval, dev sonucu
+
+Aşağıdaki planla, 42 deneme ve 16 dev sorusunda (8 `tek`, 8 `cok`) ölçüldü. Test soruları açılmadı.
+
+| Arama | Sorular | Bağlamsız | Bağlamlı | Kazanılan / kaybedilen | p |
+|---|---|---|---|---|---|
+| dense, ilk 5 (Naive) | hepsi (58) | %81,0 | %89,7 | 7 / 2 | 0,18 |
+| | yalnızca `cok` (8) | 1 soru | 5 soru | 4 / 0 | 0,12 |
+| hibrit + cross-encoder, ilk 3 (Advanced) | hepsi (58) | %81,0 | %79,3 | 1 / 2 | 1,00 |
+| | yalnızca `cok` (8) | 2 soru | 3 soru | 1 / 0 | 1,00 |
+
+- **Karar önerisi:** Önceden yazılan ölçüt karşılanmadı, contextual kapalı kalsın. Son karar ekibin.
+- Bu, etkinin olmadığını göstermez. Naive'de fark için %95 aralık -1,7 ile +19,0 puan arasında, 58 soru az. Kazançların 4'ü çok adımlı sorularda. Bu bir ipucudur, sonuç değildir.
+- 16 dev sorusunu insan kontrol etmedi, sonuç ön sonuçtur. Dev ve deneme sorularını da yapay zekâ yazdı.
+- Yalnızca arama ölçüldü. Cevap kalitesi, Advanced'in sorgu yeniden yazması ve Agentic'in kendi yazdığı sorgular denenmedi.
+- Komut: `python scripts/eval_contextual.py --advanced --out data/runs/contextual-dev.json` (CPU, fp32, yaklaşık 21 dakika). `rag/hybrid.py` `eren` branch'inden (`e07dbb8`) alındı, bu branch'e eklenmedi. `--advanced` olmadan betik burada da çalışır ve yalnızca Naive'in aramasını ölçer.
+- Soru başına sıralamalar proje dosyalarında: `contextual-retrieval/deney/contextual-dev.json`.
+
+**Eksik:** test ölçümü. Ekip ayarı dondurduktan sonra bir kez çalıştırılacak.
 
 ### 26 Aralık 2026: Contextual retrieval deneyinin planı (sonuçlara bakılmadan yazıldı)
 

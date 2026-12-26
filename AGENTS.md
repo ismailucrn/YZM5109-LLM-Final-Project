@@ -175,7 +175,7 @@ Ajan bunları kesinleşmiş saymaz, kullanıcısına sorar.
 
 - Kimin hangi iş paketini aldığı ve teslim tarihi
 - vLLM için GPU'nun nereden bulunacağı
-- Contextual retrieval'ın ana deneylerde açılıp açılmayacağı. 42 deneme sorusunda belirgin fark çıkmadı (doğru parça ilk 5'te: ikisinde de %92,9)
+- Contextual retrieval'ın ana deneylerde açılıp açılmayacağı. 42 deneme ve 16 dev sorusunda anlamlı fark çıkmadı, öneri kapalı kalması (`docs/ismail-gunluk.md`)
 - SQL sorularının ayrı raporlanıp raporlanmayacağı. SQL aracı yalnızca Agentic'te olduğu için orada kazanması baştan bellidir
 - Gerçek ders verisi içeren veritabanının, önerideki "sentetik veritabanı" yerine kabul edilip edilmeyeceği
 - Soru dosyasının biçimi. Koddaki araçlar `id`, `question` ve `evidence` (parça kimlikleri listesi) alanlarını okuyor. SQL sorularında kanıtın nasıl yazılacağı belli değil
