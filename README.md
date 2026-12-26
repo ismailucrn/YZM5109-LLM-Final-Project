@@ -128,6 +128,19 @@ Final için Naive, `oracle` ve `judge` komutlarının hepsine `--split test` ekl
 - `temperature=0.7` olduğu için tek bir soru şans eseri grup değiştirebilir. Üç seed'in toplamına bakın, tek soruya değil.
 - `model` grubundaki sorularda önce sorunun ve doğru cevabın kendisi kontrol edilmeli, hata orada da olabilir.
 
+## Verimlilik tablosu
+
+`rag/efficiency.py`, kayıtlardan soru başına token, süre, model çağrısı, arama ve araç çağrısını çıkarır ve rapora konabilecek bir Markdown tablosu yazar. Model çağırmaz, üç sistemin kayıtlarını da okur.
+
+```bash
+python -m rag.efficiency tablo data/runs/naive-ytu-s*.jsonl data/runs/advanced-ytu-s*.jsonl data/runs/agentic-ytu-s*.jsonl --questions data/questions/ytu_rag_qa.jsonl --out data/runs/verimlilik.md
+python -m rag.efficiency gpu --out data/runs/gpu-agentic.json -- python -m rag.agentic --questions ... --out ...
+```
+
+- Yalnızca bütün dosyalarda bulunan sorular sayılır. İlk sistem oranların tabanıdır. `--questions` verilirse soru türlerine göre de yazar.
+- **Süreler** ancak aynı makinede, istekler tek tek gönderildiyse karşılaştırılabilir. İlk soru sunucunun ısınması yüzünden uzun sürebilir, ortancaya da bakın.
+- **GPU belleği** bütün kartı ölçer (`nvidia-smi`, yalnızca NVIDIA). vLLM ve llama.cpp belleğin çoğunu baştan ayırdığı için bu sayı daha çok sunucu ayarını gösterir, mimariyi değil. Her sistemden önce sunucuyu yeniden başlatın. Mimarinin bellek ihtiyacı için "En uzun tek istek" satırına bakın. Sonuçlar `--gpu agentic=data/runs/gpu-agentic.json` ile tabloya eklenir.
+
 ## Diğer sistemler için
 
 | Modül | Ne sağlar |

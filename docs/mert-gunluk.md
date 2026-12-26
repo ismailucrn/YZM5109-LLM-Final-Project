@@ -10,7 +10,7 @@ WP2: Agentic RAG, SQL aracı, verimlilik ölçümü ve SQL sorularının hata an
 |---|---|
 | Agentic RAG (`rag/agentic.py`), araçlar (`rag/tools.py`) | 4-bit 7B ve e5 ile çalışıyor. Araç kullanmadan "belgelerde yok" deme sorunu açık. vLLM ile denenmedi |
 | HotpotQA ve prompt injection'a bağlantı | Kod hazır, çalıştırılmadı |
-| Verimlilik ölçümü (token, gecikme, adım, GPU) | Kayıtlarda token, gecikme, adım ve araç çağrısı var. Tablo kodu ve GPU belleği yok |
+| Verimlilik ölçümü (token, gecikme, adım, GPU) | Kod hazır (`rag/efficiency.py`), kullanımı README'de. Son deneylerle çalıştırılacak |
 | SQL sorularının hata analizi | Sorular bekleniyor |
 
 ## Buradan devam etmek için
@@ -51,6 +51,14 @@ WP2: Agentic RAG, SQL aracı, verimlilik ölçümü ve SQL sorularının hata an
 - **Zayıf sorgular:** En iyi varyantta bile doğru parça 42 sorunun yaklaşık 29'unda geliyor, Naive 39'unda buluyor. Kaçanların çoğunda ajan soruyu fazla kısaltıyor (ör. "Okulu bir dönem dondurabilir miyim?" için "okul dönmesi").
 
 ## Kayıtlar
+
+### 26 Aralık 2026: Verimlilik tablosu ve GPU belleği
+
+- `rag/efficiency.py tablo`: üç sistemin kayıtlarından token, süre (ortalama, ortanca, %95), model çağrısı, arama, araç çağrısı ve oranları yazar. Seed'ler arası ortalama ve standart sapma verir. Model ayarı, seed veya embedding aygıtı farklıysa uyarır.
+- `rag/efficiency.py gpu`: bir komut çalışırken GPU belleğini 0,5 saniyede bir örnekler.
+- **Deneme** (4-bit 7B, 8 deneme sorusu, rapora girmez): en yüksek bellek Naive'de 7.148, Agentic'te 7.179 MiB. Fark yok denecek kadar az, çünkü sunucu belleği baştan ayırıyor. Agentic, Naive'den sonra aynı sunucuda çalıştığı için sayılar bağımsız da değil. Raporda GPU belleği sistem farkı olarak yorumlanmamalı, sunucu ayarıyla birlikte verilmeli.
+- `rag/advanced.py` kayıtlarıyla denenmedi, bu bilgisayarda Advanced kaydı yok. Adım biçimi (`search`, `rerank`, `llm`) koddan kontrol edildi.
+- Eren'in Mac'inde `gpu` komutu çalışmaz (`nvidia-smi` yok). Son deneyler orada yapılacaksa bellek başka yolla ölçülmeli.
 
 ### 26 Aralık 2026: `ismail` branch'i alındı, ajana `--split` eklendi
 
@@ -122,5 +130,6 @@ Geliştirme denemesidir, rapora girmez: model 4-bit, sorular yapay zekâ yazım�
 | 25 Aralık 2026 | Claude Code (Opus 5.6) | 7B denemesi | "7B ile dene" | Kayıtlardan sayım, 5 seed ile karşılaştırma |
 | 25-26 Aralık 2026 | Claude Code (Opus 5.6) | Talimat ve zorunlu araç karşılaştırması | "İkisini karşılaştır" | 52 birim testi, 3 seed, beklenmeyen sonucun kayıtlardan incelenmesi (geçersiz ilk deneme böyle bulundu) |
 | 26 Aralık 2026 | Claude Code (Opus 5.6) | `ismail` ile birleştirme, `--split` | "İsmail'in işini al" | 74 birim testi |
+| 26 Aralık 2026 | Claude Code (Opus 5.6) | Verimlilik tablosu, GPU ölçümü | "Verimlilik tablosu" | 81 birim testi, önceki sayımla karşılaştırma, gerçek sunucuda ölçüm |
 
 Mert'in kendi kontrolü (kodu okuma, cevapları okuma) yapıldıkça bu tabloya eklenmeli.
