@@ -18,7 +18,7 @@ Son güncelleme: 26 Aralık 2026
 | Naive RAG | Hazır | `rag/naive.py` |
 | YTÜ-RAG-QA soruları | 200 soruluk taslağı Claude yazdı, insan kontrolü yapılmadı | Depoda değil, dosya İsmail'de. Denetim: `scripts/check_questions.py` |
 | LLM judge (YTÜ doğruluğu) | Kod hazır, final judge modeli seçilmedi | `rag/judge.py`, `rag/judge_talimati.md` |
-| Doğru belge testi | Kod hazır | `rag/oracle.py` |
+| Doğru belge testi | Kod hazır, 16 dev sorusunda denendi (4-bit) | `rag/oracle.py` |
 | Kanıta bağlılık ölçümü | Başlamadı | |
 | Advanced RAG | Başlamadı | |
 | Agentic RAG, SQL aracı | Başlamadı | |
@@ -46,6 +46,27 @@ Kurulum ve komutlar: [README.md](../README.md).
 - YÖ-007, YÖ-014, YÖ-097, YÖ-103 ve DD-007'nin metni asıl belgeyle bire bir doğrulanamadı. Bunlardan soru yazarken asıl belgeye de bakın.
 
 ## Kayıtlar
+
+### 26 Aralık 2026: Doğru belge testinin dev denemesi
+
+Kanıtı olan 16 dev sorusu, tek seed (0), Qwen2.5-7B-Instruct 4-bit (llama.cpp, CPU). **Deneme sonucudur, rapora final sonuç olarak girmez** ve vLLM sonuçlarıyla aynı tabloya konmaz. Judge: Gemma 4 12B 4-bit, ilk puanlama. Judge talimatına sonradan iki cümle eklendi, aynı cevaplar onunla yeniden puanlanıyor.
+
+| | tek (8) | cok (8) | toplam (16) |
+|---|---|---|---|
+| Gerekli kanıt ilk 5'te | 7 | 1 | 8 |
+| Naive doğru | 7 | 1 | 8 |
+| Doğru belgeyle doğru | 8 | 4 | 12 |
+
+Naive'in 8 hatası: `arama` 4 (`tek-020`, `cok-004`, `cok-014`, `cok-034`), `arama+model` 3 (`cok-003`, `cok-013`, `cok-022`), `model` 1 (`cok-019`), `karisma` 0.
+
+**Görülenler**
+- 8 hatanın 7'sinde gerekli kanıt eksikti. Doğru belge verilince bunların 4'ü düzeldi, 3'ü düzelmedi.
+- Çok adımlı sorularda tek arama iki kanıtı birden yalnızca 1 soruda getirdi.
+- `cok-010`'u Naive kanıtın tamamı gelmeden doğru cevapladı: getirilen parçalarda iki dersten yalnızca birinin AKTS'si vardı, ötekini tahmin etmiş görünüyor.
+- `cok-003`'te model doğru belgeyle cevabın ortasında Çinceye döndü.
+- 16 soru genelleme için az. Oranlar final modelde ve 84 test sorusunda, üç seed ile ölçülmeli.
+
+**Dosyalar** (depoda değil, proje dosyalarında): `naive-rag/q4-naive-ytu-dev-s0.jsonl` (30 dev sorusu), `naive-rag/q4-oracle-ytu-dev-s0.jsonl`, `judge/q4-dev-ayrinti-gemma.jsonl`. Komut: `python -m rag.oracle kaynak <naive kaydı> --details <ayrıntı dosyası>`
 
 ### 26 Aralık 2026: Contextual retrieval, dev sonucu
 
