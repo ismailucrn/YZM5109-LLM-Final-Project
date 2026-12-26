@@ -47,6 +47,15 @@ Kurulum ve komutlar: [README.md](../README.md).
 
 ## Kayıtlar
 
+### 26 Aralık 2026: Contextual retrieval deneyinin planı (sonuçlara bakılmadan yazıldı)
+
+- **Soru:** Parçalara bağlam eklemek, modele giden parçalarda kanıtın bulunma oranını artırıyor mu?
+- **Betik:** `scripts/eval_contextual.py`. Aynı soruyu iki indekste arar, eşli karşılaştırır. Testi `tests/test_eval_contextual.py`.
+- **Asıl ölçü:** dense aramada ilk 5 (Naive'in modele verdiği), cross-encoder'dan sonra ilk 3 (Advanced'in verdiği). `tek` sorularda kanıtlardan biri yeter, `cok` sorularda hepsi gerekir. SQL ve cevaplanamaz soruların parça kanıtı yok, ölçülmez. Diğer k değerleri yalnızca bilgi içindir.
+- **İstatistik:** kazanılan ve kaybedilen sorularda iki yönlü işaret testi, fark için %95 bootstrap aralığı.
+- **Ayar kararı yalnızca 42 deneme ve 16 dev sorusuna dayanır.** Contextual şu an kapalı. Açmayı önermek için ilk 5'te p < 0,05 olan bir kazanç ve Advanced'in ilk 3'ünde kayıp olmaması gerekir. Yoksa kapalı kalması önerilir.
+- **Test soruları** ayar dondurulmadan açılmaz. Dondurulduktan sonraki test sonucu yalnızca etkiyi raporlar, ayarı değiştirmez. Betik testi ancak `--split test` ile okur.
+
 ### 26 Aralık 2026: Doğru belge testi
 
 **Yapılan**
