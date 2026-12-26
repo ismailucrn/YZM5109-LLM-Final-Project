@@ -84,6 +84,11 @@ Kurulum ve komutlar: [README.md](../README.md).
 - Okunamayan judge çıktısı tahmin edilmez, eksik sayılır. Eksik karar varken `rapor` çalışmaz.
 - Komutlar varsayılan olarak yalnızca dev sorularına bakar, test için `--split test` yazmak gerekir.
 
+**Sınama**
+- Claude, dev sorularına kararı baştan belli 48 yapay cevap yazdı (21 doğru, 22 yanlış, 5 "yok"): başka sözlerle doğru, yanlış sayı, eksik parça, ters çevrilmiş oranlar, uydurma ve judge'a talimat veren cevap. Gemma 4 12B (4-bit, CPU, llama.cpp) 48'inde de beklenen kararı verdi.
+- Bu, kodun ve kuralların çalıştığını gösterir, judge'ın güvenilirliğini göstermez: cevapları ve kuralları aynı model yazdı, gerçek sistem cevapları daha belirsizdir. Güvenilirlik elle puanlanan cevaplarla (`ornek`, `uyum`) ölçülecek.
+- Tekrar için: Gemma'yı `llama_cpp.server` ile `--n_ctx 4096` ve `--use_mlock false` ile başlatın (15 GB bellekte ikincisi olmadan açılmıyor), sonra `python yapay_sinama.py cikti.jsonl`. Betik, cevaplar ve kararlar proje dosyalarında, `judge/` klasöründe.
+
 ### 26 Aralık 2026: 200 sorunun ikinci kontrolü
 
 İsmail'in isteğiyle Claude soruları yeniden kontrol etti. İnsan kontrolü hâlâ yapılmadı.
