@@ -3,9 +3,11 @@
     python scripts/student_questions.py                                   # önce yazımlar (data/questions/ogrenci_yazim.csv)
     python scripts/eval_student.py arama --advanced --out data/runs/ogrenci-arama-dev.json
     python scripts/eval_student.py cevap data/judge/ayrinti.jsonl         # `rag.judge rapor --details` çıktısı
+    python scripts/eval_student.py arac --out data/runs/ogrenci-ilk-arac.jsonl   # model sunucusu ve rag/agentic.py gerekir
 
 `arama` model sunucusu istemez. Naive'in ilk 5'ini, --advanced ile Advanced'in ilk 3'ünü ölçer (rag/hybrid.py gerekir).
 Advanced'in sorgu yeniden yazması ve ajanın kendi sorguları burada yoktur, onlar `cevap` kayıtlarındadır.
+`arac`, SQL sorularında ajanın ilk çağırdığı aracı üç yazım ve üç seed ile sayar. Araçlar çalıştırılmaz.
 `cevap` için sistemler judge'a `naive=...`, `naive-karaktersiz=...`, `naive-ogrenci=...` adlarıyla verilir. Örnek README'de.
 """
 import argparse
@@ -120,17 +122,55 @@ def answer_report(details):
                 print(f"  not: {len(seeds)} seed aynı soruların tekrarıdır, p ve aralık olduğundan iyimserdir")
 
 
+def first_tool(args):
+    try:
+        from rag.agentic import AGENT
+        from rag.prompts import system_prompt
+        from rag.tools import GetDate, SearchDocs, SqlQuery
+    except ImportError:
+        raise SystemExit("rag/agentic.py bu branch'te yok. Agentic RAG'i içeren branch'te çalıştırın.")
+    from student_questions import load_writings
+
+    from rag.llm import LLM
+    from rag.prompts import LABELS
+
+    if Path(args.out).exists():
+        raise SystemExit(f"{args.out} zaten var. Yeni bir --out dosyası verin.")
+    writings = load_writings(questions=args.questions)
+    ids = [q["id"] for q in read_jsonl(args.questions) if q["type"] == "sql" and q["split"] == args.split and q["id"] in writings]
+    specs = [t.spec for t in (SearchDocs(None, "ytu", 5, "yok"), SqlQuery(), GetDate())]
+    system = {"role": "system", "content": f"{system_prompt('ytu')} {AGENT['ytu']}"}
+    Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+    with open(args.out, "w", encoding="utf-8") as f:
+        for arm in ARMS:
+            count = {}
+            for seed in range(3):
+                llm = LLM(seed=seed)
+                for i in ids:
+                    out = llm.chat([system, {"role": "user", "content": f"{LABELS['ytu'][1]}: {writings[i][arm]}"}], specs)
+                    tool = out.tool_calls[0]["name"] if out.tool_calls else "araç yok"
+                    count[tool] = count.get(tool, 0) + 1
+                    f.write(json.dumps({"id": i, "yazim": arm, "seed": seed, "arac": tool, "llm": llm.settings,
+                                        "cagrilar": [dict(c) for c in out.tool_calls], "metin": out.text}, ensure_ascii=False) + "\n")
+                    f.flush()
+            print(f"{arm:<12} {len(ids)} soru x 3 seed: {count}")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("command", choices=["arama", "cevap"])
+    p.add_argument("command", choices=["arama", "cevap", "arac"])
     p.add_argument("details", nargs="?", help="cevap: `rag.judge rapor --details` çıktısı")
     p.add_argument("--questions", default=str(ROOT / "data/questions/ytu_rag_qa.jsonl"))
     p.add_argument("--split", choices=["dev", "test"], default="dev", help="arama: dev, 42 deneme sorusunu da içerir")
     p.add_argument("--advanced", action="store_true", help="arama: BM25, hibrit ve cross-encoder'ı da ölç")
-    p.add_argument("--out", help="arama: soru başına sıralamaların yazılacağı JSON dosyası")
+    p.add_argument("--out", help="arama: soru başına sıralamalar (JSON). arac: çağrılar (JSONL)")
     args = p.parse_args()
     if args.command == "arama":
         search(args)
+    elif args.command == "arac":
+        if not args.out:
+            p.error("arac için --out verin")
+        first_tool(args)
     elif args.details:
         answer_report(read_jsonl(args.details))
     else:

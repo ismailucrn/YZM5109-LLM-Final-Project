@@ -129,8 +129,11 @@ def collect(systems, questions, saved, details=()):
                 d = correct.get((name, seed, i))
                 if details and (d is None or d["answer"] != run["answer"]):
                     raise SystemExit(f"{name}, seed {seed}, {i}: --details dosyasında bu cevabın doğruluk kararı yok.")
+                if d and d["label"] == "yok":  # cevap verip vermedigine iki olcumde ayni karar gecerli olsun
+                    label, claims = "yok", []
                 rows[name][seed][i] = {"system": name, "seed": seed, "id": i, "type": q["type"], "question": q["question"], "gold": q["answer"],
-                                       "answer": run["answer"], "label": label, "correct": d and d["correct"], "claims": claims}
+                                       "answer": run["answer"], "label": label, "correct": d and d["correct"], "claims": claims,
+                                       "sql": any(s["type"] == "tool" and s["tool"] == "sql_query" and not s["error"] and not s["repeated"] for s in run["steps"])}
     if missing:
         raise SystemExit(f"{missing} cevabın kararı yok. Önce aynı dosyalarla `puanla` çalıştırın.")
     return rows
@@ -156,6 +159,10 @@ def report(rows, crossed=False):
         unquoted = [r["id"] for r in given if any(c["karar"] == "var" and not c["alinti_belgede"] for c in r["claims"])]
         if unquoted:
             print(f"  UYARI: judge'ın alıntısı belgede bulunamadı, elle bakın: {', '.join(unquoted)}")
+        # Judge, sorgunun gercekten sorulan seyi olcup olcmedigini guvenilir bicimde denetleyemiyor (gunluk, 26 Aralik 2026).
+        from_sql = [r["id"] for r in given if grounded(r) and r["sql"]]
+        if from_sql:
+            print(f"  SQL sonucuyla `bagli` sayılanlar, sorguya elle bakın: {', '.join(from_sql)}")
         if crossed:
             table = Counter((r["correct"], r["label"]) for r in given)
             for cell, meaning in CROSS.items():
