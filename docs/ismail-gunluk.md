@@ -44,6 +44,23 @@ Kurulum ve komutlar: [README.md](../README.md).
 
 ## Kayıtlar
 
+### 26 Aralık 2026: 200 sorunun ikinci kontrolü
+
+İsmail'in isteğiyle Claude soruları yeniden kontrol etti. İnsan kontrolü hâlâ yapılmadı.
+
+**Yapılan**
+- 100 belge sorusunun cevabı kanıt parçalarıyla karşılaştırıldı, aynı konuda farklı bilgi veren başka parça arandı.
+- 50 SQL cevabı, veritabanının kaynağı olan sınav ve ders programı PDF'leriyle karşılaştırıldı. Hepsi uyuştu.
+- 50 cevaplanamaz sorunun konusu daha geniş anahtar kelimelerle yeniden arandı, veride cevap bulunmadı.
+
+**Düzeltilen iki soru**
+- `cok-038`: yüksek lisans tez jürisi için uygulama esasları 3 üye, lisansüstü yönetmeliği 3 veya 5 üye diyor. İki belge çeliştiği için soru, cevap ve kanıt değiştirildi.
+- `sql-049`: iki yüksek lisans dersinin finali programda yazmıyor. Soru artık açıkça yayımlanan final programını soruyor.
+
+**Eksik**
+- YÖ-007, YÖ-014, YÖ-097 ve YÖ-103'ün asılları indirilemedi (`kalite.yildiz.edu.tr` bağlantıyı kapattı). YÖ-103'e dayanan 2 cevap fakültenin staj ilkeleriyle de uyuşuyor. Kalan 9 soru asıl belgeyle karşılaştırılmalı: `tek-008`, `tek-009`, `tek-023`, `tek-024`, `tek-025`, `tek-026`, `tek-027`, `cok-024`, `cok-042`.
+- Bazı dev ve test soruları aynı parçaya dayanıyor (ör. `cok-003` ve `tek-001`). Bölüşüm değiştirilmedi.
+
 ### 26 Aralık 2026: YTÜ-RAG-QA için 200 soruluk taslak
 
 **Yapılan**
