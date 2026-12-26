@@ -17,7 +17,8 @@ Son güncelleme: 26 Aralık 2026
 | Contextual retrieval | Hazır, varsayılan olarak kapalı | `scripts/build_contexts.py`, `rag/search.py` (`contextual=True`) |
 | Naive RAG | Hazır | `rag/naive.py` |
 | YTÜ-RAG-QA soruları | 200 soruluk taslağı Claude yazdı, insan kontrolü yapılmadı | Depoda değil, dosya İsmail'de. Denetim: `scripts/check_questions.py` |
-| Ölçüm kodu (doğruluk, LLM judge) | Başlamadı | |
+| LLM judge (YTÜ doğruluğu) | Kod hazır, final judge modeli seçilmedi | `rag/judge.py`, `rag/judge_talimati.md` |
+| Kanıta bağlılık ölçümü | Başlamadı | |
 | Advanced RAG | Başlamadı | |
 | Agentic RAG, SQL aracı | Başlamadı | |
 
@@ -35,6 +36,7 @@ Kurulum ve komutlar: [README.md](../README.md).
 
 ## Açık konular
 
+- **Final judge modeli seçilmedi.** Qwen2.5-7B'den farklı ve daha güçlü olmalı. Ücretli bir API için İsmail'in kararı gerekiyor. Seçilince talimat dev'de o modelle yeniden sınanmalı, sonra dondurulmalı.
 - **YTÜ-RAG-QA'yı yapay zekâ yazdı, kural ise insan yazmasını istiyor.** İsmail 200 soruyu Claude'dan istedi. Yukarıdaki "Test sorularını insanlar yazar" kuralı değiştirilmedi. Ekip karar vermeli: sorular insan kontrolünden sonra test seti olarak mı kullanılacak, yoksa yalnızca taslak mı sayılacak? Kullanılırsa raporda soruları Claude'un yazdığı belirtilmeli.
 - Contextual retrieval ana deneylerde açılsın mı? 42 deneme sorusunda belirgin fark çıkmadı. Elle yazılacak dev sorularıyla yeniden ölçülüp karar verilmeli.
 - vLLM için GPU nereden bulunacak? Belli değil. Kod başka bir OpenAI uyumlu sunucuyla da çalışır.
@@ -43,6 +45,21 @@ Kurulum ve komutlar: [README.md](../README.md).
 - YÖ-007, YÖ-014, YÖ-097, YÖ-103 ve DD-007'nin metni asıl belgeyle bire bir doğrulanamadı. Bunlardan soru yazarken asıl belgeye de bakın.
 
 ## Kayıtlar
+
+### 26 Aralık 2026: LLM judge
+
+**Yapılan**
+- `rag/judge.py`: YTÜ cevaplarını soru, doğru cevap ve sistemin cevabına bakarak puanlar. Dört komut: `puanla`, `rapor`, `ornek`, `uyum`. Kullanımı README'de, "LLM judge" bölümünde.
+- `rag/judge_talimati.md`: puanlama kuralları.
+- `tests/test_judge.py`: 8 test, model ve veri gerekmez. Sahte sunucu iki test dosyasında da kullanıldığı için `tests/conftest.py`'ye taşındı.
+
+**Kararlar**
+- Üç karar var: `dogru`, `yanlis`, `yok` (cevap vermedi). Kısmi puan yok, çok parçalı soruda bir parça eksikse karar `yanlis`. `yok` ayrı tutulur, çünkü çekimserlik H3 için ayrıca ölçülecek ve model aynı şeyi başka sözlerle söyleyebiliyor.
+- Judge getirilen belgeleri görmez, yalnızca doğru cevaba bakar. Kanıta bağlılık ayrı bir ölçümdür ve yazılmadı.
+- Judge sistemin adını görmez. Aynı soruya aynı cevap bir kez puanlanır, böylece iki sistem aynı cevaptan farklı puan alamaz.
+- Standart "belgelerde yok" cümlesi modele sorulmaz. Elle puanlama örneğine de girmez, yoksa judge ile uyumu olduğundan yüksek gösterirdi.
+- Okunamayan judge çıktısı tahmin edilmez, eksik sayılır. Eksik karar varken `rapor` çalışmaz.
+- Komutlar varsayılan olarak yalnızca dev sorularına bakar, test için `--split test` yazmak gerekir.
 
 ### 26 Aralık 2026: 200 sorunun ikinci kontrolü
 

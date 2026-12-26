@@ -2,7 +2,7 @@
 
 Naive, Advanced ve Agentic RAG'in YTÜ belgeleri ve HotpotQA üzerinde karşılaştırılması. Üç sistem aynı modeli, embedding'i ve veriyi kullanır, yalnızca mimari değişir.
 
-Şu an hazır olanlar: veri betikleri ([data/README.md](data/README.md)), ortak metin araması ve Naive RAG.
+Şu an hazır olanlar: veri betikleri ([data/README.md](data/README.md)), ortak metin araması, Naive RAG ve YTÜ cevapları için LLM judge.
 
 **Projeye yeni katılanlar ve agent'lar:** önce [AGENTS.md](AGENTS.md) dosyasını okuyun. Proje, kurulum ve ortak kurallar orada. Yapılanların ayrıntısı [İsmail'in çalışma günlüğünde](docs/ismail-gunluk.md).
 
@@ -67,6 +67,36 @@ Belirgin bir fark yok: 27 soruda doğru parçanın sırası aynı, 8'inde daha i
 - Veri: `data/processed/ytu_chunks_contextual.jsonl`. `ytu_chunks.jsonl` ile aynı satırlar ve ek olarak `baglam` alanı. İsmail'den alınır (`ytu-veri-paketi-v1.zip`, depo kökünde açılır, normal veri ve iki hazır YTÜ indeksi de içindedir).
 - Bağlam yalnızca aramada kullanılır. Modele giden metin, parça kimlikleri ve parça sınırları değişmez.
 - Bağlamları Claude Haiku yazdı. Yeniden yazdırmak için: `python scripts/build_contexts.py hazirla`, her girdi dosyasını [talimatla](scripts/baglam_talimati.md) bir modele verin, `python scripts/build_contexts.py birlestir`. Her yazımda metinler biraz farklı çıkar, bu yüzden ekipte hazır dosyayı kullanın.
+
+## LLM judge (YTÜ doğruluğu)
+
+`rag/judge.py`, bir sistemin cevabını sorunun doğru cevabıyla karşılaştırıp `dogru`, `yanlis` veya `yok` (cevap vermedi) kararı verir. Cevaplanamaz sorularda `yok` doğru sayılır. Kayıtlar `rag/runs.py` biçiminde olduğu sürece üç sistemde de çalışır. Soru dosyası `data/questions/ytu_rag_qa.jsonl` konumunda olmalı.
+
+Judge, cevapları üreten modelden (Qwen2.5-7B) farklı ve daha güçlü olmalı. Ortam değişkenleriyle seçilir:
+
+```bash
+export RAG_JUDGE_BASE_URL=http://localhost:8000/v1   # OpenAI uyumlu herhangi bir sunucu
+export RAG_JUDGE_MODEL=model-adi
+export RAG_JUDGE_API_KEY=...                         # sunucu istiyorsa. Depoya yazmayın
+export RAG_JUDGE_PARAMS='{"max_tokens": 4096}'       # isteğe bağlı, varsayılan {"temperature": 0, "max_tokens": 1024}
+```
+
+Bazı yeni modeller `temperature` kabul etmez, onlarda son satır gerekir.
+
+```bash
+python -m rag.judge puanla data/runs/naive-ytu-s0.jsonl                        # eksik kararları tamamlar
+python -m rag.judge rapor  data/runs/naive-ytu-s*.jsonl data/runs/agentic-ytu-s*.jsonl --details data/judge/ayrinti.jsonl
+python -m rag.judge ornek  data/runs/*-ytu-s*.jsonl --n 50 --out data/judge/elle-ismail.csv
+python -m rag.judge uyum   data/judge/elle-ismail.csv
+```
+
+- **Komutlar varsayılan olarak yalnızca dev sorularına bakar.** Final için hepsine `--split test` eklenir. Talimat ([rag/judge_talimati.md](rag/judge_talimati.md)) yalnızca dev'de değiştirilir.
+- `rapor`: soru türüne göre doğruluk, SQL hariç doğruluk, gereksiz "yok" oranı, pass³ (üç seed verilince), ortalama ve standart sapma, token, süre ve sistemler arası işaret testi. `--details` hata analizi için soru başına karar yazar.
+- `ornek`: elle puanlanacak tablo. Sistemin adı ve judge'ın kararı görünmez. `karar` sütununa `dogru`, `yanlis` veya `yok` yazılır.
+- `uyum`: elle verilen kararlarla judge arasındaki uyum yüzdesi ve Cohen's kappa, uyuşmayan cevaplarla birlikte. Birden çok dosya verilirse kişiler arası uyumu da yazar.
+- Judge sistemin adını görmez. Aynı soruya verilen aynı cevap bir kez puanlanır. Soru veya doğru cevap düzeltilirse o kararlar kendiliğinden yeniden istenir. Model, ayar veya talimat değişirse yeni bir `--verdicts` dosyası gerekir.
+- Tam olarak "Bu bilgi belgelerde yok." yazan cevaplar modele sorulmaz, doğrudan `yok` sayılır. Bunlar judge'ı ölçmediği için elle puanlama örneğine de girmez.
+- Aynı sistemin iki varyantı `ad=yol` ile ayrılır: `naive-baglam=data/runs/x.jsonl`.
 
 ## Diğer sistemler için
 
