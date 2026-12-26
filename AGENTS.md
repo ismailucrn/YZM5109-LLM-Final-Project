@@ -42,7 +42,7 @@ Agentic RAG'in araçları: `search_docs(query)`, `sql_query(sql)` (salt okunur),
 | WP2 | SQL veritabanı | Agentic RAG | Token, gecikme, GPU | SQL gerektiren |
 | WP3 | HotpotQA | Advanced RAG | Güvenlik (saldırı başarı oranı) | Çok adımlı |
 
-Günlüklere göre WP1 İsmail'de, WP2 Mert'te, WP3 Eren'de. Soruları herkes yazar ve birbirininkini kontrol eder.
+Günlüklere göre WP1 İsmail'de, WP2 Mert'te, WP3 Eren'de. Soruları Claude yazdı, ekip kontrol eder.
 
 ## Şu anki durum
 
@@ -151,7 +151,8 @@ Dikkat edilecekler:
 
 ## Deney kuralları
 
-- **YTÜ-RAG-QA sorularını insanlar yazar.** Ajan bu set için soru veya doğru cevap üretmez. Biçim kontrolü, kimlik doğrulama ve kaynak bulma gibi işlerde yardım edebilir. `scripts/deneme_sorulari.jsonl` bir yapay zekâ tarafından yazıldı, yalnızca aramayı denemek içindir, sete katılmaz.
+- **YTÜ-RAG-QA'nın 200 sorusunu Claude yazdı.** Önerideki "sorular elle yazılır" şartını ekip 26 Aralık 2026'da kaldırdı. Raporda soruları Claude'un yazdığı belirtilir. Ajan, kullanıcısı istemeden soru veya doğru cevap değiştirmez.
+- `scripts/deneme_sorulari.jsonl` yalnızca aramayı denemek ve injection deneyi içindir, sete katılmaz.
 - **Dört soru türü:** tek adımlı, çok adımlı, SQL gerektiren, cevaplanamaz. Her soruda doğru cevap ve kanıt bulunur, her soruyu ikinci bir kişi kontrol eder.
 - **Dev ve test ayrıdır.** Yaklaşık 30 dev sorusu talimat ve ayar denemek içindir. Test sorularına bakarak hiçbir şey ayarlanmaz.
 - **Sonuç uydurulmaz.** Rapora giren her sayının komutu, ayarları ve kayıt dosyası olmalı. Çalıştırılmamış şey "denenmedi" diye yazılır.
@@ -171,7 +172,7 @@ Dikkat edilecekler:
 - Herkes kendi sisteminin dosyasında çalışır. `rag/` içindeki ortak modüller, `scripts/` ve bu dosya PR ile değişir, bir başkası onaylar.
 - Her adım commit edilir ve kişinin kendi günlüğüne yazılır: `docs/<isim>-gunluk.md` (ne yapıldı, neden, ne eksik). Örnek: [docs/ismail-gunluk.md](docs/ismail-gunluk.md). Başkasının günlüğü değiştirilmez.
 - Kimin ne yaptığı GitHub Issues'ta durur.
-- Sorular üçe bölünür, herkes ayrı dosyaya yazar.
+- Soruların kontrolü üçe bölünür, kontrol eden adını `checker` alanına yazar.
 
 ## Henüz karar verilmeyenler
 

@@ -185,5 +185,5 @@ Proje önerisindeki iki embedding adayı `python scripts/eval_search.py --model 
 Seçilen: **multilingual-e5-large** (`rag/embedding.py`, `DEFAULT_MODEL`). YTÜ'de ilk 5'te eşitler, HotpotQA'da e5 daha iyi (ilk 5'te yalnızca e5'in bulduğu 24, yalnızca bge-m3'ün bulduğu 7 soru, işaret testi p = 0,003).
 
 - e5 bir parçanın yalnızca ilk 512 token'ını görür. 799 parçanın 47'si daha uzundur, toplam token'ların %2'si aramada görünmez. Modele yine parçanın tamamı gider.
-- `scripts/deneme_sorulari.jsonl` Claude tarafından, parçalara bakılarak yazıldı. Yalnızca aramayı denemek içindir, elle yazılacak YTÜ-RAG-QA setine katılmamalıdır. Seçimi dev sorularıyla yeniden kontrol edin.
+- `scripts/deneme_sorulari.jsonl` Claude tarafından, parçalara bakılarak yazıldı. Yalnızca aramayı denemek içindir, YTÜ-RAG-QA setine katılmamalıdır. Seçimi dev sorularıyla yeniden kontrol edin.
 - Ölçümdeki vektörler CPU'da bfloat16 ile hesaplandı. Örneklenen 16 parçada fp32 ile kosinüs benzerliği en az 0,9999.
