@@ -112,6 +112,8 @@ python -m rag.oracle kaynak data/runs/naive-ytu-s0.jsonl --details data/judge/ay
 
 Final için Naive, `oracle` ve `judge` komutlarının hepsine `--split test` eklenir. Her seed için iki sistem de ayrı dosyaya çalıştırılır, `kaynak` birden çok Naive dosyası alır.
 
+Advanced ve Agentic için `kaynak` komutuna kendi kayıtları ve `--system advanced` veya `--system agentic` verilir. Yalnızca modele gerçekten gösterilen parçalar sayılır: Advanced'de sıralamadan sonra kalan 3 parça, Agentic'te bütün aramalarda gösterilenler. Ajanın SQL ile bulduğu bilgi kanıt sayılmaz. Doğru belge testi her zaman Naive'in talimatıyla çalışır.
+
 `kaynak`, Naive'in her yanlış cevabını dört gruptan birine koyar:
 
 | Grup | Kanıt ilk 5'te miydi? | Doğru belgeyle cevap | Anlamı |

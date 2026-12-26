@@ -20,8 +20,8 @@ Son güncelleme: 26 Aralık 2026
 | LLM judge (YTÜ doğruluğu) | Kod hazır, final judge modeli seçilmedi | `rag/judge.py`, `rag/judge_talimati.md` |
 | Doğru belge testi | Kod hazır, 16 dev sorusunda denendi (4-bit) | `rag/oracle.py` |
 | Kanıta bağlılık ölçümü | Başlamadı | |
-| Advanced RAG | Başlamadı | |
-| Agentic RAG, SQL aracı | Başlamadı | |
+| Advanced RAG | Eren'de, ilk sürüm hazır | `eren` branch'i |
+| Agentic RAG, SQL aracı | Mert'te, ilk sürüm hazır | `mert` branch'i |
 
 Kurulum ve komutlar: [README.md](../README.md).
 
@@ -45,6 +45,13 @@ Kurulum ve komutlar: [README.md](../README.md).
 - YÖ-007, YÖ-014, YÖ-097, YÖ-103 ve DD-007'nin metni asıl belgeyle bire bir doğrulanamadı. Bunlardan soru yazarken asıl belgeye de bakın.
 
 ## Kayıtlar
+
+### 26 Aralık 2026: Mert ve Eren'in branch'lerine uyum
+
+- **Düzeltilen hata:** `rag/oracle.py kaynak` Advanced'de modele giden 3 parça yerine 20 adaya bakıyordu, Agentic'te kanıtı hiç göremiyordu. İkisinde de hata vermeden yanlış grup yazardı. Naive etkilenmiyordu, önceki sonuçlar geçerli.
+- Yeni ortak işlev `shown_ids` (`rag/runs.py`): kayıttan modele gerçekten gösterilen parçaları okur, üç sistemde de çalışır. Kanıta bakan her ölçüm bunu kullanmalı.
+- `AGENTS.md`: Advanced, Agentic, verimlilik, HotpotQA ve prompt injection'ın durumu güncellendi.
+- **Eksik:** gerçek Advanced ve Agentic kayıtlarıyla denenmedi, kayıt biçimi `eren` (`e07dbb8`) ve `mert` (`bf42494`) kodundan alındı. Ajan bir bilgiyi SQL ile bulursa bu, kanıt gelmiş sayılmaz.
 
 ### 26 Aralık 2026: Contextual retrieval, test sonucu (ön sonuç)
 

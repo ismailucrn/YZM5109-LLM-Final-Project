@@ -42,7 +42,7 @@ Agentic RAG'in araçları: `search_docs(query)`, `sql_query(sql)` (salt okunur),
 | WP2 | SQL veritabanı | Agentic RAG | Token, gecikme, GPU | SQL gerektiren |
 | WP3 | HotpotQA | Advanced RAG | Güvenlik (saldırı başarı oranı) | Çok adımlı |
 
-Soruları herkes yazar ve birbirininkini kontrol eder.
+Günlüklere göre WP1 İsmail'de, WP2 Mert'te, WP3 Eren'de. Soruları herkes yazar ve birbirininkini kontrol eder.
 
 ## Şu anki durum
 
@@ -52,13 +52,15 @@ Soruları herkes yazar ve birbirininkini kontrol eder.
 | Ortak arama, bağlamlı (contextual) seçeneğiyle | Hazır | `rag/search.py`, `rag/embedding.py`, `rag/data.py` |
 | Model istemcisi, ortak talimat, kayıt | Hazır, vLLM ile denenmedi | `rag/llm.py`, `rag/prompts.py`, `rag/runs.py` |
 | Naive RAG | Hazır | `rag/naive.py` |
-| Advanced RAG | Başlamadı | |
-| Agentic RAG ve araçları | Başlamadı | |
+| Advanced RAG | İlk sürüm hazır, `main`'de değil | `eren` branch'i: `rag/advanced.py`, `rag/hybrid.py` |
+| Agentic RAG ve araçları | İlk sürüm hazır, `main`'de değil ([PR 6](https://github.com/ismailucrn/YZM5109-LLM-Final-Project/pull/6)). Aramadan "belgelerde yok" deme sorunu açık | `mert` branch'i: `rag/agentic.py`, `rag/tools.py` |
+| Verimlilik tablosu (token, süre, adım, GPU) | Kod hazır, final kayıtlarıyla çalıştırılacak | `mert` branch'i: `rag/efficiency.py` |
+| HotpotQA deneyi | Naive ve Advanced bitti (8-bit model), Agentic çalıştırılmadı | `eren` branch'i: `scripts/run_hotpotqa.py`, `rag/hotpot_eval.py` |
 | YTÜ-RAG-QA (200 soru) | Taslak hazır, Claude yazdı, insan kontrolü yapılmadı. Ayrıntı: `docs/ismail-gunluk.md` | Depoda değil, denetim: `scripts/check_questions.py` |
 | LLM judge (YTÜ doğruluğu) | Kod hazır, final judge modeli seçilmedi | `rag/judge.py`, talimat: `rag/judge_talimati.md` |
 | Doğru belge testi (hata aramadan mı, modelden mi) | Kod hazır. Sistem değil, tanı testi | `rag/oracle.py` |
 | Kanıta bağlılık ölçümü | Başlamadı | |
-| Prompt injection deneyi | Başlamadı | |
+| Prompt injection deneyi | Naive ve Advanced ile pilot yapıldı, Agentic çalıştırılmadı | `eren` branch'i: `rag/injection.py`, `docs/prompt-injection-tasarimi.md` |
 
 ## Kurulum
 
@@ -141,7 +143,9 @@ run_questions(sistem, "sorular.jsonl", "data/runs/advanced-ytu-s0.jsonl")
 Dikkat edilecekler:
 - **Seed:** Her seed ayrı çalıştırılır ve ayrı `--out` dosyasına yazılır.
 - **BM25:** `chunk.index_text` üzerinden kurulur, bağlam açıkken onu da içerir. Modele ise `chunk.text` gider.
-- **Araç çağrısı:** `LLM.chat` şu an araç (tool) desteklemiyor. Agentic için gereken ekleme ortak koda, var olan davranışı bozmadan yapılmalı veya aynı model ve ayarlar kullanılmalı.
+- **Araç çağrısı:** `LLM.chat(messages, tools=...)` `mert` branch'inde var, `main`'de henüz yok. Araçsız istekler değişmedi.
+- **Bağlam uzunluğu:** Agentic için sunucuda 32768 gerekir. Karşılaştırmada üç sistem de aynı sunucu ayarıyla çalışmalı.
+- **Modele giden parçalar:** Üç sistem bunu kayıtta farklı yere yazar. Kendiniz okumayın, `rag/runs.py` içindeki `shown_ids(kayıt)` kullanın.
 - **SQL aracı:** Veritabanını salt okunur açın: `sqlite3.connect("file:data/processed/ytu.db?mode=ro", uri=True)`.
 - **Yeniden deneme:** Model çağrılarını sessizce tekrarlamayın, gecikme ölçümünü bozar. Agentic'in bilerek yaptığı tekrarlar `steps` içinde görünmeli.
 
@@ -173,7 +177,8 @@ Dikkat edilecekler:
 
 Ajan bunları kesinleşmiş saymaz, kullanıcısına sorar.
 
-- Kimin hangi iş paketini aldığı ve teslim tarihi
+- Teslim tarihi
+- Final deneylerinin modeli ve makinesi. Şimdiye kadarki denemeler 4-bit ve 8-bit modellerle yapıldı
 - vLLM için GPU'nun nereden bulunacağı
 - SQL sorularının ayrı raporlanıp raporlanmayacağı. SQL aracı yalnızca Agentic'te olduğu için orada kazanması baştan bellidir
 - Gerçek ders verisi içeren veritabanının, önerideki "sentetik veritabanı" yerine kabul edilip edilmeyeceği

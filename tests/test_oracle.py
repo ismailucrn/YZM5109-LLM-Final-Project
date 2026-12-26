@@ -5,7 +5,7 @@ import pytest
 from rag.data import Chunk
 from rag.llm import LLM
 from rag.oracle import Oracle, compare
-from rag.runs import run_questions
+from rag.runs import run_questions, shown_ids
 
 CHUNKS = [Chunk(i, f"{i} metni") for i in "abc"]
 QUESTIONS = [
@@ -54,3 +54,25 @@ def test_missing_or_stale_verdicts_are_refused():
         compare([naive_run("t1", ["b"])], verdicts("t1", True, True)[:1], questions)
     with pytest.raises(SystemExit):
         compare([naive_run("t1", ["b"], answer="başka")], verdicts("t1", True, True), questions)
+
+
+def hits(kind, ids):
+    return {"type": kind, "hits": [{"id": i} for i in ids]}
+
+
+def test_only_chunks_shown_to_the_model_count():
+    llm = {"type": "llm"}
+    assert shown_ids({"steps": [hits("search", "ab"), llm]}) == {"a", "b"}
+    assert shown_ids({"steps": [llm, hits("search", "abc"), hits("rerank", "a"), llm]}) == {"a"}  # Advanced: adaylar sayilmaz
+    tool = {"type": "tool", "tool": "search_docs", "hits": [{"id": "a"}, {"id": "b"}]}
+    assert shown_ids({"steps": [llm, tool, llm], "shown_ids": ["a"]}) == {"a"}  # Agentic
+    assert shown_ids({"steps": [llm], "shown_ids": []}) == set()  # ajan hic aramadi
+    with pytest.raises(ValueError):
+        shown_ids({"steps": [llm]})
+
+
+def test_dropped_candidate_is_a_retrieval_error():
+    run = {**naive_run("t1", []), "steps": [hits("search", "ab"), hits("rerank", "a")]}
+    details = [{**d, "system": "advanced"} if d["system"] == "naive" else d for d in verdicts("t1", False, True)]
+    row, = compare([run], details, {q["id"]: q for q in QUESTIONS}, system="advanced")
+    assert row["source"] == "arama"
