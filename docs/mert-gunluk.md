@@ -1,6 +1,6 @@
 # Mert'in çalışma günlüğü
 
-WP2: Agentic RAG, SQL aracı, verimlilik ölçümü ve SQL sorularının hata analizi. Branch: `mert` (`eren` üzerine kurulu), [PR 6](https://github.com/ismailucrn/YZM5109-LLM-Final-Project/pull/6).
+WP2: Agentic RAG, SQL aracı, verimlilik ölçümü ve SQL sorularının hata analizi. Branch: `mert` (`eren` üzerine kurulu, `ismail` de birleştirildi), [PR 6](https://github.com/ismailucrn/YZM5109-LLM-Final-Project/pull/6).
 
 **Nasıl okunur:** Önce "Şu anki durum" ve "Açık sorunlar", sonra "Buradan devam etmek için". Ayrıntı ve ölçümler "Kayıtlar"da, en yeni üstte. Denenip vazgeçilenler de yazılır, aynı şey iki kez denenmesin. Depo herkese açıktır: buraya veri, kişisel bilgi veya anahtar yazılmaz.
 
@@ -51,6 +51,15 @@ WP2: Agentic RAG, SQL aracı, verimlilik ölçümü ve SQL sorularının hata an
 - **Zayıf sorgular:** En iyi varyantta bile doğru parça 42 sorunun yaklaşık 29'unda geliyor, Naive 39'unda buluyor. Kaçanların çoğunda ajan soruyu fazla kısaltıyor (ör. "Okulu bir dönem dondurabilir miyim?" için "okul dönmesi").
 
 ## Kayıtlar
+
+### 26 Aralık 2026: `ismail` branch'i alındı, ajana `--split` eklendi
+
+- `ismail` (`1a694bd`) `mert`'e merge commit ile birleştirildi: LLM judge, doğru belge testi, soru denetimi ve `AGENTS.md`. Tek çakışma README'deki "hazır olanlar" satırıydı.
+- `python -m rag.agentic --questions ... --split dev|test`: Naive'deki seçeneğin aynısı. `rag/advanced.py` içinde henüz yok.
+- Ajan kayıtlarının judge ile okunabildiği sahte judge ile sınandı. Gerçek judge modeliyle ve YTÜ-RAG-QA dosyasıyla denenmedi, soru dosyası henüz bu bilgisayarda yok.
+- `rag/oracle.py kaynak` ajan için kullanılamaz: getirilen parçaları `search` adımlarından okur, ajanda bunlar `tool` adımlarında ve `shown_ids` alanındadır.
+
+**Sırada:** soru dosyası gelince net talimat ve ret kuralını 30 dev sorusunda, doğrulukla karşılaştırmak. Test soruları açılmayacak.
 
 ### 26 Aralık 2026: Araçsız cevap sorunu, dört varyant
 
@@ -112,5 +121,6 @@ Geliştirme denemesidir, rapora girmez: model 4-bit, sorular yapay zekâ yazım�
 | 25 Aralık 2026 | Claude Code (Opus 5.6) | Agentic RAG, araçlar ve testler | "Agentic RAG'i yaz" | 51 birim testi, 1.5B ile duman testi |
 | 25 Aralık 2026 | Claude Code (Opus 5.6) | 7B denemesi | "7B ile dene" | Kayıtlardan sayım, 5 seed ile karşılaştırma |
 | 25-26 Aralık 2026 | Claude Code (Opus 5.6) | Talimat ve zorunlu araç karşılaştırması | "İkisini karşılaştır" | 52 birim testi, 3 seed, beklenmeyen sonucun kayıtlardan incelenmesi (geçersiz ilk deneme böyle bulundu) |
+| 26 Aralık 2026 | Claude Code (Opus 5.6) | `ismail` ile birleştirme, `--split` | "İsmail'in işini al" | 74 birim testi |
 
 Mert'in kendi kontrolü (kodu okuma, cevapları okuma) yapıldıkça bu tabloya eklenmeli.

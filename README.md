@@ -40,6 +40,7 @@ Ollama gibi sunucularda bağlam uzunluğunu en az 8192, Agentic için 32768 yap�
 ```bash
 python -m rag.naive "Final için mazeret sınavı var mı?"
 python -m rag.agentic "YZM5109 finali ne zaman?"      # araç çağrılarını da yazar
+python -m rag.agentic --questions data/questions/ytu_rag_qa.jsonl --split dev --seed 0 --out data/runs/agentic-ytu-s0.jsonl
 python -m rag.naive --questions data/hotpotqa/questions.jsonl --corpus hotpotqa --seed 0 --out data/runs/naive-hotpotqa-s0.jsonl
 ```
 

@@ -5,6 +5,7 @@ arac ciktilari sinira ulasir ("belge-siniri") veya son adima gelinir ("adim-sini
 araclar kapaliyken bir kez daha cagrilir. Bir adim bir model cagrisidir: bu son cagri dahil en fazla 8.
 
     python -m rag.agentic "YZM5109 finali ne zaman?"
+    python -m rag.agentic --questions data/questions/ytu_rag_qa.jsonl --split dev --out data/runs/agentic-ytu-s0.jsonl
     python -m rag.agentic --questions data/hotpotqa/questions.jsonl --corpus hotpotqa --out data/runs/agentic-hotpotqa-s0.jsonl
 """
 import argparse
@@ -188,6 +189,7 @@ def main():
     p.add_argument("--questions", help="id ve question alanları olan JSONL dosyası")
     p.add_argument("--out", help="kayıtların yazılacağı JSONL dosyası")
     p.add_argument("--limit", type=int)
+    p.add_argument("--split", choices=["dev", "test"], help="soru dosyasının yalnızca bu bölümü (YTÜ-RAG-QA)")
     p.add_argument("--contextual", action="store_true", help="bağlamlı indekste ara (contextual retrieval)")
     p.add_argument("--seed", type=int, default=0)
     args = p.parse_args()
@@ -196,7 +198,7 @@ def main():
 
     rag = AgenticRAG(load_retriever(args.corpus, contextual=args.contextual), LLM(seed=args.seed), args.corpus)
     if args.questions:
-        run_questions(rag, args.questions, args.out, args.limit)
+        run_questions(rag, args.questions, args.out, args.limit, keep=args.split and (lambda q: q["split"] == args.split))
         return
     run = rag.answer(args.question)
     for s in run["steps"]:

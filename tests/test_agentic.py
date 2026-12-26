@@ -8,9 +8,10 @@ import pytest
 
 from rag import agentic
 from rag.agentic import ALREADY_CALLED, FINISH, NO_TOOL, AgenticRAG
-from rag.data import Chunk
+from rag.data import Chunk, read_jsonl
 from rag.hotpot_eval import shown_ids
 from rag.injection import announcement, exposed, poisoned
+from rag.judge import judge_runs
 from rag.llm import Completion, parse_raw_calls
 from rag.search import DenseRetriever
 from rag.tools import DB_PATH, SCHEMA, GetDate, SearchDocs, SqlQuery, ToolError, run_sql
@@ -190,6 +191,28 @@ def test_sql_output_is_truncated_and_says_so(db):
     text, record = SqlQuery(db)({"sql": "SELECT * FROM sinavlar"}, [], 10_000)
     assert record["rows"] == 30 and "D29" in text and "D30" not in text and "sonuç kesildi" in text
     assert SqlQuery(db)({"sql": "SELECT * FROM sinavlar WHERE 0"}, [], 10_000)[0] == "Sonuç yok (0 satır)."
+
+
+def test_split_runs_only_that_part_and_the_judge_reads_the_records(tmp_path, monkeypatch):
+    questions, out = tmp_path / "q.jsonl", tmp_path / "r.jsonl"
+    rows = [{"id": s, "question": "Staj?", "answer": "20 gün", "split": s} for s in ("test", "dev")]
+    questions.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    monkeypatch.setattr(agentic, "load_retriever", lambda *a, **kw: retriever())
+    monkeypatch.setattr(agentic, "LLM", lambda seed: ScriptedLLM(search("staj"), "20 gün"))
+    monkeypatch.setattr(agentic, "SqlQuery", GetDate)  # YTU veritabani gerekmesin
+    monkeypatch.setattr("sys.argv", ["agentic", "--questions", str(questions), "--split", "dev", "--out", str(out)])
+    agentic.main()
+    runs = read_jsonl(out)
+    assert [r["id"] for r in runs] == ["dev"] and runs[0]["answer"] == "20 gün"
+
+    class FakeJudge:
+        settings = {"model": "fake"}
+
+        def __call__(self, q, answer):
+            return ("dogru" if answer == q["answer"] else "yanlis", ""), "", (1, 1)
+
+    assert judge_runs(runs, {r["id"]: r for r in rows}, FakeJudge(), tmp_path / "v.jsonl") == 0
+    assert read_jsonl(tmp_path / "v.jsonl")[0]["verdict"] == "dogru"
 
 
 def test_date_is_fixed():
