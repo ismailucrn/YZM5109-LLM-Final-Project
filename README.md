@@ -43,6 +43,8 @@ python -m rag.naive --questions data/hotpotqa/questions.jsonl --corpus hotpotqa 
 
 Toplu çalıştırma her soru için cevabı, token sayısını, gecikmeyi, getirilen parçaları ve modele giden mesajları yazar. Yarıda kalırsa aynı komut kaldığı yerden sürer. Her seed için ayrı `--out` dosyası verin.
 
+`--k` modele verilen parça sayısını değiştirir (varsayılan 5). Asıl Naive 5'tir, diğer değerler yalnızca "daha çok belge" deneyi içindir. Judge raporunda `k10=yol` biçiminde ad verin.
+
 Soru dosyası, her satırında `id` ve `question` olan bir JSONL'dir.
 
 ## Contextual retrieval (isteğe bağlı, yalnızca YTÜ)

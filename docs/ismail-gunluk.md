@@ -16,6 +16,7 @@ Son güncelleme: 26 Aralık 2026
 | Ortak model istemcisi, talimat, kayıt | Hazır, vLLM ile denenmedi | `rag/llm.py`, `rag/prompts.py`, `rag/runs.py` |
 | Contextual retrieval | Hazır, ana deneylerde kapalı (sabitlendi) | `scripts/build_contexts.py`, `rag/search.py` (`contextual=True`) |
 | Naive RAG | Hazır | `rag/naive.py` |
+| Naive'e daha çok belge (ek deney) | Dev'de denendi (4-bit), final modelle yapılmadı | `rag/naive.py --k` |
 | YTÜ-RAG-QA soruları | 200 soruluk taslağı Claude yazdı, insan kontrolü yapılmadı | Depoda değil, dosya İsmail'de. Denetim: `scripts/check_questions.py` |
 | LLM judge (YTÜ doğruluğu) | Kod hazır, final judge modeli seçilmedi | `rag/judge.py`, `rag/judge_talimati.md` |
 | Doğru belge testi | Kod hazır, 16 dev sorusunda denendi (4-bit) | `rag/oracle.py` |
@@ -46,6 +47,41 @@ Kurulum ve komutlar: [README.md](../README.md).
 - YÖ-007, YÖ-014, YÖ-097, YÖ-103 ve DD-007'nin metni asıl belgeyle bire bir doğrulanamadı. Bunlardan soru yazarken asıl belgeye de bakın.
 
 ## Kayıtlar
+
+### 26 Aralık 2026: "Naive'e daha çok belge" deneyi, dev sonucu
+
+Aşağıdaki planla, 30 dev sorusu ve üç seed ile çalıştırıldı. **Ön denemedir, rapora final sonuç olarak girmez:** model 4-bit (Qwen2.5-7B, llama.cpp, CPU), soruları insan kontrol etmedi.
+
+Hücreler üç seed'in (0, 1, 2) doğru cevap sayılarıdır.
+
+| | Ajan | Naive k=5 | Naive k=10 (eşit bütçe) | Naive k=20 |
+|---|---|---|---|---|
+| Soru başına token | 3.874 | 2.282 | 4.440 | 8.771 |
+| - SQL hariç | 4.118 | 2.177 | 4.129 | 8.206 |
+| **SQL hariç doğru (23)** | 13, 14, 14 | 15, 14, 15 | 16, 14, 16 | 19, 19, 16 |
+| `tek` (8) | 5, 6, 6 | 7, 7, 6 | 7, 6, 8 | 8, 8, 7 |
+| `cok` (8) | 3, 3, 3 | 1, 0, 2 | 3, 2, 2 | 4, 4, 2 |
+| `cevaplanamaz` (7) | 5, 5, 5 | 7, 7, 7 | 6, 6, 6 | 7, 7, 7 |
+| `sql` (7) | 1, 3, 2 | 0, 0, 0 | 0, 0, 0 | 0, 0, 0 |
+| Gerekli kanıt modele ulaştı (16) | 10, 8, 9 | 8, 8, 8 | 11, 11, 11 | 14, 14, 14 |
+
+- **SQL dışında toplamda kapanacak bir fark çıkmadı.** Ajan, 5 parçalı Naive'in de önünde değil. Eşit bütçede ajan eksi Naive: -7,2 puan (%95 aralık -30,4 ile +15,9, işaret testi p = 0,58). Aralık çok geniş, bu eşitlik kanıtı değildir.
+- **Çok adımlı sorularda** ajan 5 parçalı Naive'den iyi görünüyor (9'a 3, 24 cevapta). Eşit bütçede fark küçülüyor (9'a 7), k=20'de Naive 10. Yalnızca 8 soru var, sonuç değil ipucudur.
+- **SQL'de** daha çok belge hiçbir şey değiştirmedi. Ajan da 21 cevabın 6'sında doğru.
+- **Cevaplanamaz sorularda** ajan daha seyrek "yok" diyor (15/21, Naive k=5 21/21). H3 ile aynı yönde.
+- **k=20:** 5 parçaya göre SQL hariç +14,5 puan (aralık +1,4 ile +29,0, ama işaret testi p = 0,29). Token 3,8 katı. k'ye bu sonuca bakarak karar verilmedi, asıl Naive 5'te kalır.
+- **Ajan soruyu kısaltınca kaybediyor:** `tek-048`'de Naive üç seed'de de doğru, ajan hiç değil. Tersi de var: `cok-013`'ü yalnızca ajan çözdü (3/3).
+
+**Judge:** Gemma 4 12B 4-bit, talimatın ikinci sürümü. Claude 230 farklı cevabı sistem adını görmeden ayrıca puanladı, doğru/yanlış kararı 224'ünde aynı çıktı. İnsan kontrolü yapılmadı.
+
+**Sınırlar**
+- Ajan, Mert'in henüz varsayılan olmayan varyantı. Ajan veya sorular değişirse deney yeniden yapılmalı.
+- "Eşit token" eşit belge demek değildir: ajan bütçesinin bir kısmını araç tanımlarına ve yeniden gönderilen mesajlara harcar.
+- Süreler karşılaştırılmaz (önbellek açıktı). Ajan çalışması bellek yetmediği için bir kez kesildi ve kaldığı yerden sürdü.
+
+**Eksik:** final modelle ve test sorularında ölçüm. Naive için komut: `python -m rag.naive --questions data/questions/ytu_rag_qa.jsonl --split test --k 10 --seed 0 --out ...`
+
+**Dosyalar** (proje dosyaları, `naive-rag/daha-cok-belge/`): `butce-*.jsonl` (kayıtlar ve kararlar), `run_deney.py`, `butce_analiz.py`, `claude_etiket.py`, `pipeline.sh` (sunucu ayarları).
 
 ### 26 Aralık 2026: Kanıta bağlılık, üç sistem (dev)
 
