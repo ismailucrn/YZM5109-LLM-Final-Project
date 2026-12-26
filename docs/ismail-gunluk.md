@@ -70,7 +70,7 @@ Hücreler üç seed'in (0, 1, 2) doğru cevap sayılarıdır.
 - **SQL'de** daha çok belge hiçbir şey değiştirmedi. Ajan da 21 cevabın 6'sında doğru.
 - **Cevaplanamaz sorularda** ajan daha seyrek "yok" diyor (15/21, Naive k=5 21/21). H3 ile aynı yönde.
 - **k=20:** 5 parçaya göre SQL hariç +14,5 puan (aralık +1,4 ile +29,0, ama işaret testi p = 0,29). Token 3,8 katı. k'ye bu sonuca bakarak karar verilmedi, asıl Naive 5'te kalır.
-- **Ajan soruyu kısaltınca kaybediyor:** `tek-048`'de Naive üç seed'de de doğru, ajan hiç değil. Tersi de var: `cok-013`'ü yalnızca ajan çözdü (3/3).
+- **Tek soruda ters yönler:** `tek-048`'de doğru belge ikisine de ulaştı, Naive üç seed'de de doğru cevapladı, ajan üçünde de başka bir tarih yazdı. `cok-013`'ü yalnızca ajan çözdü (3/3): kendi yazdığı sorgu ikinci kanıtı da getirdi, Naive'e bu parça ancak k=20'de ulaştı ve model yine kullanamadı.
 
 **Judge:** Gemma 4 12B 4-bit, talimatın ikinci sürümü. Claude 230 farklı cevabı sistem adını görmeden ayrıca puanladı, doğru/yanlış kararı 224'ünde aynı çıktı. İnsan kontrolü yapılmadı.
 
