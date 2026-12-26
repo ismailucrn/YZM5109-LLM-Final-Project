@@ -2,7 +2,7 @@
 
 Naive, Advanced ve Agentic RAG'in YTÜ belgeleri ve HotpotQA üzerinde karşılaştırılması. Üç sistem aynı modeli, embedding'i ve veriyi kullanır, yalnızca mimari değişir.
 
-Şu an hazır olanlar: veri betikleri ([data/README.md](data/README.md)), ortak metin araması, Naive RAG ve YTÜ cevapları için LLM judge.
+Şu an hazır olanlar: veri betikleri ([data/README.md](data/README.md)), ortak metin araması, Naive RAG, YTÜ cevapları için LLM judge ve kanıta bağlılık ölçümü.
 
 **Projeye yeni katılanlar ve agent'lar:** önce [AGENTS.md](AGENTS.md) dosyasını okuyun. Proje, kurulum ve ortak kurallar orada. Yapılanların ayrıntısı [İsmail'in çalışma günlüğünde](docs/ismail-gunluk.md).
 
@@ -126,6 +126,22 @@ Advanced ve Agentic için `kaynak` komutuna kendi kayıtları ve `--system advan
 - `tek` türünde kanıtlardan biri yeterli sayılır ve modele ilki verilir. `cok` türünde hepsi gerekir ve hepsi verilir.
 - `temperature=0.7` olduğu için tek bir soru şans eseri grup değiştirebilir. Üç seed'in toplamına bakın, tek soruya değil.
 - `model` grubundaki sorularda önce sorunun ve doğru cevabın kendisi kontrol edilmeli, hata orada da olabilir.
+
+## Kanıta bağlılık
+
+`rag/baglilik.py`, cevabın modele verilen belgelerden mi çıktığını, yoksa modelin mi uydurduğunu ölçer. Doğruluktan ayrıdır: judge doğru cevabı görmez, yalnızca modele giden belgeleri, soruyu ve cevabı görür. Agentic'te belge yerine bütün araç çıktılarına (SQL ve tarih dahil) bakılır.
+
+```bash
+python -m rag.baglilik puanla data/runs/naive-ytu-s0.jsonl data/runs/agentic-ytu-s0.jsonl   # RAG_JUDGE_* ayarlarını kullanır
+python -m rag.baglilik rapor  data/runs/naive-ytu-s0.jsonl data/runs/agentic-ytu-s0.jsonl --details data/judge/ayrinti.jsonl --out data/judge/baglilik-ayrinti.jsonl
+```
+
+- Judge cevabı iddialara ayırır ve her biri için belgeden alıntı verir. Bütün iddialar belgelerde varsa cevap `bagli`, biri bile yoksa veya çelişiyorsa `bagsiz` sayılır. Cevap vermeyenler `yok` sayılır ve orana girmez.
+- Alıntının belgede gerçekten geçtiğini kod denetler. Geçmiyorsa rapor uyarır, o cevaplara elle bakılmalı.
+- `--details` (`rag.judge rapor --details` çıktısı) verilirse dört grup çıkar: belgeye dayanan doğru, doğru ama belgede yok (şanslı tahmin), belgeye dayanan yanlış, belgede yok ve yanlış (uydurma).
+- **İki oranı birlikte okuyun.** "Belgeye bağlı" oranı yalnızca cevap verilen sorulardan hesaplanır, çok "yok" diyen sistem bunda iyi görünebilir. "Dayanaksız cevap" oranı bütün soruları sayar.
+- Belgeler uzundur: judge sunucusunun bağlamı Naive için 8192, Agentic için 32768 token olmalı.
+- Final için `--split test` eklenir. Talimat ([rag/baglilik_talimati.md](rag/baglilik_talimati.md)) yalnızca dev'de değiştirilir.
 
 ## Diğer sistemler için
 

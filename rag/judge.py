@@ -74,6 +74,8 @@ def parse_verdict(text):
 
 
 class Judge:
+    instructions = INSTRUCTIONS
+
     def __init__(self, base_url=None, model=None, params=None):
         self.model = model or os.environ.get("RAG_JUDGE_MODEL")
         base_url = base_url or os.environ.get("RAG_JUDGE_BASE_URL")
@@ -85,42 +87,55 @@ class Judge:
 
     @property
     def settings(self):
-        return {"model": self.model, "params": self.params, "talimat": hashlib.sha256(INSTRUCTIONS.encode()).hexdigest()[:12]}
+        return {"model": self.model, "params": self.params, "talimat": hashlib.sha256(self.instructions.encode()).hexdigest()[:12]}
+
+    def ask(self, messages):
+        r = self.client.chat.completions.create(model=self.model, messages=messages, **self.params)
+        return r.choices[0].message.content or "", (r.usage.prompt_tokens, r.usage.completion_tokens) if r.usage else (0, 0)
 
     def __call__(self, q, answer):
-        r = self.client.chat.completions.create(model=self.model, messages=judge_messages(q, answer), **self.params)
-        text = r.choices[0].message.content or ""
-        return parse_verdict(text), text, (r.usage.prompt_tokens, r.usage.completion_tokens) if r.usage else (0, 0)
+        text, used = self.ask(judge_messages(q, answer))
+        return parse_verdict(text), text, used
+
+
+def load_verdicts(out, judge):
+    """Kayitli kararlar. Baska model, ayar veya talimatla uretilmisse durur."""
+    done = read_jsonl(out) if Path(out).exists() else []
+    if any(v["judge"] != judge.settings for v in done):
+        raise SystemExit(f"{out} başka bir judge modeli, ayarı veya talimatıyla üretilmiş. Yeni bir --verdicts dosyası verin.")
+    return {v["key"]: v for v in done}
+
+
+def fill(todo, judge, out, workers):
+    """`todo`: {anahtar: (kayda yazilacak alanlar, judge'a verilecekler)}. Kararlari dosyaya ekler, okunamayan sayisini dondurur."""
+    out = Path(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    failed, tokens = 0, [0, 0]
+    with open(out, "a", encoding="utf-8") as f, ThreadPoolExecutor(workers) as pool:
+        results = pool.map(lambda item: (item, judge(*item[1][1])), todo.items())
+        for i, ((k, (fields, _)), (verdict, text, used)) in enumerate(results, 1):
+            tokens = [a + b for a, b in zip(tokens, used)]
+            if verdict is None:
+                failed += 1
+                print(f"{i}/{len(todo)} {fields['id']}: OKUNAMADI {text[:200]!r}", flush=True)
+                continue
+            label, reason = verdict
+            f.write(json.dumps({"key": k, **fields, "verdict": label, "reason": reason, "judge": judge.settings}, ensure_ascii=False) + "\n")
+            f.flush()
+            print(f"{i}/{len(todo)} {fields['id']}: {label}", flush=True)
+    print(f"{len(todo) - failed} yeni karar, {failed} okunamadı, {tokens[0]} + {tokens[1]} token -> {out}")
+    return failed
 
 
 def judge_runs(runs, questions, judge, out, workers=4):
     """Eksik kararlari tamamlar ve dosyaya ekler. Okunamayan cevap sayisini dondurur: tahmin edilmez, yeniden calistirinca tekrar sorulur."""
-    out = Path(out)
-    done = read_jsonl(out) if out.exists() else []
-    if any(v["judge"] != judge.settings for v in done):
-        raise SystemExit(f"{out} başka bir judge modeli, ayarı veya talimatıyla üretilmiş. Yeni bir --verdicts dosyası verin.")
-    known, todo = {v["key"] for v in done}, {}
+    known, todo = load_verdicts(out, judge), {}
     for run in runs:
-        q = questions[run["id"]]
-        k = key(q, run["answer"])
-        if k not in known and rule_verdict(run["answer"]) is None:
-            todo[k] = (q, run["answer"].strip())
-    out.parent.mkdir(parents=True, exist_ok=True)
-    failed, tokens = 0, [0, 0]
-    with open(out, "a", encoding="utf-8") as f, ThreadPoolExecutor(workers) as pool:
-        results = pool.map(lambda item: (item, judge(*item[1])), todo.items())
-        for i, ((k, (q, answer)), (verdict, text, used)) in enumerate(results, 1):
-            tokens = [a + b for a, b in zip(tokens, used)]
-            if verdict is None:
-                failed += 1
-                print(f"{i}/{len(todo)} {q['id']}: OKUNAMADI {text[:200]!r}", flush=True)
-                continue
-            f.write(json.dumps({"key": k, "id": q["id"], "question": q["question"], "gold": q["answer"], "answer": answer,
-                                "verdict": verdict[0], "reason": verdict[1], "judge": judge.settings}, ensure_ascii=False) + "\n")
-            f.flush()
-            print(f"{i}/{len(todo)} {q['id']}: {verdict[0]}", flush=True)
-    print(f"{len(todo) - failed} yeni karar, {failed} okunamadı, {tokens[0]} + {tokens[1]} token -> {out}")
-    return failed
+        q, answer = questions[run["id"]], run["answer"].strip()
+        k = key(q, answer)
+        if k not in known and rule_verdict(answer) is None:
+            todo[k] = ({"id": q["id"], "question": q["question"], "gold": q["answer"], "answer": answer}, (q, answer))
+    return fill(todo, judge, out, workers)
 
 
 # --- Rapor ---

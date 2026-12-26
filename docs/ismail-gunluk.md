@@ -19,7 +19,7 @@ Son güncelleme: 26 Aralık 2026
 | YTÜ-RAG-QA soruları | 200 soruluk taslağı Claude yazdı, insan kontrolü yapılmadı | Depoda değil, dosya İsmail'de. Denetim: `scripts/check_questions.py` |
 | LLM judge (YTÜ doğruluğu) | Kod hazır, final judge modeli seçilmedi | `rag/judge.py`, `rag/judge_talimati.md` |
 | Doğru belge testi | Kod hazır, 16 dev sorusunda denendi (4-bit) | `rag/oracle.py` |
-| Kanıta bağlılık ölçümü | Başlamadı | |
+| Kanıta bağlılık ölçümü | Kod hazır, final judge modeli seçilmedi | `rag/baglilik.py`, `rag/baglilik_talimati.md` |
 | Advanced RAG | Eren'de, ilk sürüm hazır | `eren` branch'i |
 | Agentic RAG, SQL aracı | Mert'te, ilk sürüm hazır | `mert` branch'i |
 
@@ -45,6 +45,24 @@ Kurulum ve komutlar: [README.md](../README.md).
 - YÖ-007, YÖ-014, YÖ-097, YÖ-103 ve DD-007'nin metni asıl belgeyle bire bir doğrulanamadı. Bunlardan soru yazarken asıl belgeye de bakın.
 
 ## Kayıtlar
+
+### 26 Aralık 2026: Kanıta bağlılık ölçümü
+
+**Yapılan**
+- `rag/baglilik.py`: cevap modele verilen belgelerden mi çıkıyor, yoksa model mi uyduruyor? Judge cevabı iddialara ayırır, her iddiaya belgeden alıntı arar. Komutlar README'de.
+- `rag/judge.py`: `Judge` ve kayıt döngüsü (`fill`) iki ölçümde ortak kullanılacak şekilde ayrıldı. Doğruluk puanlaması ve eski karar dosyaları değişmedi.
+- `tests/test_baglilik.py`: 5 test, model ve veri gerekmez.
+
+**Kararlar**
+- Judge doğru cevabı görmez. Doğru çıkan ama belgede olmayan cevap da `bagsiz` sayılır, bunlar şanslı tahmindir.
+- Bir iddia bile dayanaksızsa cevap `bagsiz` sayılır. İddia düzeyindeki sayılar raporda ayrıca var.
+- Karar iddialardan kodla hesaplanır, judge'a bir de genel karar sorulmaz. Alıntının belgede geçtiğini de kod denetler.
+- Belge metni kayıttan okunur: Naive ve Advanced'de son model çağrısındaki belgeler, Agentic'te bütün araç çıktıları (SQL sonuçları ve sorguları dahil). Gerçek Advanced ve Agentic kaydıyla denenmedi, biçimleri koddan alındı.
+- "Belgeye bağlı" oranı yalnızca cevap verilen sorulardan hesaplanır. Çok çekimser kalan sistem iyi görünmesin diye bütün sorular üzerinden "dayanaksız cevap" oranı da verilir, sistemler onunla karşılaştırılır.
+
+**Sınama**
+- Claude'un yazdığı, kararı baştan belli 26 yapay cevapta Gemma 4 12B (4-bit, CPU) 25 kez beklenen kararı verdi. Ayrıldığı cevap: belgede "21.12.2026" yazarken "21 Aralık 2026 Pazartesi" diyen cevabı, gün adı belgede geçmediği için dayanaksız saydı. Talimat buna göre değiştirilmedi.
+- Doğruluk judge'ında olduğu gibi bu, güvenilirliği göstermez: cevapları ve kuralları aynı model yazdı.
 
 ### 26 Aralık 2026: Mert ve Eren'in branch'lerine uyum
 
