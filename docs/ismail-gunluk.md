@@ -46,6 +46,17 @@ Kurulum ve komutlar: [README.md](../README.md).
 
 ## Kayıtlar
 
+### 26 Aralık 2026: "Naive'e daha çok belge" deneyinin planı (sonuçlara bakılmadan yazıldı)
+
+- **Soru:** Agentic'in harcadığı kadar token'ı Naive daha çok belge okumaya harcarsa aradaki fark kapanıyor mu? Bu ek bir deneydir, **asıl Naive 5 parçada kalır.**
+- **Yalnızca 30 dev sorusu,** seed 0, 1 ve 2. Test soruları açılmaz.
+- **Ajan:** Mert'in `mert` branch'indeki (`bf42494`) en iyi varyantı, yani net talimat ve `require_tool=True` birlikte. Aynı soru ve seed'lerle, aynı sunucuda çalıştırılır. Bu varyant henüz ajanın varsayılanı değil.
+- **Eşit bütçe:** Naive, k = 5, 10 ve 20 ile çalışır. Soru başına ortalama token'ı (girdi + çıktı) ajanınkine en yakın olan k "eşit bütçe" sayılır, diğerleri eğriyi gösterir. Seçim doğruluğa değil yalnızca token'a bakar.
+- **Asıl ölçü:** SQL hariç 23 soruda judge doğruluğu, eşit bütçeli Naive ile ajan arasında. SQL ayrı verilir: o bilgiler belgelerde yok, daha çok belge bunu değiştiremez.
+- **Yan ölçüler:** gerekli kanıtın modele ulaşması (16 soru), soru türüne göre doğruluk, cevaplanabilir sorularda gereksiz "yok".
+- **Yorum sınırı:** 30 soruyla ve 4-bit modelle bu bir ön denemedir. Üç seed aynı soruların tekrarıdır, bağımsız soru sayılmaz. Süreler karşılaştırılmaz: istem önbelleği açık çalışır.
+- `rag/naive.py`'ye `--k` eklendi, verilmezse eski davranış değişmez.
+
 ### 26 Aralık 2026: Contextual retrieval, test sonucu (ön sonuç)
 
 Ayar kapalı sabitlendikten sonra 84 test sorusunda (42 `tek`, 42 `cok`) bir kez ölçüldü. **Bu sonuç ayarı değiştirmez, üç sistem bağlamsız çalışır.**
