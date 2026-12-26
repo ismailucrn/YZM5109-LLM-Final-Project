@@ -46,6 +46,27 @@ Kurulum ve komutlar: [README.md](../README.md).
 
 ## Kayıtlar
 
+### 26 Aralık 2026: Contextual retrieval, test sonucu (ön sonuç)
+
+Ayar kapalı sabitlendikten sonra 84 test sorusunda (42 `tek`, 42 `cok`) bir kez ölçüldü. **Bu sonuç ayarı değiştirmez, üç sistem bağlamsız çalışır.**
+
+| Arama | Sorular | Bağlamsız | Bağlamlı | Kazanılan / kaybedilen | p | Fark, %95 aralık (puan) |
+|---|---|---|---|---|---|---|
+| dense, ilk 5 (Naive) | hepsi (84) | %60,7 | %65,5 | 5 / 1 | 0,22 | 0,0 ile +10,7 |
+| | `tek` (42) | %78,6 | %88,1 | 4 / 0 | 0,12 | +2,4 ile +19,0 |
+| | `cok` (42) | %42,9 | %42,9 | 1 / 1 | 1,00 | -7,1 ile +7,1 |
+| hibrit + cross-encoder, ilk 3 (Advanced) | hepsi (84) | %70,2 | %76,2 | 7 / 2 | 0,18 | 0,0 ile +13,1 |
+| | `tek` (42) | %97,6 | %97,6 | 1 / 1 | 1,00 | -7,1 ile +7,1 |
+| | `cok` (42) | %42,9 | %54,8 | 6 / 1 | 0,12 | 0,0 ile +23,8 |
+
+- **Yorum:** İki aramada da 5-6 puanlık artış var ama hiçbiri istatistiksel olarak anlamlı değil. Kazanç gösterilemedi, küçük bir kazanç da dışlanamadı.
+- Dev'de Naive'in çok adımlı sorularında görülen büyük artış (8 soruda 1'den 5'e) testte tekrarlanmadı.
+- p değerleri işaret testinden, aralıklar bootstrap'ten gelir. Soru türü satırları için çoklu karşılaştırma düzeltmesi yapılmadı.
+- **Neden ön sonuç:** soruları Claude yazdı, insan kontrolü yapılmadı. Sorular veya kanıtlar değişirse aynı komutla yeniden ölçülmeli, ayar yine değişmez.
+- Yalnızca arama ölçüldü, asıl soruyla. Advanced'in sorgu yeniden yazması ve cevap kalitesi denenmedi.
+- Komut: `python scripts/eval_contextual.py --split test --advanced --out data/runs/contextual-test.json` (CPU, fp32, yaklaşık 36 dakika, `rag/hybrid.py` `eren` branch'inin `e07dbb8` commit'inden).
+- Soru dosyasının sha256'sı: `97726f010e126b1a3e071c647f0c2384ecb27284f71c89e01b6eb54e7588d242`. Soru başına sıralamalar proje dosyalarında: `contextual-retrieval/deney/contextual-test.json`.
+
 ### 26 Aralık 2026: Contextual retrieval kapalı sabitlendi
 
 - İsmail ayarı kapalı sabitledi, üç sistem de bağlamsız indeksle çalışır. Karar dev sonucuna dayanıyor ve test soruları ölçülmeden önce yazıldı.
