@@ -52,7 +52,7 @@ Kurulum ve komutlar: [README.md](../README.md).
 Geliştirme denemesidir, rapora girmez: cevaplar 4-bit Qwen2.5-7B'den, tek seed, sorular insan kontrolünden geçmedi.
 
 **Yapılan**
-- Naive'in 30, doğru belge testinin 16 dev cevabı Gemma 4 12B (4-bit, CPU) ile puanlandı. 17 cevap standart "belgelerde yok" cümlesiydi, kalan 29 farklı cevap modele soruldu.
+- Naive'in 30, doğru belge testinin 16 dev cevabı Gemma 4 12B (4-bit, CPU) ile puanlandı. 46 cevabın 15'i standart "belgelerde yok" cümlesiydi, kalan 31 cevaptan tekrarsız 29'u modele soruldu.
 - Claude aynı 29 cevabı judge'ın kararlarını görmeden okuyup puanladı. İki kararda ayrıldılar: judge, tek derslik sorulan soruda dört derslik sayan cevabı doğru saydı (`sql-007`) ve "belgelerde belirtilmemiş" diyen cevaba "yok" yerine "yanlış" dedi (`cok-004`).
 - Talimatın 5. ve 7. kuralına birer cümle eklendi, bütün cevaplar yeniden puanlandı. Yeni kararlar 29'da 29 uyuştu. 48 yapay cevapta sonuç yine 48/48.
 - Bu uyum judge'ın güvenilirliği sayılmaz: talimat bu cevaplara göre düzeltildi ve karşılaştırmayı insan değil Claude yaptı.
