@@ -20,7 +20,7 @@ Son güncelleme: 27 Aralık 2026
 | YTÜ-RAG-QA soruları | 200 soruluk taslağı Claude yazdı, insan kontrolü yapılmadı | Depoda değil, dosya İsmail'de. Denetim: `scripts/check_questions.py` |
 | LLM judge (YTÜ doğruluğu) | YTÜ test puanlandı (üç sistem, 3 seed). Judge: Gemma 4 12B, Claude seçti. İnsan etiketi bekliyor | `rag/judge.py`, `rag/judge_talimati.md` |
 | Doğru belge testi | Test bitti (84 soru, 3 seed), sonuçlar WP1 taslağında | `rag/oracle.py` |
-| Öğrenci diliyle sorular | Dev denemesi bitti (4-bit), yazımların insan kontrolü bekliyor | `scripts/student_questions.py`, `scripts/eval_student.py` |
+| Öğrenci diliyle sorular | Dev bitti (son sunucu ayarı): anlamlı fark yok. Yazımların insan kontrolü bekliyor | `scripts/student_questions.py`, `scripts/eval_student.py` |
 | Rapor, WP1 bölümü | İngilizce taslak, doğruluk, Naive k=7, bağlılık ve doğru belge testi girildi. İnsan etiketleri bekliyor | [wp1-report-draft.md](wp1-report-draft.md), `scripts/analiz_wp1.py` |
 | Kanıta bağlılık ölçümü | Test bitti (üç sistem, 3 seed): anlamlı fark yok. İnsan kontrolü yapılmadı | `rag/baglilik.py`, `rag/baglilik_talimati.md` |
 | Hata analizi: SQL ve çok adımlı | Claude yazdı, Mert ve Eren'in kontrolünü bekliyor | [hata-analizi-sql-cok-adimli.md](hata-analizi-sql-cok-adimli.md), `scripts/analiz_hata.py` |
@@ -52,9 +52,43 @@ Kurulum ve komutlar: [README.md](../README.md).
 
 ### 27 Aralık 2026: WP1 bölümüne öğrenci dili denemesi girildi
 
-- Ayrı bir ek bölüm olarak yazıldı, test tablolarına karıştırılmadı: yalnızca 30 dev sorusu, yazımların insan kontrolü yok.
-- Hiçbir sistemde anlamlı fark yok (Naive ve Advanced p = 1,0, Agentic p = 0,75). Agentic'in SQL doğrusu 15/21'den 3/21'e indi, ama bu yalnızca 7 soru (p = 0,13).
-- Dosyalar (proje dosyaları, `judge/final-q4/`): `rapor-dev-ogrenci.txt`, `ek-dev-ogrenci.txt`.
+- Ayrı bir ek bölüm olarak yazıldı, test tablolarına karıştırılmadı. Yalnızca dev olduğu ve yazımları kimsenin kontrol etmediği bölümde yazıyor. Sayılar bir sonraki kayıtta.
+
+### 27 Aralık 2026: Öğrenci diliyle sorular, son sunucu ayarıyla (dev)
+
+Aynı 30 dev sorusu, asıl ve öğrenci diliyle yazılmış haliyle. 3 seed, aynı judge, %.
+
+| | Naive | Advanced | Agentic |
+|---|---|---|---|
+| Asıl yazım | 50,0 ± 3,3 | 53,3 ± 0,0 | 55,6 ± 3,8 |
+| Öğrenci dili | 46,7 ± 0,0 | 57,8 ± 1,9 | 50,0 ± 3,3 |
+| `sql`, asıl / öğrenci | 0 / 0 | 0 / 0 | 71,4 / 14,3 |
+
+- **Hiçbir sistemde anlamlı fark yok** (p=1,0 / 1,0 / 0,75), ama 30 soru küçük bir farkı göstermeye yetmez.
+- Agentic'te SQL soruları 21 cevapta 15'ten 3'e indi. Yalnızca 7 soru var (p=0,13), kesin sonuç diye yazılmamalı.
+- Yazımlar insan kontrolünden geçmedi. Testte denenmedi.
+
+### 27 Aralık 2026: Doğru belge testi (test)
+
+Modele arama sonucu yerine sorunun kanıt parçaları verildi. 84 soru (42 `tek`, 42 `cok`), 3 seed, aynı judge. Bu bir sistem değil, hatanın aramadan mı modelden mi geldiğini gösteren tanı testi.
+
+| Doğruluk, % | Naive | Advanced | Agentic | Doğru belgeyle |
+|---|---|---|---|---|
+| `tek` | 70,6 | 77,0 | 32,5 | 83,3 |
+| `cok` | 26,2 | 25,4 | 19,8 | 59,5 |
+
+| Hatanın kaynağı (252 cevapta) | Naive | Advanced | Agentic |
+|---|---|---|---|
+| Arama: kanıtın tamamı gelmedi, doğru belgeyle doğru | 49 | 44 | 114 |
+| Karışma: kanıt geldi, yalnız verilince doğru | 19 | 25 | 12 |
+| Model: kanıt geldi, yalnız verilince de yanlış | 19 | 23 | 7 |
+| İkisi: kanıt gelmedi, doğru belgeyle de yanlış | 43 | 31 | 53 |
+| Toplam hata | 130 | 123 | 186 |
+
+- **Agentic'in hatalarının çoğu aramadan** (114/186), en çok da `tek` sorularda (59/85).
+- **`cok` sorularda sorun iki katmanlı:** aramada kanıtın tamamı çoğu zaman gelmiyor, doğru belgelerle bile model %59,5'te kalıyor.
+- `tek` sorularda Naive ve Advanced'in doğru belgeye uzaklığı anlamlı değil (p=0,13 ve 0,75), Agentic'inki anlamlı (p<0,0001).
+- Sınır: `tek-039`, `cok-033` ve `cok-041`'de etiketlenmemiş ilgili parçalar var. Çıkarılınca arama satırı 43 / 39 / 108 olur, sonuç aynı kalır.
 
 ### 27 Aralık 2026: WP1 bölümüne doğru belge testi girildi
 
