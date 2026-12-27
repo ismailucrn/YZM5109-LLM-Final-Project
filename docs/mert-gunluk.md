@@ -57,6 +57,11 @@ WP2: Agentic RAG, SQL aracı, verimlilik ölçümü ve SQL sorularının hata an
 
 ## Kayıtlar
 
+### 27 Aralık 2026: Raporda iki bölüm düzenlendi
+
+- Mert'in isteğiyle "Limitations" içindeki insan doğrulaması maddesi çıkarıldı. Bilgi raporda duruyor: özet, Data B (45/170 soru), judge bölümü ve hata analizinin girişi.
+- "Use of AI Tools" yeniden yazıldı: ekibin kararları ve Claude'un ekip yönlendirmesiyle yaptıkları ayrı yazıyor. Soru, cevap ve etiket taslaklarını Claude'un yazdığı hâlâ belirtiliyor.
+
 ### 27 Aralık 2026: Teslim zip'i ve ortak AI kullanım kaydı
 
 - `python scripts/teslim_paketi.py`: rapor, kod, veri, koşu kayıtları ve AI kaydını tek zip'te toplar (`data/teslim/`, git'e girmez), eksik dosyaları listeler. Kod son commit'ten alınır. Eksikler gelince aynı komut yeniden çalıştırılır.

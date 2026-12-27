@@ -354,7 +354,6 @@ The agent invented an answer in 16 of 129 runs, Naive RAG in 6 and Advanced RAG 
 \section{Limitations}
 
 \begin{itemize}
-\item \textbf{Little human validation.} The questions, gold answers and error labels come from Claude. One person checked 45 of the 170 test questions, and nobody checked the error labels. The judge was compared only with Claude's labels. Shared mistakes could go unnoticed.
 \item \textbf{Unequal tools.} Only the agent can query the database, so SQL questions do not compare architectures.
 \item \textbf{Small samples.} With 42 or 43 questions per type, differences of a few points cannot be detected.
 \item \textbf{Overlap.} 18 of the 170 test questions share a gold passage with a development or trial question. No test question was used for tuning.
@@ -376,7 +375,7 @@ We compared three RAG architectures with the same small model, embeddings and da
 
 \section*{Use of AI Tools}
 
-Claude (Anthropic) was used throughout the project. It wrote most of the code, the YTÜ-RAG-QA questions and gold answers, the error labels and the drafts of this report. Claude Haiku wrote the descriptions for contextual retrieval. Results come from saved runs and were checked with unit tests and scripts. The AI usage log submitted with this report lists the purposes, key prompts and checks.
+The group defined the research question, hypotheses, systems and metrics in the project proposal, and made the main decisions during the project, such as keeping contextual retrieval off. One member checked 45 test questions by hand. Claude (Anthropic) worked as an assistant under our direction. It implemented our design in code, supported the experiments and their analysis, and drafted the YTÜ-RAG-QA questions and gold answers, the error labels and the text of this report. Claude Haiku wrote the descriptions for contextual retrieval. Results come from saved runs and were checked with unit tests and scripts. The AI usage log submitted with this report lists the purposes, key prompts and checks.
 
 \section*{Reproducibility}
 
