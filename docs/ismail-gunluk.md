@@ -22,6 +22,7 @@ Son güncelleme: 27 Aralık 2026
 | Doğru belge testi | Kod hazır, 16 dev sorusunda denendi (4-bit) | `rag/oracle.py` |
 | Öğrenci diliyle sorular | Dev denemesi bitti (4-bit), yazımların insan kontrolü bekliyor | `scripts/student_questions.py`, `scripts/eval_student.py` |
 | Kanıta bağlılık ölçümü | Kod hazır, final judge modeli seçilmedi | `rag/baglilik.py`, `rag/baglilik_talimati.md` |
+| Rapor, WP1 bölümü | İngilizce taslak, doğruluk ve bağlılık sayıları bekliyor | [wp1-report-draft.md](wp1-report-draft.md), `scripts/analiz_wp1.py` |
 | Advanced RAG | Eren'de, ilk sürüm hazır | `eren` branch'i |
 | Agentic RAG, SQL aracı | Mert'te, ilk sürüm hazır | `mert` branch'i |
 
@@ -46,6 +47,26 @@ Kurulum ve komutlar: [README.md](../README.md).
 - YÖ-007, YÖ-014, YÖ-097, YÖ-103 ve DD-007'nin metni asıl belgeyle bire bir doğrulanamadı. Bunlardan soru yazarken asıl belgeye de bakın.
 
 ## Kayıtlar
+
+### 27 Aralık 2026: Raporun WP1 bölümü, taslak
+
+- **Yeni dosya:** [wp1-report-draft.md](wp1-report-draft.md). Eren'in WP3 taslağıyla aynı dil (İngilizce) ve düzen. Kapsam öneriden: YTÜ verisi ve indeks, Naive RAG, judge, tek adımlı ve cevaplanamaz soruların hata analizi.
+- **Bekleyen sayılar `[PENDING]` ile işaretli:** doğruluk, pass³, kanıta bağlılık, hata kaynakları, insan etiketleriyle uyum. Eski 4-bit dev denemeleri rapora girmedi.
+- **Açıkça yazılanlar:** soruları Claude yazdı, insan kontrolü yok; vLLM yerine 4-bit model ve llama.cpp; contextual retrieval eklendi ama kapalı.
+- **Yeni betik:** `scripts/analiz_wp1.py`, Eren'in kayıtlarından judge gerektirmeyen sayıları çıkarır.
+- **Naive, tek adımlı:** kanıt geldiğinde (99 cevap) hiç "belgelerde yok" demedi. Kanıtı gelmeyen 9 sorunun 5'inde sustu, 3'ünde benzer bir kuralın sayısını verdi, 1'ini başka bir parçadan doğru cevapladı.
+- **Cevaplanamaz:** Eren'in taslağındaki "yok" oranı yalnızca standart cümleyi sayar. Ajan 129 cevabın 17'sinde başka sözlerle reddetti veya kullanılabilir cevap vermedi, 17'sinde uydurdu (Naive 6, Advanced 4). Claude'un okumasıdır, judge kararı değil.
+- **İki soruda etiket sorunu, düzeltilmedi:** `tek-025`'in doğru cevabı genel bir kural söylüyor, kanıt maddesi yalnızca yatay geçişle gelenleri kapsıyor. `tek-039`'un cevabı kanıt listesinde olmayan ikinci bir parçada da var. Sorular test koşusundan sonra değiştirilmedi, raporda yazıldı.
+- **Eksik:** sayılar gelince tablolar ve H1-H3 yorumu.
+
+### 27 Aralık 2026: Sunum notu, contextual retrieval
+
+İsmail sunuma eklenmesini istedi:
+
+- Contextual retrieval'ı ekledik ama ana deneylerde üç sistemde de kapalı tuttuk.
+- **Neden:** ilk ölçümde (dev) anlamlı bir fark çıkmadı. Bütün deneyleri açık haliyle tekrar çalıştırıp farka bakacak zamanımız ve kaynağımız da yoktu.
+- **Gösterilebilecek sayılar** (84 test sorusu, kanıtın tamamı modele gidecek parçalarda): Naive'in araması %60,7'den %65,5'e (p = 0,22), Advanced'in araması %70,2'den %76,2'ye (p = 0,18). Ayrıntılar aşağıda, 26 Aralık test sonucunda.
+- "İşe yaramıyor" denmemeli: kazanç gösterilemedi, ama küçük bir kazanç da dışlanamadı. Yalnızca arama ölçüldü, cevap doğruluğu ölçülmedi.
 
 ### 27 Aralık 2026: Mert ve Eren için ekip rehberi
 
