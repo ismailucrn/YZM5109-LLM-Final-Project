@@ -18,10 +18,10 @@ Son güncelleme: 27 Aralık 2026
 | Naive RAG | Hazır | `rag/naive.py` |
 | Naive'e daha çok belge (ek deney) | Dev'de denendi (4-bit), final modelle yapılmadı | `rag/naive.py --k` |
 | YTÜ-RAG-QA soruları | 200 soruluk taslağı Claude yazdı, insan kontrolü yapılmadı | Depoda değil, dosya İsmail'de. Denetim: `scripts/check_questions.py` |
-| LLM judge (YTÜ doğruluğu) | Kod hazır, final judge modeli seçilmedi | `rag/judge.py`, `rag/judge_talimati.md` |
+| LLM judge (YTÜ doğruluğu) | YTÜ test puanlandı (üç sistem, 3 seed). Judge: Gemma 4 12B, Claude seçti. İnsan etiketi bekliyor | `rag/judge.py`, `rag/judge_talimati.md` |
 | Doğru belge testi | Kod hazır, 16 dev sorusunda denendi (4-bit) | `rag/oracle.py` |
 | Öğrenci diliyle sorular | Dev denemesi bitti (4-bit), yazımların insan kontrolü bekliyor | `scripts/student_questions.py`, `scripts/eval_student.py` |
-| Kanıta bağlılık ölçümü | Kod hazır, final judge modeli seçilmedi | `rag/baglilik.py`, `rag/baglilik_talimati.md` |
+| Kanıta bağlılık ölçümü | Kod hazır, son kayıtlar Eren'in Mac'inde aynı judge ile puanlanacak | `rag/baglilik.py`, `rag/baglilik_talimati.md` |
 | Rapor, WP1 bölümü | İngilizce taslak, doğruluk ve bağlılık sayıları bekliyor | [wp1-report-draft.md](wp1-report-draft.md), `scripts/analiz_wp1.py` |
 | Advanced RAG | Eren'de, ilk sürüm hazır | `eren` branch'i |
 | Agentic RAG, SQL aracı | Mert'te, ilk sürüm hazır | `mert` branch'i |
@@ -40,13 +40,46 @@ Kurulum ve komutlar: [README.md](../README.md).
 
 ## Açık konular
 
-- **Final judge modeli seçilmedi.** Qwen2.5-7B'den farklı ve daha güçlü olmalı. Ücretli bir API için İsmail'in kararı gerekiyor. Seçilince talimat dev'de o modelle yeniden sınanmalı, sonra dondurulmalı.
+- **Judge modelini İsmail onaylamadı.** Gemma 4 12B'yi Claude seçti (ücretsiz, Qwen'den farklı). Başka model istenirse kayıtlar yeniden puanlanabilir, yeni deney gerekmez.
+- **Judge'ın insan doğrulaması yok.** Öneri yaklaşık 50 insan etiketi istiyor. Liste hazır (`judge/final-q4/elle-puanlama-50.csv`), şimdilik yalnızca Claude puanladı.
 - **YTÜ-RAG-QA'nın insan kontrolü eksik.** 200 sorunun hiçbirinde kontrol edenin adı yok. Raporda soruları Claude'un yazdığı ve kontrolün nasıl yapıldığı belirtilmeli.
 - SQL aracı yalnızca Agentic RAG'de olduğu için SQL sorularında kazanması baştan bellidir. Öneri: SQL sorularının sonucunu ayrı raporlamak. Ekip karar vermedi.
 - Öneride "küçük sentetik veritabanı" yazıyor. Bizimki gerçek ders ve sınav verisi içeriyor, yalnızca derslik kapasiteleri uydurma. Ekip onaylamalı.
 - YÖ-007, YÖ-014, YÖ-097, YÖ-103 ve DD-007'nin metni asıl belgeyle bire bir doğrulanamadı. Bunlardan soru yazarken asıl belgeye de bakın.
 
 ## Kayıtlar
+
+### 27 Aralık 2026: YTÜ testinin doğruluk sonucu
+
+Eren'in son 4-bit kayıtları (`60a6364`, llama.cpp, Qwen2.5-7B q4_k_m). 170 test sorusu, üç seed'in ortalaması ± standart sapma, %.
+
+| | Naive | Advanced | Agentic |
+|---|---|---|---|
+| `tek` (42) | 70,6 ± 3,6 | 77,0 ± 2,7 | 32,5 ± 1,4 |
+| `cok` (42) | 26,2 ± 4,1 | 25,4 ± 2,7 | 19,8 ± 3,6 |
+| `sql` (43) | 2,3 ± 0,0 | 2,3 ± 0,0 | 24,0 ± 1,3 |
+| `cevaplanamaz` (43) | 95,3 ± 0,0 | 96,9 ± 1,3 | 87,6 ± 1,3 |
+| Toplam | 48,6 ± 1,5 | 50,4 ± 0,3 | 41,2 ± 0,6 |
+| SQL hariç | 64,3 ± 2,0 | 66,7 ± 0,5 | 47,0 ± 0,5 |
+| pass³ | 45,3 | 47,1 | 32,4 |
+| Gereksiz "yok" | 33,1 ± 0,8 | 34,1 ± 1,2 | 47,8 ± 2,0 |
+
+- **H1 doğrulandı:** tek adımlıda Advanced daha az token ile Agentic'i geçti (yalnızca birinin bildiği soru 23'e 3, p = 0,0001).
+- **H2 yalnızca SQL'de:** 11'e 1, p = 0,006, ama SQL aracı yalnızca Agentic'te. Çok adımlıda fark gösterilemedi.
+- **H3 yönünde, anlamlı değil:** Agentic 129 cevapta 16 kez uydurdu, Naive 6, Advanced 4 (soru başına p = 0,38 ve 0,22).
+- **Toplam:** Agentic geride, fark sınırda (p = 0,08 ve 0,06). SQL hariç net (p < 0,001). Naive ile Advanced arasında fark gösterilemedi.
+- **Testler:** iki yönlü işaret testi, soru başına üç seed'de çoğunluk kararıyla. Çoklu karşılaştırma düzeltmesi yapılmadı. Seed başına testler rapor çıktısında.
+
+**Judge:** Gemma 4 12B, Google'ın 4-bit dosyası (`google/gemma-4-12B-it-qat-q4_0-gguf`, sha256 `93567e57`), llama.cpp, CPU, `temperature=0`. Talimat değişmedi (`12c5fbe1c3df`). Modeli Claude seçti, İsmail onaylamadı.
+- Daha önceki `q4_k_m` dosyası yerine bu kullanıldı. Değişiklik test kararları görülmeden, dev'de yapıldı. İki dosya 39 ortak dev cevabının 38'inde aynı kararı verdi.
+- 130 dev cevabını Claude judge'a bakmadan okudu, 128'i aynı. 48 yapay cevapta 45 (eski dosya 48). Kaçan üçünden biri cevaplanamaz soruda uydurma cevabı "yok" saydı.
+- **Claude ile judge uyumu:** 50 test cevabında 48 (kappa 0,92). Ayrıldıkları ikisinde judge daha katı (`sql-042`, `tek-049`). **İnsan doğrulaması değildir.**
+
+**Komut** (dosyalar `data/runs/` altında): `python -m rag.judge puanla --split test data/runs/{naive,advanced,agentic}-ytu-test-q4-s?.jsonl`, sonra aynı dosyalarla `rapor --details`.
+
+**Dosyalar** (proje dosyaları, `judge/final-q4/`): `kararlar-test.jsonl`, `ayrinti-test-asil.jsonl`, `rapor-test-asil.txt`, `ek-test-asil.txt` (pass³ ve çoğunluk testleri).
+
+**Eksik:** Naive k=7, doğru belge testi, öğrenci dili ve injection kontrol cevapları puanlanıyor. Kanıta bağlılık Eren'in Mac'inde yapılacak.
 
 ### 27 Aralık 2026: 200 sorunun cevap anahtarını Claude kontrol etti
 
