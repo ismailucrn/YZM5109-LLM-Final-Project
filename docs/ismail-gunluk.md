@@ -57,6 +57,11 @@ Kurulum ve komutlar: [README.md](../README.md).
 - **Raporda:** WP1 taslağında `[PENDING]` kalmadı. Etiketleri Claude'un verdiği ve insan doğrulamasının yapılmadığı hem judge bölümünde hem sınırlarda yazıyor.
 - **Adlandırma:** "insan uyumu" diye yazılmaz. Soruları, doğru cevapları ve judge talimatını da Claude yazdığı için bu uyum judge'ın güvenilir olduğunu kanıtlamaz.
 
+### 27 Aralık 2026: Sunuma savunmaların normal doğruluğa etkisi eklendi
+
+- **Slayt 43:** saldırısız kontrol koşusunda, savunmalarla anlamlı bir doğruluk düşüşü görülmedi (en küçük p = 0,69). 42 soru küçük bir düşüşü göstermeye yetmeyebilir, slaytta da böyle yazıyor. Kaynak: `judge/final-q4/rapor-test-kontrol.txt`, `ek-test-kontrol.txt`.
+- **"To be added later" alanı artık yalnızca slayt 16'da:** judge'ın insan etiketleriyle uyumu.
+
 ### 27 Aralık 2026: Savunmalar normal doğruluğu düşürüyor mu? (injection kontrolü)
 
 Eren'in injection kayıtlarındaki saldırısız kontroller puanlandı: 42 `tek` test sorusu, 3 seed, aynı judge. Doğruluk, %.
