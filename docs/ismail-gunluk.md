@@ -22,7 +22,7 @@ Son güncelleme: 27 Aralık 2026
 | Doğru belge testi | Kod hazır, 16 dev sorusunda denendi (4-bit) | `rag/oracle.py` |
 | Öğrenci diliyle sorular | Dev denemesi bitti (4-bit), yazımların insan kontrolü bekliyor | `scripts/student_questions.py`, `scripts/eval_student.py` |
 | Kanıta bağlılık ölçümü | Kod hazır, son kayıtlar Eren'in Mac'inde aynı judge ile puanlanacak | `rag/baglilik.py`, `rag/baglilik_talimati.md` |
-| Rapor, WP1 bölümü | İngilizce taslak, doğruluk sonuçları girildi. Naive k=7, doğru belge testi, bağlılık ve insan etiketleri bekliyor | [wp1-report-draft.md](wp1-report-draft.md), `scripts/analiz_wp1.py` |
+| Rapor, WP1 bölümü | İngilizce taslak, doğruluk, Naive k=7 ve bağlılık girildi. Doğru belge testi ve insan etiketleri bekliyor | [wp1-report-draft.md](wp1-report-draft.md), `scripts/analiz_wp1.py` |
 | Advanced RAG | Eren'de, ilk sürüm hazır | `eren` branch'i |
 | Agentic RAG, SQL aracı | Mert'te, ilk sürüm hazır | `mert` branch'i |
 
@@ -48,6 +48,15 @@ Kurulum ve komutlar: [README.md](../README.md).
 - YÖ-007, YÖ-014, YÖ-097, YÖ-103 ve DD-007'nin metni asıl belgeyle bire bir doğrulanamadı. Bunlardan soru yazarken asıl belgeye de bakın.
 
 ## Kayıtlar
+
+### 27 Aralık 2026: WP1 bölümüne Naive k=7 ve kanıta bağlılık girildi
+
+- **Naive k=7 (ajanla neredeyse eşit token, 3.321 ve 3.219):** %48,0 ± 0,3, k=5'ten farkı yok (p = 0,73). SQL hariç ajandan iyi (27'ye 7 soru, p < 0,001), bütün sorularda fark anlamlı değil (p = 0,18).
+- **Kanıta bağlılık (üç seed):** verilen cevapların Naive'de %55,6'sı, Advanced'de %54,9'u, Agentic'te %51,5'i belgeye bağlı. Bütün sorularda dayanaksız cevap %22,7, %22,5 ve %20,2, hiçbir çiftte anlamlı fark yok.
+- **Sınırlar:** insan kontrolü yok. Judge ajanın yanlış şeyi ölçen SQL sorgularına dayanan 5 uydurma cevabını bağlı saydı. Bağlı sayılan 19 cevapta en az bir alıntı belgede harfi harfine bulunmadı.
+- **Judge denetimi:** "yanlış" denen cevapları Claude okudu, 2 açık hata ve 4 tartışmalı karar buldu. Hepsi doğru sayılsa bile sonuçlar değişmiyor, tablo judge kararlarıyla kaldı.
+- **Dosyalar** (proje dosyaları, `judge/final-q4/`): `rapor-test-k7.txt`, `ek-test-k7.txt`, `baglilik-ayrinti-test-shepsi.jsonl`.
+- **Hâlâ `[PENDING]`:** doğru belge testi, insan etiketleriyle uyum.
 
 ### 27 Aralık 2026: WP1 bölümüne doğruluk sonuçları girildi
 

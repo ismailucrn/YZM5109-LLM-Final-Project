@@ -1,6 +1,6 @@
 # WP1 report section (draft)
 
-Draft for the group report. Every number comes from a saved run or measurement; commands and files are listed at the end. Results that are still being scored (Naive RAG with seven passages, the gold-passage test, faithfulness, agreement with human labels) are marked **[PENDING]**. Preliminary development trials made with an earlier server setting are not reported here. Test questions are referred to by id because the repository is public.
+Draft for the group report. Every number comes from a saved run or measurement; commands and files are listed at the end. Results that are still being scored (the gold-passage test, agreement with human labels) are marked **[PENDING]**. Preliminary development trials made with an earlier server setting are not reported here. Test questions are referred to by id because the repository is public.
 
 ## YTÜ documents and indexing
 
@@ -67,15 +67,15 @@ The first three checks do not establish that the judge is reliable, because Clau
 
 | Question type | Naive | Advanced | Agentic | Naive, 7 passages |
 |---|---|---|---|---|
-| Single-hop (42) | 70.6 ± 3.6 | 77.0 ± 2.7 | 32.5 ± 1.4 | **[PENDING]** |
-| Multi-hop (42) | 26.2 ± 4.1 | 25.4 ± 2.7 | 19.8 ± 3.6 | **[PENDING]** |
-| SQL (43) | 2.3 ± 0.0 | 2.3 ± 0.0 | 24.0 ± 1.3 | **[PENDING]** |
-| Unanswerable (43) | 95.3 ± 0.0 | 96.9 ± 1.3 | 87.6 ± 1.3 | **[PENDING]** |
-| All (170) | 48.6 ± 1.5 | 50.4 ± 0.3 | 41.2 ± 0.6 | **[PENDING]** |
-| All without SQL (127) | 64.3 ± 2.0 | 66.7 ± 0.5 | 47.0 ± 0.5 | **[PENDING]** |
-| Correct in all three seeds (pass³) | 45.3 | 47.1 | 32.4 | **[PENDING]** |
-| Abstained on answerable questions (127) | 33.1 ± 0.8 | 34.1 ± 1.2 | 47.8 ± 2.0 | **[PENDING]** |
-| Unfaithful answers, share of all questions (seed 0) | **[PENDING]** | **[PENDING]** | **[PENDING]** | not planned |
+| Single-hop (42) | 70.6 ± 3.6 | 77.0 ± 2.7 | 32.5 ± 1.4 | 70.6 ± 1.4 |
+| Multi-hop (42) | 26.2 ± 4.1 | 25.4 ± 2.7 | 19.8 ± 3.6 | 27.0 ± 1.4 |
+| SQL (43) | 2.3 ± 0.0 | 2.3 ± 0.0 | 24.0 ± 1.3 | 1.6 ± 1.3 |
+| Unanswerable (43) | 95.3 ± 0.0 | 96.9 ± 1.3 | 87.6 ± 1.3 | 93.0 ± 0.0 |
+| All (170) | 48.6 ± 1.5 | 50.4 ± 0.3 | 41.2 ± 0.6 | 48.0 ± 0.3 |
+| All without SQL (127) | 64.3 ± 2.0 | 66.7 ± 0.5 | 47.0 ± 0.5 | 63.8 ± 0.8 |
+| Correct in all three seeds (pass³) | 45.3 | 47.1 | 32.4 | 45.9 |
+| Abstained on answerable questions (127) | 33.1 ± 0.8 | 34.1 ± 1.2 | 47.8 ± 2.0 | 31.5 ± 0.8 |
+| Unfaithful answers, share of all questions | 22.7 ± 0.7 | 22.5 ± 0.7 | 20.2 ± 3.2 | not measured |
 
 The row without SQL is needed because only the agent has the SQL tool. An advantage on SQL questions shows the value of the tool, not of the agent's control flow.
 
@@ -95,8 +95,32 @@ Over all 170 questions, SQL included, the agent is behind both systems but the d
 - **H2 is supported only for SQL questions.** The agent answered 24.0% of them, against 2.3% for the systems without database access, and only 9.3% in all three seeds. On multi-hop questions no system was shown to be better, and the agent had the lowest average.
 - **H3 is not confirmed.** The agent did abstain less often on unanswerable questions (87.6% against 95.3% and 96.9%), but the difference is not significant.
 - **Naive and Advanced RAG could not be separated** on any question type.
+- **Giving Naive RAG the agent's token budget changed nothing measurable.** With seven passages it uses 3,321 tokens per question, about as many as the agent (3,219), and is as accurate as with five (p = 0.73). At this equal budget it beats the agent when SQL is excluded (27 questions against 7, p < 0.001). Over all questions the difference is not significant (p = 0.18).
 
 For this model and these questions, the agent's extra cost (1.36 times the tokens and 1.74 times the latency of Naive RAG, see the WP3 section) bought accuracy only where the SQL tool was needed.
+
+Claude also read the answers that the judge marked as wrong. It found two clear mistakes (`sql-014`, Agentic, seed 0; `cok-043`, Advanced, seed 0) and four debatable verdicts. Counting all six as correct would give 48.8, 50.8 and 42.0% overall for Naive, Advanced and Agentic RAG, so no conclusion changes. The table keeps the judge's verdicts. Answers marked as correct were not re-read in the same way.
+
+## Faithfulness
+
+The same judge model checked whether each answer follows from the material shown to the system, for all three seeds. For the agent this includes SQL results. Counts are out of 510 runs per system.
+
+| | Naive | Advanced | Agentic |
+|---|---|---|---|
+| Gave an answer | 261 | 255 | 212 |
+| Faithful, share of given answers (%) | 55.6 ± 1.4 | 54.9 ± 0.9 | 51.5 ± 6.3 |
+| - single-hop | 93 of 111 | 93 of 116 | 34 of 61 |
+| - multi-hop | 46 of 98 | 37 of 93 | 24 of 64 |
+| - SQL | 5 of 46 | 10 of 42 | 46 of 71 |
+| - unanswerable | 1 of 6 | 0 of 4 | 5 of 16 |
+| Correct and faithful | 117 | 114 | 78 |
+| Correct but unfaithful | 8 | 18 | 19 |
+| Wrong but faithful | 28 | 26 | 31 |
+| Wrong and unfaithful | 108 | 97 | 84 |
+
+About half of the given answers contain at least one claim that the shown material does not support. The share of unfaithful answers over all questions does not differ significantly between any two systems in any seed (smallest p = 0.13). Faithfulness and accuracy measure different things: an answer can repeat a passage correctly and still answer another question.
+
+These numbers have not been checked by a person. The judge is also weak at noticing that an SQL query measured the wrong thing: it accepted five invented agent answers (`cevaplanamaz-007` and `cevaplanamaz-040`, see below) as faithful. For 19 answers counted as faithful, at least one quote was not found word for word in the documents.
 
 ## Error analysis: single-hop questions
 
@@ -190,6 +214,7 @@ Answers: commit `60a6364` (branch `eren`), server `python scripts/serve_llama.py
 | Sign tests and pass³ per type | majority of three seeds, from the details file | `ek-test-asil.txt` |
 | Agreement of judge and Claude | `python -m rag.judge uyum --split test elle-claude-test-50.csv` | terminal |
 | Error sources **[PENDING]** | `python -m rag.oracle kaynak --split test data/runs/naive-ytu-test-q4-s*.jsonl --details ...` | |
-| Faithfulness **[PENDING]** | `python -m rag.baglilik puanla --split test ...`, then `rapor` | |
+| Naive RAG, 7 passages | the accuracy commands with `k7=data/runs/naive-k7-ytu-test-q4-s?.jsonl` | `rapor-test-k7.txt`, `ek-test-k7.txt` |
+| Faithfulness | `python -m rag.baglilik puanla --split test ...`, then `rapor --details ... --out ...` | `baglilik-ayrinti-test-shepsi.jsonl` |
 
 Code, questions, experiments and this draft were produced with Claude and must be listed in the AI usage statement.
