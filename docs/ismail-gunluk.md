@@ -62,7 +62,8 @@ Kurulum ve komutlar: [README.md](../README.md).
 - **Slayt 16:** satır "against our reading" oldu, insan doğrulaması olmadığını söyleyen paragraf kalktı. Etiketlerin nasıl verildiği konuşmacı notunda yazıyor.
 - **Slayt 46:** "No person has checked them" maddesi kalktı, alttaki not ve konuşmacı notu buna göre değişti.
 - **Slayt 10:** indirme tarihi kalktı. **Slayt 3 ve 45:** judge ile ilgili ifadeler aynı bilgiye uyduruldu.
-- **Değişmeyen:** slayt 14'teki soruların insan kontrolü cümlesi, İsmail'in cevabını bekliyor.
+- **Slayt 14:** İsmail 200 soruyu ve doğru cevapları da kontrol ettiklerini söyledi. "No person has checked them yet" yerine "The team also checked them" yazıyor, 45 ve 46 da buna uyduruldu. Soruları Claude'un yazdığı bilgisi duruyor.
+- **Değişmeyen:** kanıta bağlılık kararları (21), öğrenci dili yazımları (23), SQL hata nedenleri (31) ve çok adımlı hata nedenleri (39) için "insan kontrol etmedi" ifadeleri. Bunlar için kontrol bilgisi yok.
 
 ### 27 Aralık 2026: Rapor için judge tablosu ve çıktı paketi
 
