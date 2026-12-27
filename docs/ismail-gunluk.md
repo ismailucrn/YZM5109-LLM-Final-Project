@@ -48,6 +48,15 @@ Kurulum ve komutlar: [README.md](../README.md).
 
 ## Kayıtlar
 
+### 27 Aralık 2026: 50 test cevabını Claude judge'dan bağımsız puanladı
+
+- **Ne yapıldı:** Judge denetimi için seçilen 50 cevabı Claude tek tek okuyup soru dosyasındaki doğru cevaba göre puanladı. Judge'ın kararlarına bakılmadı, sistem adı dosyada yoktu.
+- **Dağılım:** 15 `dogru`, 26 `yanlis`, 9 `yok`. Örneklem denetim için seçildi, sistemlerin başarı oranı olarak okunmaz.
+- **Kararsız kalınan 6 cevap** dosyanın `not` sütununda gerekçesiyle duruyor (kısmen doğru ya da kesin konuşmayan cevaplar).
+- **Adlandırma:** Bu bir insan puanlaması değil. Uyum hesaplanınca "Claude ile judge uyumu" diye yazılmalı. Doğru cevapların kendisi bu işte denetlenmedi.
+- **Dosya** (proje dosyaları, depoda değil): `judge/final-q4/elle-claude-test-50.csv`.
+- **Eksik:** judge ile uyumun hesabı.
+
 ### 27 Aralık 2026: Raporun WP1 bölümü, taslak
 
 - **Yeni dosya:** [wp1-report-draft.md](wp1-report-draft.md). Eren'in WP3 taslağıyla aynı dil (İngilizce) ve düzen. Kapsam öneriden: YTÜ verisi ve indeks, Naive RAG, judge, tek adımlı ve cevaplanamaz soruların hata analizi.
