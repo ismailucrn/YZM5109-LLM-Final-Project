@@ -36,7 +36,7 @@ The set has 200 Turkish questions, 50 of each type: single-hop, multi-hop, SQL a
 
 **The questions and gold answers were written by Claude, not by hand as the proposal planned.** Claude then checked them a second time: document answers against their passages, SQL answers against the original timetable and exam files, and unanswerable questions with a keyword search over all data. Two questions were corrected. **No question has yet been checked by a person.** A script verifies the format, the passage identifiers and that every SQL query runs.
 
-Our error analysis found two single-hop questions with a labelling problem. In `tek-039` another passage of the same document also contains the answer. In `tek-025` the gold answer states as a general rule what the passage says only about transfer students. Both were left unchanged because they were noticed after the test run.
+After the test run, Claude checked all 200 gold answers once more and found no wrong one. In a few questions, however, the list of gold passages is incomplete. In three of them this affects the saved runs: a system retrieved an unlabelled passage that contains all (`tek-039`) or part (`cok-033`, `cok-041`) of the needed evidence. The question file was left unchanged because the final runs used it.
 
 ## Naive RAG
 
@@ -130,7 +130,7 @@ H3 assumed that the agent keeps searching until something looks like an answer. 
 
 - The questions, the gold answers and the readings in the error analysis were produced by Claude. No person has checked them yet.
 - 14 of the 170 test questions rely on a passage that is also gold evidence for a development question.
-- Evidence recall counts only the labelled passages. As `tek-039` shows, another passage can contain the same fact.
+- Evidence recall counts only the labelled passages. Because some labels are incomplete (`tek-039`, `cok-033`, `cok-041`), the reported recall is slightly too low.
 - With 42 or 43 questions per type, differences of a few points cannot be detected.
 - The database contains real course and exam data. Only the classroom capacities are synthetic, although the proposal planned a fully synthetic database.
 - Contextual retrieval was evaluated only for retrieval, not for answers.

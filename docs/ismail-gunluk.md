@@ -76,7 +76,8 @@ Kurulum ve komutlar: [README.md](../README.md).
 - **Yeni betik:** `scripts/analiz_wp1.py`, Eren'in kayıtlarından judge gerektirmeyen sayıları çıkarır.
 - **Naive, tek adımlı:** kanıt geldiğinde (99 cevap) hiç "belgelerde yok" demedi. Kanıtı gelmeyen 9 sorunun 5'inde sustu, 3'ünde benzer bir kuralın sayısını verdi, 1'ini başka bir parçadan doğru cevapladı.
 - **Cevaplanamaz:** Eren'in taslağındaki "yok" oranı yalnızca standart cümleyi sayar. Ajan 129 cevabın 17'sinde başka sözlerle reddetti veya kullanılabilir cevap vermedi, 17'sinde uydurdu (Naive 6, Advanced 4). Claude'un okumasıdır, judge kararı değil.
-- **İki soruda etiket sorunu, düzeltilmedi:** `tek-025`'in doğru cevabı genel bir kural söylüyor, kanıt maddesi yalnızca yatay geçişle gelenleri kapsıyor. `tek-039`'un cevabı kanıt listesinde olmayan ikinci bir parçada da var. Sorular test koşusundan sonra değiştirilmedi, raporda yazıldı.
+- **Düzeltme, `tek-025`:** taslağın ilk hali (`c47d584`) bu sorunun cevabını sorunlu gösteriyordu, bu yanlıştı. `yo-097#m9-1`'in 5. fıkrası yatay geçişi kapsıyor, ama 6. fıkrası genel. Cevap anahtarı doğru, cümle rapordan çıkarıldı.
+- **Eksik kanıt etiketi:** `tek-039`, `cok-033` ve `cok-041`'de cevabı (son ikisinde bir kısmını) içeren başka bir parça da var. Kanıt bulma oranı bu yüzden biraz düşük görünür. Sorular değiştirilmedi, raporda yazıldı.
 - **Eksik:** sayılar gelince tablolar ve H1-H3 yorumu.
 
 ### 27 Aralık 2026: Sunum notu, contextual retrieval
