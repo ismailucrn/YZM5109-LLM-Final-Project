@@ -50,6 +50,16 @@ Kurulum ve komutlar: [README.md](../README.md).
 
 ## Kayıtlar
 
+### 27 Aralık 2026: Sunumda ifade düzeltmeleri
+
+Sayılar ham kayıtlarla ikinci kez karşılaştırıldı ve tuttu. Düzeltilen ifadeler:
+
+- **Slayt 7:** talimatlar yalnızca 30 dev sorusuyla değil, deneme soruları ve HotpotQA dev sorularıyla da denendi. Test soruları kullanılmadı.
+- **Slayt 44 (sonuç):** sabit akış yalnızca tek adımlı belge sorularında açıkça daha doğru. Çok adımlıda ajanın kazancı görülmedi.
+- **Slayt 3 ve 16:** SQL farkı (p = 0,006) Bonferroni eşiğini (0,0033) geçmiyor.
+- **Slayt 43:** embedding seçiminde HotpotQA'nın 180 test sorusu da kullanıldı. 170 test sorusunun 18'i dev veya deneme sorularıyla parça paylaşıyor.
+- **Notlar:** slayt 5'e hata analizlerinin Mert ve Eren'in kontrolünü beklediği, slayt 11'e e5'in 83,5 ve 83,0 farkı yazıldı.
+
 ### 27 Aralık 2026: Sunum ve rapor taslaklarının bağımsız kontrolü
 
 Claude, sayıları özet dosyalardan değil ham kayıtlardan ve ayrı yazılmış kodla yeniden hesapladı.
