@@ -60,7 +60,7 @@ Günlüklere göre WP1 İsmail'de, WP2 Mert'te, WP3 Eren'de. Soruları Claude ya
 | Verimlilik tablosu (token, süre, adım, GPU) | Kod hazır, final kayıtlarıyla çalıştırılacak | `mert` ve `eren` branch'leri: `rag/efficiency.py` |
 | HotpotQA deneyi | 8-bit sonuçlar eskidi, üç sistem 4-bit ile yeniden çalıştırılıyor | `eren` branch'i: `scripts/run_hotpotqa.py`, `rag/hotpot_eval.py` |
 | YTÜ-RAG-QA (200 soru) | Taslak hazır, Claude yazdı, insan kontrolü yapılmadı. Ayrıntı: `docs/ismail-gunluk.md` | Depoda değil, denetim: `scripts/check_questions.py` |
-| LLM judge (YTÜ doğruluğu) | YTÜ test puanlandı (Gemma 4 12B, sonuçlar `docs/ismail-gunluk.md`). İnsan etiketi bekliyor | `rag/judge.py`, talimat: `rag/judge_talimati.md` |
+| LLM judge (YTÜ doğruluğu) | YTÜ test puanlandı (Gemma 4 12B, sonuçlar `docs/ismail-gunluk.md`). İnsan doğrulaması yok, 50 cevabı Claude puanladı | `rag/judge.py`, talimat: `rag/judge_talimati.md` |
 | Doğru belge testi (hata aramadan mı, modelden mi) | Test bitti (sonuçlar `docs/ismail-gunluk.md`). Sistem değil, tanı testi | `rag/oracle.py` |
 | Öğrenci diliyle sorular, Naive'e daha çok belge | Ek deneyler. Naive k=7 testte, öğrenci dili dev'de bitti | `scripts/student_questions.py`, `rag/naive.py --k` |
 | Kanıta bağlılık ölçümü | YTÜ test ölçüldü (Gemma 4 12B, sonuçlar `docs/ismail-gunluk.md`), insan kontrolü yok | `rag/baglilik.py`, talimat: `rag/baglilik_talimati.md` |

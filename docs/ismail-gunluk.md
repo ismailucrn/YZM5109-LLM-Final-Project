@@ -18,10 +18,10 @@ Son güncelleme: 27 Aralık 2026
 | Naive RAG | Hazır | `rag/naive.py` |
 | Naive'e daha çok belge (ek deney) | Test bitti (k=7, 3 seed): k=5'ten farkı yok | `rag/naive.py --k` |
 | YTÜ-RAG-QA soruları | 200 soruluk taslağı Claude yazdı, insan kontrolü yapılmadı | Depoda değil, dosya İsmail'de. Denetim: `scripts/check_questions.py` |
-| LLM judge (YTÜ doğruluğu) | YTÜ test puanlandı (üç sistem, 3 seed). Judge: Gemma 4 12B, Claude seçti. İnsan etiketi bekliyor | `rag/judge.py`, `rag/judge_talimati.md` |
+| LLM judge (YTÜ doğruluğu) | YTÜ test puanlandı (üç sistem, 3 seed). Judge: Gemma 4 12B, Claude seçti. 50 cevapta Claude ile uyumu 48/50, insan doğrulaması yok | `rag/judge.py`, `rag/judge_talimati.md` |
 | Doğru belge testi | Test bitti (84 soru, 3 seed), sonuçlar WP1 taslağında | `rag/oracle.py` |
 | Öğrenci diliyle sorular | Dev bitti (son sunucu ayarı): anlamlı fark yok. Yazımların insan kontrolü bekliyor | `scripts/student_questions.py`, `scripts/eval_student.py` |
-| Rapor, WP1 bölümü | İngilizce taslak, doğruluk, Naive k=7, bağlılık ve doğru belge testi girildi. İnsan etiketleri bekliyor | [wp1-report-draft.md](wp1-report-draft.md), `scripts/analiz_wp1.py` |
+| Rapor, WP1 bölümü | İngilizce taslak, doğruluk, Naive k=7, bağlılık ve doğru belge testi girildi. `[PENDING]` kalmadı, ekibin okuması bekleniyor | [wp1-report-draft.md](wp1-report-draft.md), `scripts/analiz_wp1.py` |
 | Kanıta bağlılık ölçümü | Test bitti (üç sistem, 3 seed): anlamlı fark yok. İnsan kontrolü yapılmadı | `rag/baglilik.py`, `rag/baglilik_talimati.md` |
 | Hata analizi: SQL ve çok adımlı | Claude yazdı, Mert ve Eren'in kontrolünü bekliyor | [hata-analizi-sql-cok-adimli.md](hata-analizi-sql-cok-adimli.md), `scripts/analiz_hata.py` |
 | Advanced RAG | Eren'de, ilk sürüm hazır | `eren` branch'i |
@@ -42,13 +42,20 @@ Kurulum ve komutlar: [README.md](../README.md).
 ## Açık konular
 
 - **Judge modelini İsmail onaylamadı.** Gemma 4 12B'yi Claude seçti (ücretsiz, Qwen'den farklı). Başka model istenirse kayıtlar yeniden puanlanabilir, yeni deney gerekmez.
-- **Judge'ın insan doğrulaması yok.** Öneri yaklaşık 50 insan etiketi istiyor. Liste hazır (`judge/final-q4/elle-puanlama-50.csv`), şimdilik yalnızca Claude puanladı.
+- **Judge'ın insan doğrulaması yok.** Öneri yaklaşık 50 insan etiketi istiyordu. İsmail'in kararıyla 50 cevabı Claude puanladı (48/50 uyum, kappa 0,92). Raporda sınır olarak yazılır.
 - **YTÜ-RAG-QA'nın insan kontrolü eksik.** 200 sorunun hiçbirinde kontrol edenin adı yok. Raporda soruları Claude'un yazdığı ve kontrolün nasıl yapıldığı belirtilmeli.
 - SQL aracı yalnızca Agentic RAG'de olduğu için SQL sorularında kazanması baştan bellidir. Öneri: SQL sorularının sonucunu ayrı raporlamak. Ekip karar vermedi.
 - Öneride "küçük sentetik veritabanı" yazıyor. Bizimki gerçek ders ve sınav verisi içeriyor, yalnızca derslik kapasiteleri uydurma. Ekip onaylamalı.
 - YÖ-007, YÖ-014, YÖ-097, YÖ-103 ve DD-007'nin metni asıl belgeyle bire bir doğrulanamadı. Bunlardan soru yazarken asıl belgeye de bakın.
 
 ## Kayıtlar
+
+### 27 Aralık 2026: Judge denetiminde insan etiketi yerine Claude puanlaması
+
+- **Karar (İsmail):** 50 test cevabını ekip değil Claude puanlıyor. İnsan etiketi artık beklenmiyor.
+- **Sonuç:** Claude'un judge kararlarını görmeden verdiği etiketler judge ile 50 cevabın 48'inde aynı, Cohen kappa 0,92. Yeni puanlama yapılmadı, eldeki `judge/final-q4/elle-claude-test-50.csv` kullanıldı.
+- **Raporda:** WP1 taslağında `[PENDING]` kalmadı. Etiketleri Claude'un verdiği ve insan doğrulamasının yapılmadığı hem judge bölümünde hem sınırlarda yazıyor.
+- **Adlandırma:** "insan uyumu" diye yazılmaz. Soruları, doğru cevapları ve judge talimatını da Claude yazdığı için bu uyum judge'ın güvenilir olduğunu kanıtlamaz.
 
 ### 27 Aralık 2026: Savunmalar normal doğruluğu düşürüyor mu? (injection kontrolü)
 
