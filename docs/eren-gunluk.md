@@ -27,6 +27,23 @@ WP3: Advanced RAG, HotpotQA, güvenlik ölçümü ve çok adımlı soruların ha
 
 ## Kayıtlar
 
+### 27 Aralık 2026: Kanıta bağlılık puanlaması
+
+İsmail'in istediği puanlama, üç sistemin test kayıtlarıyla (seed 0, 1, 2) Eren'in Mac'inde yapıldı. Yeni deney değildir.
+
+- **Judge:** `google/gemma-4-12B-it-qat-q4_0-gguf` (sha256 `93567e57...`), llama.cpp b13712, `-c 32768 -np 2 --swa-full --reasoning off`, `temperature` 0, `max_tokens` 2048.
+- **Komut:** `python -m rag.baglilik puanla --split test --workers 2 data/runs/{naive,advanced,agentic}-ytu-test-q4-s{0,1,2}.jsonl`. 712 farklı cevap, okunamayan yok. Önce 17 dev cevabıyla denendi.
+
+| | Naive | Advanced | Agentic |
+|---|---|---|---|
+| Cevap verdi (510) | 265 | 259 | 226 |
+| Belgeye bağlı, cevap verdiklerinde (%) | 55,5 ± 1,8 | 54,1 ± 0,6 | 50,1 ± 5,8 |
+| Dayanaksız cevap, bütün sorularda (%) | 23,1 ± 0,9 | 23,3 ± 0,3 | 22,2 ± 3,0 |
+
+- Hiçbir seed'de sistemler arasında fark gösterilemedi (işaret testi, en küçük p = 0,27).
+- **Kontrol edilmedi:** kararları insan okumadı. Judge'ın alıntısı bazı cevaplarda belgede bulunamadı, ajanın SQL'e dayanan `bagli` kararlarına da elle bakılmalı. Kimlikler `rapor` çıktısında.
+- Kararlar `data/judge/baglilik-test.jsonl` dosyasında, İsmail'e verilmek üzere. Claude ile çalıştırıldı, AI kullanım kaydına eklenmeli.
+
 ### 27 Aralık 2026: 4-bit deneyleri bitti
 
 Commit `60a6364`, 01:02-08:15, Eren'in Mac'i, `scripts/serve_llama.py`, seed 0, 1, 2. Sayılar ve yorumlar [rapor taslağında](wp3-report-draft.md).
