@@ -50,6 +50,12 @@ Kurulum ve komutlar: [README.md](../README.md).
 
 ## Kayıtlar
 
+### 27 Aralık 2026: Rapor için judge tablosu ve çıktı paketi
+
+- **Tablo görüntüsü** (`judge-results-table.png`, İngilizce): sayılar `rapor-test-asil.txt` dosyasından okunup çizildi, terminal ekran görüntüsü değil.
+- **`judge-ciktilari.zip`:** `ayrinti-test-asil.jsonl` ve diğer final judge çıktıları, dosya listesi içindeki `OKU.md`'de.
+- İkisi de proje dosyalarında (`judge/rapor-paketi/`), depoya konmaz. İsmail ekibe iletiyor.
+
 ### 27 Aralık 2026: Judge denetiminde insan etiketi yerine Claude puanlaması
 
 - **Karar (İsmail):** 50 test cevabını ekip değil Claude puanlıyor. İnsan etiketi artık beklenmiyor.
