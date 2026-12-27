@@ -52,13 +52,13 @@ Kurulum ve komutlar: [README.md](../README.md).
 
 ### 27 Aralık 2026: Sunum görselleştirildi ve kısaltıldı
 
-İsmail'in onayıyla. **Ana akış artık 25 slayt, 26'dan sonrası yedek (toplam 50).** Hiçbir slayt silinmedi. Bu tarihten önceki kayıtlardaki slayt numaraları eskidir.
+İsmail'in onayıyla. **Ana akış artık 27 slayt, 28'den sonrası yedek (toplam 50).** Contextual retrieval (8) ve "Who did what" (5) ana akışta. Hiçbir slayt silinmedi. Bu tarihten önceki kayıtlardaki slayt numaraları eskidir.
 
-- **Sunum sırası (öneri):** giriş 1-4 ve 1. bölüm 5-10 İsmail, 2. bölüm 11-15 Mert, 3. bölüm 16-22 Eren, kapanış 23-25 Mert.
-- **Yeni slaytlar:** aynı sorunun üç sistemdeki yolu (4, dev sorusu), token ve doğruluk grafiği (14), gerçek bir saldırı örneği (20), yedek bölümün kapağı (26).
-- **Grafiğe çevrilenler:** doğru belge testi (10), tek adımlı hatalar (37), kanıta bağlılık (40).
+- **Sunum sırası (öneri):** giriş 1-5 ve 1. bölüm 6-12 İsmail, 2. bölüm 13-17 Mert, 3. bölüm 18-24 Eren, kapanış 25-27 Mert.
+- **Yeni slaytlar:** aynı sorunun üç sistemdeki yolu (4, dev sorusu), token ve doğruluk grafiği (16), gerçek bir saldırı örneği (22), yedek bölümün kapağı (28).
+- **Grafiğe çevrilenler:** doğru belge testi (12), tek adımlı hatalar (37), kanıta bağlılık (40).
 - **SQL hariç soru başına token** (127 test sorusu, 3 seed, ham kayıtlardan): Naive 2.229, Advanced 1.955, Agentic 3.235.
-- **"To be added later" alanları:** 8 (insan etiketleri) ve 22 (savunmaların normal doğruluğa etkisi).
+- **"To be added later" alanları:** 10 (insan etiketleri) ve 24 (savunmaların normal doğruluğa etkisi).
 
 ### 27 Aralık 2026: Sunumda ifade düzeltmeleri
 
