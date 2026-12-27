@@ -16,13 +16,14 @@ Son güncelleme: 27 Aralık 2026
 | Ortak model istemcisi, talimat, kayıt | Hazır | `rag/llm.py`, `rag/prompts.py`, `rag/runs.py` |
 | Contextual retrieval | Hazır, ana deneylerde kapalı (sabitlendi) | `scripts/build_contexts.py`, `rag/search.py` (`contextual=True`) |
 | Naive RAG | Hazır | `rag/naive.py` |
-| Naive'e daha çok belge (ek deney) | Dev'de denendi (4-bit), final modelle yapılmadı | `rag/naive.py --k` |
+| Naive'e daha çok belge (ek deney) | Test bitti (k=7, 3 seed): k=5'ten farkı yok | `rag/naive.py --k` |
 | YTÜ-RAG-QA soruları | 200 soruluk taslağı Claude yazdı, insan kontrolü yapılmadı | Depoda değil, dosya İsmail'de. Denetim: `scripts/check_questions.py` |
 | LLM judge (YTÜ doğruluğu) | YTÜ test puanlandı (üç sistem, 3 seed). Judge: Gemma 4 12B, Claude seçti. İnsan etiketi bekliyor | `rag/judge.py`, `rag/judge_talimati.md` |
-| Doğru belge testi | Kod hazır, 16 dev sorusunda denendi (4-bit) | `rag/oracle.py` |
+| Doğru belge testi | Test bitti (84 soru, 3 seed), sonuçlar WP1 taslağında | `rag/oracle.py` |
 | Öğrenci diliyle sorular | Dev denemesi bitti (4-bit), yazımların insan kontrolü bekliyor | `scripts/student_questions.py`, `scripts/eval_student.py` |
-| Kanıta bağlılık ölçümü | Kod hazır, son kayıtlar Eren'in Mac'inde aynı judge ile puanlanacak | `rag/baglilik.py`, `rag/baglilik_talimati.md` |
-| Rapor, WP1 bölümü | İngilizce taslak, doğruluk, Naive k=7 ve bağlılık girildi. Doğru belge testi ve insan etiketleri bekliyor | [wp1-report-draft.md](wp1-report-draft.md), `scripts/analiz_wp1.py` |
+| Rapor, WP1 bölümü | İngilizce taslak, doğruluk, Naive k=7, bağlılık ve doğru belge testi girildi. İnsan etiketleri bekliyor | [wp1-report-draft.md](wp1-report-draft.md), `scripts/analiz_wp1.py` |
+| Kanıta bağlılık ölçümü | Test bitti (üç sistem, 3 seed): anlamlı fark yok. İnsan kontrolü yapılmadı | `rag/baglilik.py`, `rag/baglilik_talimati.md` |
+| Hata analizi: SQL ve çok adımlı | Claude yazdı, Mert ve Eren'in kontrolünü bekliyor | [hata-analizi-sql-cok-adimli.md](hata-analizi-sql-cok-adimli.md), `scripts/analiz_hata.py` |
 | Advanced RAG | Eren'de, ilk sürüm hazır | `eren` branch'i |
 | Agentic RAG, SQL aracı | Mert'te, ilk sürüm hazır | `mert` branch'i |
 
@@ -49,6 +50,15 @@ Kurulum ve komutlar: [README.md](../README.md).
 
 ## Kayıtlar
 
+### 27 Aralık 2026: WP1 bölümüne doğru belge testi girildi
+
+- **Doğru belge verilince Naive'in modeli:** tek adımlı %83,3, çok adımlı %59,5 doğru (Naive %70,6 ve %26,2). Çok adımlıda fark anlamlı (p < 0,001), tek adımlıda değil (p = 0,13).
+- **Naive'in 130 hatası:** arama 49, karışma 19, model 19, arama ve model 43. Yani 92'sinde kanıt eksikti, ama bunların yaklaşık yarısı doğru belgeyle de düzelmiyor.
+- **Tavan değil:** `tek-044`'ü Naive üç seed'de de doğru cevapladı, yalnız kanıt parçasıyla üçünde de yanlış.
+- **Düzeltme:** judge'ın 6 hatalı veya tartışmalı kararının hiçbiri Naive'in değil, rapordaki varsayımsal toplam Naive için 48,8 değil 48,6.
+- **Dosyalar** (proje dosyaları, `judge/final-q4/`): `kaynak-test.txt`, `kaynak-test-*.jsonl`, `ek-test-oracle.txt`.
+- **Hâlâ `[PENDING]`:** yalnızca insan etiketleriyle uyum.
+
 ### 27 Aralık 2026: WP1 bölümüne Naive k=7 ve kanıta bağlılık girildi
 
 - **Naive k=7 (ajanla neredeyse eşit token, 3.321 ve 3.219):** %48,0 ± 0,3, k=5'ten farkı yok (p = 0,73). SQL hariç ajandan iyi (27'ye 7 soru, p < 0,001), bütün sorularda fark anlamlı değil (p = 0,18).
@@ -57,6 +67,54 @@ Kurulum ve komutlar: [README.md](../README.md).
 - **Judge denetimi:** "yanlış" denen cevapları Claude okudu, 2 açık hata ve 4 tartışmalı karar buldu. Hepsi doğru sayılsa bile sonuçlar değişmiyor, tablo judge kararlarıyla kaldı.
 - **Dosyalar** (proje dosyaları, `judge/final-q4/`): `rapor-test-k7.txt`, `ek-test-k7.txt`, `baglilik-ayrinti-test-shepsi.jsonl`.
 - **Hâlâ `[PENDING]`:** doğru belge testi, insan etiketleriyle uyum.
+
+### 27 Aralık 2026: Final sunumunun ilk hali
+
+- **Ne:** İsmail'in isteğiyle Claude 45 slaytlık İngilizce sunum hazırladı. Düzenlenebilir artifact olarak duruyor, bağlantısı İsmail'de.
+- **Düzen:** ortak giriş, İsmail (WP1), Mert (WP2), Eren (WP3), ortak sonuç ve ek. Her slaytta konuşmacı notu var.
+- **Sayılar:** yalnızca `60a6364` kayıtları ve bunların judge sonuçları. Kaynak: üç rapor taslağı ve `hata-analizi-sql-cok-adimli.md`. Eski dev denemelerinin sayıları girmedi. Contextual retrieval notu ve sayıları var.
+- **Kayıtlardan yeniden hesaplananlar:** token, süre ve ajanın araç kullanımı. Taslaklarla aynı çıktı.
+- **Sonuç bekleyen yerler** ("Being scored"): doğru belge testi, öğrenci dili, savunmaların normal doğruluğa etkisi.
+- **Kontrol edilecek:** "Who did what" slaytındaki iş bölümü. Veritabanını kuran betik İsmail'in, SQL aracı Mert'in altında yazıyor. Mert ve Eren kendi bölümlerini okumalı.
+- Test soruları slaytlarda yazmıyor, örnekler dev bölümünden.
+
+### 27 Aralık 2026: SQL ve çok adımlı soruların hata analizi
+
+Claude yaptı, **Mert (SQL) ve Eren (çok adımlı) kontrol edecek.** Rapora yapıştırılabilir İngilizce metin: [hata-analizi-sql-cok-adimli.md](hata-analizi-sql-cok-adimli.md). Etiketler ve sayım: `scripts/analiz_hata.py`. Yeni koşu yapılmadı.
+
+- **SQL (Agentic, 129 cevap):** 98 hatanın 69'u sorgudan, 23'ü yanlış araçtan, 6'sı doğru sonucu yanlış veya eksik aktarmaktan. Mert aynı dökümü `mert` branch'inde zaten yapmıştı, burada judge kararlarıyla birleştirildi. İki dosya 8 cevapta ayrılıyor, liste belgede.
+- **Naive ve Advanced'in SQL'deki %2,3'ü şans:** Üçer doğru cevabın hepsi `sql-019`. Sayı tutuyor ama gelen belgelerde cevap yok.
+- **Çok adımlı (sistem başına 126 cevap):** Hataların Naive'de %73'ünde, Advanced'de %74'ünde, Agentic'te %90'ında kanıtın tamamı modele ulaşmadı. Ajan hiçbir soruda belgelerde ikinci kez arama yapmadı, 56 cevapta hiç belge aramadı.
+- **İki kanıt da gelince** Naive 54'te 29, Advanced 54'te 30, Agentic 35'te 25 doğru. Sorular farklı olduğu için oranlar doğrudan karşılaştırılmaz.
+- Yeni eksik kanıt etiketi: `cok-037`. Soru dosyası değiştirilmedi.
+
+### 27 Aralık 2026: Kanıta bağlılık, Naive k=7 ve judge denetimi (test)
+
+Aynı 4-bit kayıtlar (`60a6364`), 170 test sorusu, 3 seed, judge Gemma 4 12B.
+
+**Kanıta bağlılık** (712 karar, Eren'in Mac'inde ölçüldü, dosya eksiksiz):
+
+| | Naive | Advanced | Agentic |
+|---|---|---|---|
+| Cevap verilen (510'da) | 261 | 255 | 212 |
+| Belgeye bağlı, cevap verilenlerde | %55,6 ± 1,4 | %54,9 ± 0,9 | %51,5 ± 6,3 |
+| Dayanaksız cevap, bütün sorularda | %22,7 ± 0,7 | %22,5 ± 0,7 | %20,2 ± 3,2 |
+| `tek`: bağlı / cevap | 93/111 | 93/116 | 34/61 |
+| `cok` | 46/98 | 37/93 | 24/64 |
+| `sql` | 5/46 | 10/42 | 46/71 |
+| `cevaplanamaz` | 1/6 | 0/4 | 5/16 |
+| Doğru ama dayanaksız cevap | 8 | 18 | 19 |
+
+- **Sistemler arasında anlamlı fark yok** (seed başına işaret testleri, en küçük p=0,13).
+- İnsan kontrolü yok. Judge, bir SQL sorgusunun sorulan şeyi gerçekten ölçüp ölçmediğini iyi denetleyemiyor.
+- Naive k=7 bu ölçüme girmedi, denenmedi.
+
+**Naive k=7** (Agentic'e yakın token bütçesi): toplam 48,0 ± 0,3, pass³ 45,9, `tek` 70,6, `cok` 27,0, `sql` 1,6, `cevaplanamaz` 93,0, SQL hariç 63,8, 3.321 token, 3,77 sn.
+
+- k=5'ten farkı yok (p=0,73): daha çok belge doğruluğu artırmadı.
+- Agentic'e karşı: toplamda fark anlamlı değil (p=0,18), SQL hariç Naive önde (p=0,0008), SQL'de Agentic önde (p=0,006).
+
+**Judge'ın "yanlış" kararlarını Claude okudu.** Açık hata 2: `sql-014` (Agentic, seed 0; yalnızca ders kodu eksik) ve `cok-043` (Advanced, seed 0; ders adı farklı, kodlar doğru). Tartışmalı 4: `sql-004` ve `sql-042` (Agentic, seed 0 ve 1), `tek-049` (Agentic, seed 2), `cok-050` (Advanced, seed 1). Altısı da doğru sayılsa toplam 48,6 / 50,8 / 42,0 olur, sonuç değişmez. Kararlar ve tablo değiştirilmedi. "Doğru" kararları aynı biçimde taranmadı.
 
 ### 27 Aralık 2026: WP1 bölümüne doğruluk sonuçları girildi
 
