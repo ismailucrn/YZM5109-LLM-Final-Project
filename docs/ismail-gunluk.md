@@ -50,6 +50,10 @@ Kurulum ve komutlar: [README.md](../README.md).
 
 ## Kayıtlar
 
+### 27 Aralık 2026: Sunuma öğrenci dili örneği eklendi
+
+- **Slayt 23 (İsmail'in isteği):** deneyde kullanılan bir dev sorusunun (`cok-019`) asıl hali, öğrenci diliyle yazılmış hali ve İngilizce anlamı eklendi. Sonuçlar ve sınırlar değişmedi.
+
 ### 27 Aralık 2026: İsmail'in İngilizce konuşma metni
 
 - Sunumun 1-23. slaytları için sade İngilizce konuşma metni, gelebilecek sorulara kısa cevaplar ve zor kelimeler hazırlandı. Yaklaşık 2.300 kelime, 18-21 dakika. Metin İsmail'in özel belgesinde, depoda değil.
