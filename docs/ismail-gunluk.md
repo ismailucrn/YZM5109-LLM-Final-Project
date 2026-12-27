@@ -17,7 +17,7 @@ Son güncelleme: 27 Aralık 2026
 | Contextual retrieval | Hazır, ana deneylerde kapalı (sabitlendi) | `scripts/build_contexts.py`, `rag/search.py` (`contextual=True`) |
 | Naive RAG | Hazır | `rag/naive.py` |
 | Naive'e daha çok belge (ek deney) | Test bitti (k=7, 3 seed): k=5'ten farkı yok | `rag/naive.py --k` |
-| YTÜ-RAG-QA soruları | 200 soruluk taslağı Claude yazdı, insan kontrolü yapılmadı | Depoda değil, dosya İsmail'de. Denetim: `scripts/check_questions.py` |
+| YTÜ-RAG-QA soruları | 200 soruyu Claude yazdı, ekip kontrol etti | Depoda değil, dosya İsmail'de. Denetim: `scripts/check_questions.py` |
 | LLM judge (YTÜ doğruluğu) | YTÜ test puanlandı (üç sistem, 3 seed). Judge: Gemma 4 12B, Claude seçti. 50 cevapta Claude ile uyumu 48/50, etiketlere sonradan İsmail de baktı | `rag/judge.py`, `rag/judge_talimati.md` |
 | Doğru belge testi | Test bitti (84 soru, 3 seed), sonuçlar WP1 taslağında | `rag/oracle.py` |
 | Öğrenci diliyle sorular | Dev bitti (son sunucu ayarı): anlamlı fark yok. Yazımların insan kontrolü bekliyor | `scripts/student_questions.py`, `scripts/eval_student.py` |
@@ -42,13 +42,19 @@ Kurulum ve komutlar: [README.md](../README.md).
 ## Açık konular
 
 - **Judge modelini İsmail onaylamadı.** Gemma 4 12B'yi Claude seçti (ücretsiz, Qwen'den farklı). Başka model istenirse kayıtlar yeniden puanlanabilir, yeni deney gerekmez.
-- **Judge'ın bağımsız insan etiketi yok.** Öneri yaklaşık 50 insan etiketi istiyordu. İsmail'in kararıyla 50 cevabı Claude puanladı (48/50 uyum, kappa 0,92). İsmail sonradan aynı cevaplara baktı ve aynı sonuçları buldu. Sunum buna göre güncellendi, `docs/wp1-report-draft.md` henüz güncellenmedi.
-- **YTÜ-RAG-QA'nın insan kontrolü eksik.** 200 sorunun hiçbirinde kontrol edenin adı yok. Raporda soruları Claude'un yazdığı ve kontrolün nasıl yapıldığı belirtilmeli.
+- **Judge'ın bağımsız insan etiketi yok.** Öneri yaklaşık 50 insan etiketi istiyordu. İsmail'in kararıyla 50 cevabı Claude puanladı (48/50 uyum, kappa 0,92). İsmail sonradan aynı cevaplara baktı ve aynı sonuçları buldu. Sunum ve `docs/wp1-report-draft.md` buna göre güncellendi.
+- **YTÜ-RAG-QA'yı ekip kontrol etti** (İsmail'in bilgisi), ama soru dosyasındaki `checker` alanı boş. Raporda soruları Claude'un yazdığı belirtiliyor.
 - SQL aracı yalnızca Agentic RAG'de olduğu için SQL sorularında kazanması baştan bellidir. Öneri: SQL sorularının sonucunu ayrı raporlamak. Ekip karar vermedi.
 - Öneride "küçük sentetik veritabanı" yazıyor. Bizimki gerçek ders ve sınav verisi içeriyor, yalnızca derslik kapasiteleri uydurma. Ekip onaylamalı.
 - YÖ-007, YÖ-014, YÖ-097, YÖ-103 ve DD-007'nin metni asıl belgeyle bire bir doğrulanamadı. Bunlardan soru yazarken asıl belgeye de bakın.
 
 ## Kayıtlar
+
+### 27 Aralık 2026: WP1 bölümünde insan kontrolü bilgisi güncellendi
+
+- **Yeni bilgi (İsmail):** ekip 200 soruyu ve doğru cevaplarını kontrol etti. 50 test cevabına da Claude'un puanlamasından sonra İsmail baktı ve aynı sonuçları buldu.
+- **Raporda değişen:** soru seti, judge ve sınırlar bölümleri. Soruları Claude'un yazdığı ve 50 cevabı önce Claude'un puanladığı yazmaya devam ediyor. Kappa 0,92, judge ile Claude'un etiketleri arasındadır.
+- **Hâlâ insan kontrolü yok diye yazan:** kanıta bağlılık kararları, hata analizi okumaları ve öğrenci diliyle yazımlar. Bunlar için yeni bir bilgi gelmedi.
 
 ### 27 Aralık 2026: Sunumda 50 cevabın kontrolü İsmail'in isteğiyle güncellendi
 
