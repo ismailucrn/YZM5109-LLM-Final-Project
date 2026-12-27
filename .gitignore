@@ -11,3 +11,5 @@ __pycache__/
 # Rapordaki ogrenci numaralari ve derleme ciktisi
 /report/numaralar.tex
 /report/*.pdf
+/report/*.png
+/report/*.jpg

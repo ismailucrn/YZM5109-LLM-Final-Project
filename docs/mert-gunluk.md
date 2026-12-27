@@ -13,7 +13,7 @@ WP2: Agentic RAG, SQL aracı, verimlilik ölçümü ve SQL sorularının hata an
 | Verimlilik ölçümü (token, gecikme, adım, GPU) | Kod hazır (`rag/efficiency.py`), kullanımı README'de. Son deneylerle çalıştırılacak |
 | SQL sorularının hata analizi | Bitti: 43 test sorusu, 129 cevap. Doğru/yanlış judge'ın, nedenler Claude'un. İnsan kontrolü bekliyor |
 | Rapor, WP2 bölümü | İngilizce taslak tamam: [wp2-report-draft.md](wp2-report-draft.md). İnsan etiketleri bekliyor |
-| Ortak rapor | [report/main.tex](../report/main.tex): IEEE şablonunda tek İngilizce rapor. Derleniyor, 6 sayfa. İki ekran görüntüsü ve ekibin onayı eksik |
+| Ortak rapor | [report/main.tex](../report/main.tex): IEEE şablonunda tek İngilizce rapor. Derleniyor, 6 sayfa. Judge sonuçlarının ekran görüntüsü ve ekibin onayı eksik |
 
 ## Buradan devam etmek için
 
@@ -56,6 +56,13 @@ WP2: Agentic RAG, SQL aracı, verimlilik ölçümü ve SQL sorularının hata an
 - **Zayıf sorgular:** En iyi varyantta bile doğru parça 42 sorunun yaklaşık 29'unda geliyor, Naive 39'unda buluyor. Kaçanların çoğunda ajan soruyu fazla kısaltıyor (ör. "Okulu bir dönem dondurabilir miyim?" için "okul dönmesi").
 
 ## Kayıtlar
+
+### 27 Aralık 2026: 45 test sorusunun elle kontrolü
+
+- 170 test sorusundan rastgele 45'i (seed 5109: 12 tek adımlı, 12 çok adımlı, 12 SQL, 9 cevaplanamaz) Mert elle kontrol etti. Listeler ve kararlar `data/questions/soru_kontrol_*.md`, git'e girmez.
+- **Sonuç:** 44 doğru, 1 kararsız, yanlış cevap yok. Kararsız olan `tek-023`: yerel kredisi olmayan dersler için ikinci bir şart var, cevapta yok. Üç sistemin bu sorudaki kararlarını değiştirmiyor.
+- Soru dosyası değiştirilmedi. Rapor güncellendi. WP taslaklarındaki ve sunumdaki "hiç kimse kontrol etmedi" cümleleri artık eski.
+- Eren'in koşu ekran görüntüsü rapora eklendi (`report/run1.jpg`, git'e girmez).
 
 ### 27 Aralık 2026: Tek rapor ve sunum notları
 
