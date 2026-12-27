@@ -202,6 +202,18 @@ Claude had read the same answers before the judge's verdicts were available and 
 
 H3 assumed that the agent keeps searching until something looks like an answer. That is not what we saw. It made about one tool call per question, and in 28 of the 129 runs it abstained without calling any tool, so some of its correct abstentions were not based on a search.
 
+## Additional trial: questions in student language
+
+The questions are written in correct, formal Turkish. To see whether this matters, Claude rewrote the 30 development questions the way a student might type them on a phone: lower case, no Turkish characters or punctuation, with typos, abbreviations and colloquial wording. The gold answers stayed the same, and the judge saw the original question. This was tried **only on the development set**, so the numbers cannot be compared with the test results above. No person has checked the rewritten questions.
+
+| Development accuracy (%), 30 questions, three seeds | Naive | Advanced | Agentic |
+|---|---|---|---|
+| Original wording | 50.0 ± 3.3 | 53.3 ± 0.0 | 55.6 ± 3.8 |
+| Student wording | 46.7 ± 0.0 | 57.8 ± 1.9 | 50.0 ± 3.3 |
+| Sign test (majority of three seeds) | p = 1.0 | p = 1.0 | p = 0.75 |
+
+No system changed significantly, but 30 questions can only reveal large effects. The largest change was in the agent's SQL questions, from 15 to 3 correct answers out of 21. These are only seven questions (p = 0.13), so this is something to test, not a finding.
+
 ## Limitations
 
 - The questions, the gold answers and the readings in the error analysis were produced by Claude. No person has checked them yet.
@@ -229,6 +241,7 @@ Answers: commit `60a6364` (branch `eren`), server `python scripts/serve_llama.py
 | Agreement of judge and Claude | `python -m rag.judge uyum --split test elle-claude-test-50.csv` | terminal |
 | Error sources | `python -m rag.oracle kaynak --split test data/runs/naive-ytu-test-q4-s*.jsonl --details ...` | `kaynak-test.txt`, `ek-test-oracle.txt` |
 | Naive RAG, 7 passages | the accuracy commands with `k7=data/runs/naive-k7-ytu-test-q4-s?.jsonl` | `rapor-test-k7.txt`, `ek-test-k7.txt` |
+| Student wording (development) | `rag.judge rapor` on the original and rewritten development runs | `rapor-dev-ogrenci.txt`, `ek-dev-ogrenci.txt` |
 | Faithfulness | `python -m rag.baglilik puanla --split test ...`, then `rapor --details ... --out ...` | `baglilik-ayrinti-test-shepsi.jsonl` |
 
 Code, questions, experiments and this draft were produced with Claude and must be listed in the AI usage statement.

@@ -50,6 +50,12 @@ Kurulum ve komutlar: [README.md](../README.md).
 
 ## Kayıtlar
 
+### 27 Aralık 2026: WP1 bölümüne öğrenci dili denemesi girildi
+
+- Ayrı bir ek bölüm olarak yazıldı, test tablolarına karıştırılmadı: yalnızca 30 dev sorusu, yazımların insan kontrolü yok.
+- Hiçbir sistemde anlamlı fark yok (Naive ve Advanced p = 1,0, Agentic p = 0,75). Agentic'in SQL doğrusu 15/21'den 3/21'e indi, ama bu yalnızca 7 soru (p = 0,13).
+- Dosyalar (proje dosyaları, `judge/final-q4/`): `rapor-dev-ogrenci.txt`, `ek-dev-ogrenci.txt`.
+
 ### 27 Aralık 2026: WP1 bölümüne doğru belge testi girildi
 
 - **Doğru belge verilince Naive'in modeli:** tek adımlı %83,3, çok adımlı %59,5 doğru (Naive %70,6 ve %26,2). Çok adımlıda fark anlamlı (p < 0,001), tek adımlıda değil (p = 0,13).
