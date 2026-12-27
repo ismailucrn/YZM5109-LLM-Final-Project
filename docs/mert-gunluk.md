@@ -56,10 +56,17 @@ WP2: Agentic RAG, SQL aracı, verimlilik ölçümü ve SQL sorularının hata an
 
 ## Kayıtlar
 
+### 27 Aralık 2026: SQL etiketleri için elle kontrol dosyası
+
+- `scripts/etiket_kontrol.py hazirla`, 129 SQL cevabından 20'sini `data/questions/sql_etiket_kontrol.md` dosyasına koyar (depoya girmez). Claude'un etiketi dosyada yazmaz. Doldurulunca `karsilastir` uyumu hesaplar.
+- Her soru en çok bir kez, her hata türü en az bir kez var. Örneklem türlere göre seçildi, bu yüzden içindeki doğru oranı bütün cevapların oranı değildir.
+- Etiketler `scripts/wp2_etiketler.py` dosyasına taşındı, `analiz_wp2.py` çıktısı değişmedi.
+- **Eksik:** dosyayı Mert dolduracak. Uyum düşükse etiketler ve rapordaki SQL sayıları gözden geçirilecek.
+
 ### 27 Aralık 2026: Raporun WP2 bölümü ve SQL hata analizi
 
 - `eren` (`2be7401`) ve `ismail` (`c47d584`) çakışmadan birleştirildi.
-- **Yeni dosyalar:** [wp2-report-draft.md](wp2-report-draft.md) ve sayıları üreten `scripts/analiz_wp2.py`. Etiketler betiğin içindedir, kayıtlarla çelişirse betik durur.
+- **Yeni dosyalar:** [wp2-report-draft.md](wp2-report-draft.md) ve sayıları üreten `scripts/analiz_wp2.py`. Etiketler `scripts/wp2_etiketler.py` içindedir, kayıtlarla çelişirse betik durur.
 - **Kayıtlar:** Eren'in 4-bit koşuları (`60a6364`), YTÜ testinin 170 sorusu, seed 0, 1, 2.
 - **SQL:** 129 cevabın 37'si doğru (Claude'un okuması, judge değil). En sık hata, değeri veritabanındaki yazımıyla aramamak (34). Sonra hiç SQL çağırmamak (23).
 - **İpucu denetimindeki eksik:** "Lisansüstü" değeri akademik takvimde geçtiği için geçerli sayılıyor, ama ders ve sınav tablolarında "Yüksek Lisans" yazıyor. 11 cevabı etkiledi. Test görüldüğü için **düzeltilmedi**, raporda yazıldı.
@@ -202,5 +209,6 @@ Geliştirme denemesidir, rapora girmez: model 4-bit, sorular yapay zekâ yazım�
 | 26 Aralık 2026 | Claude Code (Opus 5.6) | 30 dev sorusunda ölçüm ve geçici puanlama | "ytu_rag_qa.jsonl bunu ekledim" | Soru dosyasının SHA256 kontrolü, sistem adı gizli puanlama. İnsan kontrolü yapılmadı |
 | 26 Aralık 2026 | Claude Code (Opus 5.6) | SQL hatalarının düzeltilmesi | "SQL'i düzelt" | 87 birim testi, 8 varyant ve 3 seed, eski sorguların yeniden çalıştırılması |
 | 27 Aralık 2026 | Claude Code (Opus 5.6) | WP2 rapor taslağı, SQL hata analizi | "WP2 bölümünü yaz" | Etiketler kayıtlarla otomatik karşılaştırıldı, verimlilik tablosu yeniden üretildi, 99 birim testi. İnsan kontrolü yapılmadı |
+| 27 Aralık 2026 | Claude Code (Opus 5.6) | SQL etiketleri için kontrol dosyası | "Kontrol listesi hazırla" | Karşılaştırma örnek bir doldurmayla denendi. Mert'in kontrolü bekleniyor |
 
 Mert'in kendi kontrolü (kodu okuma, cevapları okuma) yapıldıkça bu tabloya eklenmeli.
