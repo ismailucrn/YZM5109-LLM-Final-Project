@@ -64,6 +64,7 @@ The final runs used commit `60a6364`, seeds 0, 1 and 2, temperature 0.7 and top-
 
 ## Notes
 
+- `rag.baglilik` without `--details` counts slightly more answers than the report (for example 265 instead of 261 for Naive RAG). The report also leaves out answers that the accuracy judge marked as "no answer". For those numbers add `--details data/judge/ayrinti-test-asil.jsonl`.
 - `agentic-zorunlu-*` is the diagnostic "must search" variant (Table III), not a main result.
 - `*-dev-*` and `*-ogrenci-*` are development runs. `code/data/runs/development/` holds earlier trials with older settings. No number in the result tables comes from them.
 """
@@ -85,7 +86,7 @@ def add_dir(target, folder, pattern="*"):
             add(f"{target}/{f.name}", f)
 
 
-archive = subprocess.run(["git", "archive", "--format=zip", "HEAD"], cwd=ROOT, capture_output=True, check=True).stdout
+archive = subprocess.run(["git", "-c", "core.autocrlf=false", "archive", "--format=zip", "HEAD"], cwd=ROOT, capture_output=True, check=True).stdout
 with zipfile.ZipFile(io.BytesIO(archive)) as z:
     for n in z.namelist():
         if not n.endswith("/") and not n.startswith("report/"):
