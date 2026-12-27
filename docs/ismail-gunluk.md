@@ -53,7 +53,8 @@ Kurulum ve komutlar: [README.md](../README.md).
 ### 27 Aralık 2026: Sunuma savunmaların normal doğruluğa etkisi eklendi
 
 - **Slayt 43:** saldırısız kontrol koşusunda, savunmalarla anlamlı bir doğruluk düşüşü görülmedi (en küçük p = 0,69). 42 soru küçük bir düşüşü göstermeye yetmeyebilir, slaytta da böyle yazıyor. Kaynak: `judge/final-q4/rapor-test-kontrol.txt`, `ek-test-kontrol.txt`.
-- **"To be added later" alanı artık yalnızca slayt 16'da:** judge'ın insan etiketleriyle uyumu.
+- **50 test cevabını ekip yerine Claude puanladı** (İsmail'in kararı). Slayt 16'ya 48/50 ve kappa 0,92 yazıldı. Bunun insan doğrulaması olmadığı slayt 16, 45 ve 46'da belirtiliyor.
+- Sunumda sonuç bekleyen "To be added later" alanı kalmadı.
 
 ### 27 Aralık 2026: Savunmalar normal doğruluğu düşürüyor mu? (injection kontrolü)
 
