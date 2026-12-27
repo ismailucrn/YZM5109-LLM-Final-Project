@@ -55,7 +55,7 @@ Kurulum ve komutlar: [README.md](../README.md).
 - **Slayt 21, doğru belge testi:** doğruluk ve hataların kaynağı, üç sistem için. Kaynak: `judge/final-q4/rapor-test-oracle.txt`, `ek-test-oracle.txt`, `kaynak-test.txt`.
 - **Slayt 22 (yeni), öğrenci dili:** yalnızca 30 dev sorusu, test sayılarıyla karşılaştırılmaması gerektiği slaytta yazıyor. Kaynak: `rapor-dev-ogrenci.txt`, `ek-dev-ogrenci.txt`.
 - Ajanın SQL doğruluğu öğrenci diliyle %71,4'ten %14,3'e indi. Yalnızca 7 soru, anlamlı değil (p = 0,125).
-- Sunum 46 slayt oldu. **Sonuç bekleyen tek yer** slayt 40: savunmaların normal doğruluğa etkisi.
+- Sunum 46 slayt oldu. **Sonuç bekleyen iki yer** sarı kutuda "To be added later" diye yazıyor: slayt 15 (judge'ın insan etiketleriyle uyumu) ve slayt 40 (savunmaların normal doğruluğa etkisi).
 
 ### 27 Aralık 2026: WP1 bölümüne öğrenci dili denemesi girildi
 
