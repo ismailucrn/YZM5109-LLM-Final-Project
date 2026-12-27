@@ -344,6 +344,13 @@ The agent invented an answer in 16 of 129 runs, Naive RAG in 6 and Advanced RAG 
 
 \textbf{Practical advice.} For similar document collections and a similar model, a simple pipeline is a good start. Naive RAG was faster and Advanced RAG used fewer tokens, with no measurable difference in accuracy. Sending only timetable and exam questions to SQL in code, showing the model the stored values and retrying after an empty result look promising. We did not test these ideas, because the errors were found on test questions.
 
+\begin{figure*}[t]
+\centering
+\IfFileExists{run1.jpg}{\includegraphics[width=0.85\textwidth]{run1.jpg}}{\fcolorbox{red}{white}{\textcolor{red}{TODO: add run1.jpg (terminal of a run)}}}
+\caption{Advanced RAG answering one development question: answer, rewritten query, reranked passages, tokens and time.}
+\label{fig:run1}
+\end{figure*}
+
 \section{Limitations}
 
 \begin{itemize}
@@ -378,12 +385,7 @@ Code: \url{https://github.com/ismailucrn/YZM5109-LLM-Final-Project}. All final a
 
 % Screenshots of successful runs (required by the guidelines).
 % Put the images next to this file as run1.jpg and run2.png (git-ignored: they may show questions).
-\begin{figure*}[t]
-\centering
-\IfFileExists{run1.jpg}{\includegraphics[width=0.85\textwidth]{run1.jpg}}{\fcolorbox{red}{white}{\textcolor{red}{TODO: add run1.jpg (terminal of a run)}}}
-\caption{Advanced RAG answering one development question: answer, rewritten query, reranked passages, tokens and time.}
-\label{fig:run1}
-\end{figure*}
+
 
 \begin{figure}[t]
 \centering
