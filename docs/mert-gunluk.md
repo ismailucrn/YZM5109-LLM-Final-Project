@@ -57,13 +57,19 @@ WP2: Agentic RAG, SQL aracı, verimlilik ölçümü ve SQL sorularının hata an
 
 ## Kayıtlar
 
+### 27 Aralık 2026: Son teslim sürümü
+
+- **Kontrol sayısı:** Mert bildirdi, ekip 200 sorunun hepsini kontrol etti. Rapor, AI kaydı ve konuşma metni buna göre değişti. Soru başına yazılı karar yalnızca 45 soruda var, raporda bu da yazıyor.
+- İsmail AI kaydındaki bölümünü ve raporu onayladı (Mert'in bildirdiği). Raporda her üyenin katkısı ayrı paragraf oldu.
+- `ismail` branch'i birleştirildi. Zip'i Mert yükleyecek.
+
 ### 27 Aralık 2026: İsmail'in judge çıktıları işlendi
 
 - `judge-ciktilari.zip` `data/judge/` içine açıldı (git'e girmez). `rag.judge rapor` burada yeniden çalıştırıldı, çıktı İsmail'in `rapor-test-asil.txt` dosyasıyla aynı. Bağlılık sayıları (55,6 / 54,9 / 51,5) ve kappa (0,92) da yeniden üretildi.
 - Rapora bu komutun terminal görüntüsü kondu (`report/run2.png`). İsmail'in tablosu eklenmedi: sayıları Tablo I ve II'de zaten var, resmi de terminal görüntüsü değil.
 - `tek-023`: Advanced üç seed'de de `dogru`. Daha katı bir cevapla tek adımlı doğruluğu 2,4 puan düşerdi.
 - İsmail 50 judge etiketine sonradan baktığını yazmış. Rapora "bağımsız değil" notuyla girdi.
-- **Açık çelişki:** `ismail` branch'i "ekip 200 soruyu kontrol etti" diyor, rapor 45 diyor. Netleşene kadar `ismail` birleştirilmedi, rapor 45'te kaldı.
+- `ismail` branch'i "ekip 200 soruyu kontrol etti" diyordu, rapor 45 diyordu. Mert, İsmail'in sayısının doğru olduğunu bildirdi, yukarıdaki kayda bakın.
 
 ### 27 Aralık 2026: Raporda iki bölüm düzenlendi
 

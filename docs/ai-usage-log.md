@@ -11,9 +11,10 @@ Each entry gives the tool, the purpose, the key prompt and how the output was ch
 
 ## Checks done by people
 
+- **27 December 2026, the group:** the 200 questions and their gold answers (stated by İsmail in `docs/ismail-gunluk.md` and confirmed by Mert). Decisions per question were recorded only for the sample below.
 - **27 December 2026, Mert:** random sample of 45 of the 170 test questions, compared with the gold passages or the query results. 44 were marked correct and 1 unclear (`tek-023`). Claude drew the sample and prepared the checklists.
 - **27 December 2026, İsmail:** read the 50 test answers used to check the judge, after Claude had labelled them, and agreed with all of Claude's labels. This is not an independent set of labels.
-- Not checked by a person, as far as recorded: the other questions, the judge's remaining verdicts and the error labels.
+- Not checked by a person, as far as recorded: the judge's remaining verdicts, the faithfulness verdicts and the error labels.
 
 ## Mert Metin (WP2: Agentic RAG, SQL, efficiency)
 
@@ -33,8 +34,7 @@ Each entry gives the tool, the purpose, the key prompt and how the output was ch
 
 ## İsmail Uçuran (WP1: data, Naive RAG, questions, judge)
 
-<!-- TASLAK: Claude, İsmail'in günlüğünden çıkardı. İsmail onaylayınca bu satırı ve alttaki uyarıyı silin. -->
-**DRAFT, not yet confirmed by İsmail.** Compiled by Claude from his journal, which records the requests only partly.
+Compiled by Claude from İsmail's journal, which records the requests only partly, and approved by İsmail.
 
 1. **22 December, Claude Code.** Purpose: scripts that download, clean and split the YTÜ documents, the SQLite database and the HotpotQA subset. Prompt: not recorded. Check: 28 automatic data checks.
 2. **24 December, Claude Code.** Purpose: shared retrieval and Naive RAG. Prompt: not recorded. Check: unit tests, comparison of two embedding models on 42 trial questions and 200 HotpotQA questions.

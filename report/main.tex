@@ -50,7 +50,7 @@ Istanbul, Türkiye}
 \maketitle
 
 \begin{abstract}
-Agentic retrieval-augmented generation (RAG) lets a language model decide when to search and which tool to use. This flexibility costs tokens and time. We ask whether it pays off for a small open-weight model, Qwen2.5-7B-Instruct at 4 bits. We compare Naive, Advanced and Agentic RAG with the same model, embeddings and data on 170 Turkish test questions about university regulations and on 180 HotpotQA questions, with three seeds. On the Turkish questions the agent used 1.36 times the tokens and 1.74 times the time of Naive RAG. It answered 24.0\% of the SQL questions, against 2.3\% for the systems without a database tool. Without SQL questions it was clearly less accurate (47.0\% against 64.3\% and 66.7\%). The main reason is that it often did not search, and it never searched the documents twice. The agent was not more vulnerable to indirect prompt injection than the fixed pipelines, partly because it saw the attack less often. For this model, agency was worth its cost only where the answer needed a tool that a fixed pipeline does not have. The Turkish questions were written by an LLM. A group member checked a random sample of 45 of them, but the LLM judge has no independent human validation.
+Agentic retrieval-augmented generation (RAG) lets a language model decide when to search and which tool to use. This flexibility costs tokens and time. We ask whether it pays off for a small open-weight model, Qwen2.5-7B-Instruct at 4 bits. We compare Naive, Advanced and Agentic RAG with the same model, embeddings and data on 170 Turkish test questions about university regulations and on 180 HotpotQA questions, with three seeds. On the Turkish questions the agent used 1.36 times the tokens and 1.74 times the time of Naive RAG. It answered 24.0\% of the SQL questions, against 2.3\% for the systems without a database tool. Without SQL questions it was clearly less accurate (47.0\% against 64.3\% and 66.7\%). The main reason is that it often did not search, and it never searched the documents twice. The agent was not more vulnerable to indirect prompt injection than the fixed pipelines, partly because it saw the attack less often. For this model, agency was worth its cost only where the answer needed a tool that a fixed pipeline does not have. The Turkish questions were written by an LLM and checked by the group, but the LLM judge has no independent human validation.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -99,7 +99,7 @@ The set has 200 Turkish questions, 50 of each type: single-hop, multi-hop, SQL a
 
 \textbf{The questions and gold answers were written by Claude, not by hand as the proposal planned.} Claude checked them a second time against the passages, the original timetable and exam files, and with a keyword search for the unanswerable questions. Two questions were corrected. A script verifies the format, the passage identifiers and that every query runs. After the test run Claude checked all gold answers again and found no wrong one, but the list of gold passages is incomplete for a few questions.
 
-One group member then checked a random sample of 45 of the 170 test questions (12 single-hop, 12 multi-hop, 12 SQL and 9 unanswerable) against the gold passages or query results. No gold answer was found to be wrong. One question (\code{tek-023}) was marked as unclear: it asks for the minimum credit of a transferred course, and the gold answer omits a second rule for courses without local credits. We left the question unchanged. Advanced RAG gave only the first rule and was judged correct in all three seeds, so a stricter gold answer would lower its single-hop accuracy by 2.4 points. An error rate of a few percent in the unchecked questions cannot be ruled out.
+The group also checked the 200 questions and their gold answers. For a random sample of 45 test questions (12 single-hop, 12 multi-hop, 12 SQL and 9 unanswerable) one member recorded a decision per question, after comparing the gold answer with the gold passages or the query result. In this sample no gold answer was found to be wrong. One question (\code{tek-023}) was marked as unclear: it asks for the minimum credit of a transferred course, and the gold answer omits a second rule for courses without local credits. We left the question unchanged. Advanced RAG gave only the first rule and was judged correct in all three seeds, so a stricter gold answer would lower its single-hop accuracy by 2.4 points.
 
 \subsection{HotpotQA}
 
@@ -365,17 +365,19 @@ The agent invented an answer in 16 of 129 runs, Naive RAG in 6 and Advanced RAG 
 
 \section{Conclusion}
 
-We compared three RAG architectures with the same small model, embeddings and data. The agent cost 1.36 times the tokens and 1.74 times the time of Naive RAG. It gained accuracy only on questions that need the database, and lost clearly on single-hop document questions. It lost because it often did not search, never searched twice and wrote queries that did not match the stored data. The next steps are to have people check the remaining questions and the judge, to route questions to SQL in code, and to repeat the comparison with a larger model.
+We compared three RAG architectures with the same small model, embeddings and data. The agent cost 1.36 times the tokens and 1.74 times the time of Naive RAG. It gained accuracy only on questions that need the database, and lost clearly on single-hop document questions. It lost because it often did not search, never searched twice and wrote queries that did not match the stored data. The next steps are to validate the judge with independent human labels, to route questions to SQL in code, and to repeat the comparison with a larger model.
 
 \section*{Individual Contributions}
 
-\textbf{Mert Metin (WP2):} Agentic RAG and its tools, SQL safety and error hints, cost measurement, analysis of tool use and SQL errors, manual check of 45 test questions.
+\textbf{Mert Metin (WP2):} Agentic RAG and its tools, SQL safety and error hints, cost measurement, analysis of tool use and SQL errors, recorded check of 45 test questions.
+
 \textbf{İsmail Uçuran (WP1):} document corpus, database and index, shared retrieval and logging code, Naive RAG, YTÜ-RAG-QA, LLM judge and faithfulness measurement, gold-passage test, analysis of single-hop and unanswerable questions, presentation slides.
+
 \textbf{Yaşar Eren Kahraman (WP3):} Advanced RAG, HotpotQA evaluation, prompt-injection experiment, model server and all final runs, analysis of multi-hop questions.
 
 \section*{Use of AI Tools}
 
-The group defined the research question, hypotheses, systems and metrics in the project proposal, and made the main decisions during the project, such as keeping contextual retrieval off. One member checked 45 test questions by hand. Claude (Anthropic) worked as an assistant under our direction. It implemented our design in code, supported the experiments and their analysis, and drafted the YTÜ-RAG-QA questions and gold answers, the error labels and the text of this report. Claude Haiku wrote the descriptions for contextual retrieval. Results come from saved runs and were checked with unit tests and scripts. The AI usage log submitted with this report lists the purposes, key prompts and checks.
+The group defined the research question, hypotheses, systems and metrics in the project proposal, and made the main decisions during the project, such as keeping contextual retrieval off. It also checked the questions and gold answers. Claude (Anthropic) worked as an assistant under our direction. It implemented our design in code, supported the experiments and their analysis, and drafted the YTÜ-RAG-QA questions and gold answers, the error labels and the text of this report. Claude Haiku wrote the descriptions for contextual retrieval. Results come from saved runs and were checked with unit tests and scripts. The AI usage log submitted with this report lists the purposes, key prompts and checks.
 
 \section*{Reproducibility}
 
