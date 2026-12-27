@@ -50,6 +50,17 @@ Kurulum ve komutlar: [README.md](../README.md).
 
 ## Kayıtlar
 
+### 27 Aralık 2026: Sunum ve rapor taslaklarının bağımsız kontrolü
+
+Claude, sayıları özet dosyalardan değil ham kayıtlardan ve ayrı yazılmış kodla yeniden hesapladı.
+
+- **Tutan sayılar:** doğruluk, pass³, işaret testleri, kanıt tabloları, doğru belge testi, bağlılık, token ve süre, araç kullanımı, SQL hata tablosu, HotpotQA, saldırı oranları, judge ile Claude uyumu, contextual retrieval. Üç sistemin model ve üretim ayarları aynı, eksik veya tekrarlı soru yok.
+- **Test soruları depoda yok:** 200 sorunun tam metni, çekilen dört branch'in geçmişinde ve PR metinlerinde arandı, bulunmadı. Kısmi alıntı ve cevap metni aranmadı.
+- **WP1'e eklenen iki sınırlama:** Embedding, HotpotQA'nın 180 test sorusu da kullanılarak seçildi. 10 test sorusu, herkese açık deneme sorularıyla aynı parçaya dayanıyor (dev ile ortak olanlarla birlikte 18 soru).
+- **Eren'e, WP3 taslağı eskidi:** Girişte ve çok adımlı hata analizinde judge'ın çalışmadığı yazıyor, oysa çalıştı. Sınırlamalardaki "No setting was chosen from that comparison" cümlesi de yanlış, çünkü embedding o soruların tamamıyla seçildi. Cevaplanamaz sorulardaki %73,6 yalnızca sabit cümleyi sayar, WP1'deki %87,6 judge kararıdır. Raporda ikisinin farkı yazılmalı.
+- **Mert ve Eren'e:** SQL hata analizi iki dosyada var, son rapora WP2'deki girmeli. Çok adımlı analizi Claude `ismail` branch'inde yazdı, Eren'in okuması gerekiyor.
+- **Kontrol edilemeyenler:** insan etiketleri, öneri metni, Eren'in bilgisayarındaki süre ve bellek ölçümünün kendisi, judge'ın yeniden çalıştırılması.
+
 ### 27 Aralık 2026: Sunuma doğru belge testi ve öğrenci dili eklendi
 
 - **Slayt 21, doğru belge testi:** doğruluk ve hataların kaynağı, üç sistem için. Kaynak: `judge/final-q4/rapor-test-oracle.txt`, `ek-test-oracle.txt`, `kaynak-test.txt`.

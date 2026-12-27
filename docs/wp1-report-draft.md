@@ -217,7 +217,8 @@ No system changed significantly, but 30 questions can only reveal large effects.
 ## Limitations
 
 - The questions, the gold answers and the readings in the error analysis were produced by Claude. No person has checked them yet.
-- 14 of the 170 test questions rely on a passage that is also gold evidence for a development question.
+- 14 of the 170 test questions rely on a passage that is also gold evidence for a development question, and 10 on a passage used by one of the 42 public trial questions (18 different test questions in total). No test question or gold answer was used to tune a system.
+- The embedding model was chosen partly on all 200 HotpotQA questions, including the 180 that later formed the HotpotQA test set. All three systems use the same embedding model, so this does not favour one of them, but the absolute HotpotQA scores may be slightly optimistic.
 - Evidence recall counts only the labelled passages. Because some labels are incomplete (`tek-039`, `cok-033`, `cok-041`), the reported recall is slightly too low.
 - With 42 or 43 questions per type, differences of a few points cannot be detected.
 - The database contains real course and exam data. Only the classroom capacities are synthetic, although the proposal planned a fully synthetic database.
