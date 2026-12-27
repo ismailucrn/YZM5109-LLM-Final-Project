@@ -18,7 +18,7 @@ Son güncelleme: 27 Aralık 2026
 | Naive RAG | Hazır | `rag/naive.py` |
 | Naive'e daha çok belge (ek deney) | Test bitti (k=7, 3 seed): k=5'ten farkı yok | `rag/naive.py --k` |
 | YTÜ-RAG-QA soruları | 200 soruluk taslağı Claude yazdı, insan kontrolü yapılmadı | Depoda değil, dosya İsmail'de. Denetim: `scripts/check_questions.py` |
-| LLM judge (YTÜ doğruluğu) | YTÜ test puanlandı (üç sistem, 3 seed). Judge: Gemma 4 12B, Claude seçti. 50 cevapta Claude ile uyumu 48/50, insan doğrulaması yok | `rag/judge.py`, `rag/judge_talimati.md` |
+| LLM judge (YTÜ doğruluğu) | YTÜ test puanlandı (üç sistem, 3 seed). Judge: Gemma 4 12B, Claude seçti. 50 cevapta Claude ile uyumu 48/50, etiketlere sonradan İsmail de baktı | `rag/judge.py`, `rag/judge_talimati.md` |
 | Doğru belge testi | Test bitti (84 soru, 3 seed), sonuçlar WP1 taslağında | `rag/oracle.py` |
 | Öğrenci diliyle sorular | Dev bitti (son sunucu ayarı): anlamlı fark yok. Yazımların insan kontrolü bekliyor | `scripts/student_questions.py`, `scripts/eval_student.py` |
 | Rapor, WP1 bölümü | İngilizce taslak, doğruluk, Naive k=7, bağlılık ve doğru belge testi girildi. `[PENDING]` kalmadı, ekibin okuması bekleniyor | [wp1-report-draft.md](wp1-report-draft.md), `scripts/analiz_wp1.py` |
@@ -42,13 +42,21 @@ Kurulum ve komutlar: [README.md](../README.md).
 ## Açık konular
 
 - **Judge modelini İsmail onaylamadı.** Gemma 4 12B'yi Claude seçti (ücretsiz, Qwen'den farklı). Başka model istenirse kayıtlar yeniden puanlanabilir, yeni deney gerekmez.
-- **Judge'ın insan doğrulaması yok.** Öneri yaklaşık 50 insan etiketi istiyordu. İsmail'in kararıyla 50 cevabı Claude puanladı (48/50 uyum, kappa 0,92). Raporda sınır olarak yazılır.
+- **Judge'ın bağımsız insan etiketi yok.** Öneri yaklaşık 50 insan etiketi istiyordu. İsmail'in kararıyla 50 cevabı Claude puanladı (48/50 uyum, kappa 0,92). İsmail sonradan aynı cevaplara baktı ve aynı sonuçları buldu. Sunum buna göre güncellendi, `docs/wp1-report-draft.md` henüz güncellenmedi.
 - **YTÜ-RAG-QA'nın insan kontrolü eksik.** 200 sorunun hiçbirinde kontrol edenin adı yok. Raporda soruları Claude'un yazdığı ve kontrolün nasıl yapıldığı belirtilmeli.
 - SQL aracı yalnızca Agentic RAG'de olduğu için SQL sorularında kazanması baştan bellidir. Öneri: SQL sorularının sonucunu ayrı raporlamak. Ekip karar vermedi.
 - Öneride "küçük sentetik veritabanı" yazıyor. Bizimki gerçek ders ve sınav verisi içeriyor, yalnızca derslik kapasiteleri uydurma. Ekip onaylamalı.
 - YÖ-007, YÖ-014, YÖ-097, YÖ-103 ve DD-007'nin metni asıl belgeyle bire bir doğrulanamadı. Bunlardan soru yazarken asıl belgeye de bakın.
 
 ## Kayıtlar
+
+### 27 Aralık 2026: Sunumda 50 cevabın kontrolü İsmail'in isteğiyle güncellendi
+
+- **Yeni bilgi (İsmail):** 50 test cevabına sonradan kendisi de baktı ve Claude'un etiketleriyle birebir aynı sonuçları buldu. Kontrol etiketlerden sonra yapıldığı için "bağımsız" veya "kör" insan etiketi diye yazılmaz.
+- **Slayt 16:** satır "against our reading" oldu, insan doğrulaması olmadığını söyleyen paragraf kalktı. Etiketlerin nasıl verildiği konuşmacı notunda yazıyor.
+- **Slayt 46:** "No person has checked them" maddesi kalktı, alttaki not ve konuşmacı notu buna göre değişti.
+- **Slayt 10:** indirme tarihi kalktı. **Slayt 3 ve 45:** judge ile ilgili ifadeler aynı bilgiye uyduruldu.
+- **Değişmeyen:** slayt 14'teki soruların insan kontrolü cümlesi, İsmail'in cevabını bekliyor.
 
 ### 27 Aralık 2026: Rapor için judge tablosu ve çıktı paketi
 
