@@ -50,6 +50,11 @@ Kurulum ve komutlar: [README.md](../README.md).
 
 ## Kayıtlar
 
+### 27 Aralık 2026: İsmail'in İngilizce konuşma metni
+
+- Sunumun 1-23. slaytları için sade İngilizce konuşma metni, gelebilecek sorulara kısa cevaplar ve zor kelimeler hazırlandı. Yaklaşık 2.300 kelime, 18-21 dakika. Metin İsmail'in özel belgesinde, depoda değil.
+- Sayılar sunumun canlı halinden ve `docs/wp1-report-draft.md` dosyasından alındı. Sunumda değişiklik yapılmadı.
+
 ### 27 Aralık 2026: WP1 bölümünde insan kontrolü bilgisi güncellendi
 
 - **Yeni bilgi (İsmail):** ekip 200 soruyu ve doğru cevaplarını kontrol etti. 50 test cevabına da Claude'un puanlamasından sonra İsmail baktı ve aynı sonuçları buldu.
