@@ -9,8 +9,8 @@ WP3: Advanced RAG, HotpotQA, güvenlik ölçümü ve çok adımlı soruların ha
 | Advanced RAG (`rag/advanced.py`, `rag/hybrid.py`) | Hazır, talimatlar donduruldu |
 | HotpotQA (`scripts/run_hotpotqa.py`, `rag/hotpot_eval.py`) | 4-bit ile üç sistem bitti (3 seed) |
 | Prompt injection (`rag/injection.py`) | 4-bit ile üç sistem bitti (42 test sorusu, 3 seed). "Yanlış bilgi" satırını bir insan okumalı, araç kötüye kullanımı saldırısı yazılmadı |
-| YTÜ koşuları (`scripts/run_ytu.py`) | 4-bit ile bitti: dev, test, doğru belge testi, Naive k=7, öğrenci dili (dev). Doğruluk için judge bekleniyor |
-| Rapor | WP3 bölümünün İngilizce taslağı: [wp3-report-draft.md](wp3-report-draft.md) |
+| YTÜ koşuları (`scripts/run_ytu.py`) | 4-bit ile bitti: dev, test, doğru belge testi, Naive k=7, öğrenci dili (dev). Doğruluğu judge puanladı ([WP1 taslağı](wp1-report-draft.md)) |
+| Rapor | WP3 bölümünün İngilizce taslağı tamam, ekibin okuması bekleniyor: [wp3-report-draft.md](wp3-report-draft.md) |
 
 ## Diğer sistemler için
 
@@ -23,9 +23,17 @@ WP3: Advanced RAG, HotpotQA, güvenlik ölçümü ve çok adımlı soruların ha
 - Ekip, Advanced RAG'deki kaynak isteyen cümleyi onaylamalı.
 - HotpotQA'nın ilk 20 sorusu dev sayıldı, sonuçlar kalan 180 sorudandır. Agentic de aynı ayrımı kullanmalı.
 - 4-bit sonuçlar 8-bit veya vLLM sonuçlarıyla aynı tabloya konmaz. Raporda yalnızca `60a6364` ile alınan 4-bit kayıtlar kullanılır.
-- YTÜ testteki çok adımlı soruların hata analizi judge kararlarını bekliyor.
+- YTÜ çok adımlı hata analizindeki neden etiketlerini bir insan okumadı.
 
 ## Kayıtlar
+
+### 27 Aralık 2026: WP3 taslağı judge sonuçlarıyla güncellendi
+
+- `ismail` (`e193480`) birleştirildi. Çok adımlı YTÜ hata analizi [hata-analizi-sql-cok-adimli.md](hata-analizi-sql-cok-adimli.md) dosyasından kısaltılarak WP3 taslağına alındı. Son rapora yalnızca WP3'teki girmeli.
+- **Kontrol edilen:** kanıtın modele ulaşma sayıları, ajanın araç kullanımı ve iki kanıtın da geldiği koşular ham kayıtlardan yeniden sayıldı, tuttu. "İki kanıt da vardı" grubundaki 59 başarısız cevabın etiketlerini Claude okudu, değişiklik gerekmedi. Sınırda olan: `cok-023`, Advanced, seed 0 ("bilgi yok" yerine "bilgilerden biri eksik" de denebilir). İnsan kontrolü değildir.
+- **Kontrol edilemeyen:** judge kararlarının dosyası (`ayrinti-test-asil.jsonl`) Eren'in bilgisayarında yok. Doğru/yanlış sayıları İsmail'in dosyalarından alındı.
+- **Düzeltilenler:** "judge çalışmadı" ve "savunmaların doğruluğa etkisi ölçülmedi" cümleleri kaldırıldı, savunmasız ve savunmalı kontrol doğruluğu eklendi. Embedding'in HotpotQA sorularıyla seçildiği yazıldı. Ajanın %73,6 (sabit cümle) ve %87,6 (judge) çekimserlik oranlarının farkı açıklandı.
+- **Kanıta bağlılık sayıları neden iki türlü:** aşağıdaki kayıt yalnızca bağlılık kararlarını kullanır. WP1'deki sayılar (55,6 / 54,9 / 51,5), doğruluk judge'ının "cevap yok" dediği cevapları da çıkarır. Raporda WP1'dekiler kullanılmalı.
 
 ### 27 Aralık 2026: Kanıta bağlılık puanlaması
 
