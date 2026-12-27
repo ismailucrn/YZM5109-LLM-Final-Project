@@ -13,7 +13,7 @@ WP2: Agentic RAG, SQL aracı, verimlilik ölçümü ve SQL sorularının hata an
 | Verimlilik ölçümü (token, gecikme, adım, GPU) | Kod hazır (`rag/efficiency.py`), kullanımı README'de. Son deneylerle çalıştırılacak |
 | SQL sorularının hata analizi | Bitti: 43 test sorusu, 129 cevap. Doğru/yanlış judge'ın, nedenler Claude'un. İnsan kontrolü bekliyor |
 | Rapor, WP2 bölümü | İngilizce taslak tamam: [wp2-report-draft.md](wp2-report-draft.md). İnsan etiketleri bekliyor |
-| Ortak rapor | [report/main.tex](../report/main.tex): IEEE şablonunda tek İngilizce rapor. Derleniyor, 6 sayfa. Judge sonuçlarının ekran görüntüsü ve ekibin onayı eksik |
+| Ortak rapor | [report/main.tex](../report/main.tex): IEEE şablonunda tek İngilizce rapor. Derleniyor, 6 sayfa. Ekibin onayı eksik |
 
 ## Buradan devam etmek için
 
@@ -56,6 +56,14 @@ WP2: Agentic RAG, SQL aracı, verimlilik ölçümü ve SQL sorularının hata an
 - **Zayıf sorgular:** En iyi varyantta bile doğru parça 42 sorunun yaklaşık 29'unda geliyor, Naive 39'unda buluyor. Kaçanların çoğunda ajan soruyu fazla kısaltıyor (ör. "Okulu bir dönem dondurabilir miyim?" için "okul dönmesi").
 
 ## Kayıtlar
+
+### 27 Aralık 2026: İsmail'in judge çıktıları işlendi
+
+- `judge-ciktilari.zip` `data/judge/` içine açıldı (git'e girmez). `rag.judge rapor` burada yeniden çalıştırıldı, çıktı İsmail'in `rapor-test-asil.txt` dosyasıyla aynı. Bağlılık sayıları (55,6 / 54,9 / 51,5) ve kappa (0,92) da yeniden üretildi.
+- Rapora bu komutun terminal görüntüsü kondu (`report/run2.png`). İsmail'in tablosu eklenmedi: sayıları Tablo I ve II'de zaten var, resmi de terminal görüntüsü değil.
+- `tek-023`: Advanced üç seed'de de `dogru`. Daha katı bir cevapla tek adımlı doğruluğu 2,4 puan düşerdi.
+- İsmail 50 judge etiketine sonradan baktığını yazmış. Rapora "bağımsız değil" notuyla girdi.
+- **Açık çelişki:** `ismail` branch'i "ekip 200 soruyu kontrol etti" diyor, rapor 45 diyor. Netleşene kadar `ismail` birleştirilmedi, rapor 45'te kaldı.
 
 ### 27 Aralık 2026: Raporda iki bölüm düzenlendi
 

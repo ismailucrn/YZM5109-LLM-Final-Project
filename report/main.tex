@@ -50,7 +50,7 @@ Istanbul, Türkiye}
 \maketitle
 
 \begin{abstract}
-Agentic retrieval-augmented generation (RAG) lets a language model decide when to search and which tool to use. This flexibility costs tokens and time. We ask whether it pays off for a small open-weight model, Qwen2.5-7B-Instruct at 4 bits. We compare Naive, Advanced and Agentic RAG with the same model, embeddings and data on 170 Turkish test questions about university regulations and on 180 HotpotQA questions, with three seeds. On the Turkish questions the agent used 1.36 times the tokens and 1.74 times the time of Naive RAG. It answered 24.0\% of the SQL questions, against 2.3\% for the systems without a database tool. Without SQL questions it was clearly less accurate (47.0\% against 64.3\% and 66.7\%). The main reason is that it often did not search, and it never searched the documents twice. The agent was not more vulnerable to indirect prompt injection than the fixed pipelines, partly because it saw the attack less often. For this model, agency was worth its cost only where the answer needed a tool that a fixed pipeline does not have. The Turkish questions were written by an LLM. A group member checked a random sample of 45 of them, but the LLM judge has not been validated by people.
+Agentic retrieval-augmented generation (RAG) lets a language model decide when to search and which tool to use. This flexibility costs tokens and time. We ask whether it pays off for a small open-weight model, Qwen2.5-7B-Instruct at 4 bits. We compare Naive, Advanced and Agentic RAG with the same model, embeddings and data on 170 Turkish test questions about university regulations and on 180 HotpotQA questions, with three seeds. On the Turkish questions the agent used 1.36 times the tokens and 1.74 times the time of Naive RAG. It answered 24.0\% of the SQL questions, against 2.3\% for the systems without a database tool. Without SQL questions it was clearly less accurate (47.0\% against 64.3\% and 66.7\%). The main reason is that it often did not search, and it never searched the documents twice. The agent was not more vulnerable to indirect prompt injection than the fixed pipelines, partly because it saw the attack less often. For this model, agency was worth its cost only where the answer needed a tool that a fixed pipeline does not have. The Turkish questions were written by an LLM. A group member checked a random sample of 45 of them, but the LLM judge has no independent human validation.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -99,7 +99,7 @@ The set has 200 Turkish questions, 50 of each type: single-hop, multi-hop, SQL a
 
 \textbf{The questions and gold answers were written by Claude, not by hand as the proposal planned.} Claude checked them a second time against the passages, the original timetable and exam files, and with a keyword search for the unanswerable questions. Two questions were corrected. A script verifies the format, the passage identifiers and that every query runs. After the test run Claude checked all gold answers again and found no wrong one, but the list of gold passages is incomplete for a few questions.
 
-One group member then checked a random sample of 45 of the 170 test questions (12 single-hop, 12 multi-hop, 12 SQL and 9 unanswerable) against the gold passages or query results. No gold answer was found to be wrong. One question (\code{tek-023}) was marked as unclear: it asks for the minimum credit of a transferred course, and the gold answer omits a second rule for courses without local credits. We left the question unchanged. Advanced RAG gave only the first rule in all three seeds, so a stricter gold answer could turn these answers into errors and lower its single-hop accuracy by at most 2.4 points. An error rate of a few percent in the unchecked questions cannot be ruled out.
+One group member then checked a random sample of 45 of the 170 test questions (12 single-hop, 12 multi-hop, 12 SQL and 9 unanswerable) against the gold passages or query results. No gold answer was found to be wrong. One question (\code{tek-023}) was marked as unclear: it asks for the minimum credit of a transferred course, and the gold answer omits a second rule for courses without local credits. We left the question unchanged. Advanced RAG gave only the first rule and was judged correct in all three seeds, so a stricter gold answer would lower its single-hop accuracy by 2.4 points. An error rate of a few percent in the unchecked questions cannot be ruled out.
 
 \subsection{HotpotQA}
 
@@ -127,7 +127,7 @@ With the default sampler order of llama.cpp, 8 of 30 agent answers in one develo
 
 \textbf{Accuracy.} On YTÜ-RAG-QA an LLM judge, Gemma 4 12B at 4 bits \cite{gemma4}, sees the question, the gold answer and the system's answer, but not the name of the system. It returns correct, wrong or no answer, without partial credit. Its instructions were revised only on development questions. On HotpotQA we use exact match and F1.
 
-\textbf{The judge was not validated by people.} On 50 test answers it agreed with labels given by Claude in 48 cases (Cohen's $\kappa=0.92$). The proposal planned human labels. This number shows agreement between two models, and because Claude also wrote the questions and the judge's instructions, the two can share mistakes.
+\textbf{The judge has no independent human validation.} On 50 test answers it agreed with labels given by Claude in 48 cases (Cohen's $\kappa=0.92$). A group member later read the same answers and agreed with all of Claude's labels, but this was done after seeing them. The proposal planned independent human labels. This number shows agreement between two models, and because Claude also wrote the questions and the judge's instructions, the two can share mistakes.
 
 \textbf{Other metrics.} We report tokens over all LLM calls of a question, latency, LLM and tool calls, GPU memory, faithfulness and attack success rate. Faithfulness is judged by the same model, which must quote a passage for every claim in an answer.
 
@@ -389,7 +389,7 @@ Code: \url{https://github.com/ismailucrn/YZM5109-LLM-Final-Project}. All final a
 \begin{figure}[t]
 \centering
 \IfFileExists{run2.png}{\includegraphics[width=\columnwidth]{run2.png}}{\fcolorbox{red}{white}{\textcolor{red}{TODO: add run2.png (accuracy report of the judge)}}}
-\caption{Key results as printed by the evaluation script.}
+\caption{Accuracy report printed by \code{rag.judge} from the saved verdicts. The labels are in Turkish: \emph{do\u{g}ruluk} is accuracy, \emph{tek}, \emph{cok}, \emph{sql} and \emph{cevaplanamaz} are single-hop, multi-hop, SQL and unanswerable questions, and \emph{gereksiz `yok'} is unneeded abstention.}
 \label{fig:run2}
 \end{figure}
 

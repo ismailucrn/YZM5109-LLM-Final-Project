@@ -12,7 +12,8 @@ Each entry gives the tool, the purpose, the key prompt and how the output was ch
 ## Checks done by people
 
 - **27 December 2026, Mert:** random sample of 45 of the 170 test questions, compared with the gold passages or the query results. 44 were marked correct and 1 unclear (`tek-023`). Claude drew the sample and prepared the checklists.
-- Not checked by a person: the other questions, the judge's verdicts and the error labels.
+- **27 December 2026, İsmail:** read the 50 test answers used to check the judge, after Claude had labelled them, and agreed with all of Claude's labels. This is not an independent set of labels.
+- Not checked by a person, as far as recorded: the other questions, the judge's remaining verdicts and the error labels.
 
 ## Mert Metin (WP2: Agentic RAG, SQL, efficiency)
 
@@ -43,7 +44,7 @@ Each entry gives the tool, the purpose, the key prompt and how the output was ch
 6. **26 December, Claude Code.** Purpose: second check of the 200 questions. Prompt (summary): check the questions again. Check: gold passages and the original timetable and exam PDFs. Two questions were corrected.
 7. **26 December, Claude Code, Gemma 4 12B.** Purpose: LLM judge, faithfulness measurement and gold-passage test. Prompts: `rag/judge_talimati.md`, `rag/baglilik_talimati.md`. Check: unit tests, 48 and 26 synthetic answers with known verdicts, development questions only.
 8. **26-27 December, Claude Code.** Purpose: extra experiments (contextual retrieval, seven passages, student wording). Prompt: not recorded. Check: plans written before the results were seen, 3 seeds, sign tests.
-9. **27 December, Gemma 4 12B, Claude Code.** Purpose: accuracy verdicts on the test answers. Prompt: `rag/judge_talimati.md`. Check: Claude labelled 50 answers without seeing the verdicts (48 of 50 agree, kappa 0.92). İsmail decided that Claude labels them in place of people.
+9. **27 December, Gemma 4 12B, Claude Code.** Purpose: accuracy verdicts on the test answers. Prompt: `rag/judge_talimati.md`. Check: Claude labelled 50 answers without seeing the verdicts (48 of 50 agree, kappa 0.92). İsmail decided that Claude labels them, and later read the same 50 answers.
 10. **27 December, Claude Code.** Purpose: check of all gold answers after the test run. Prompt: not recorded. Check: all SQL queries run again, 100 document questions compared with the passages. No wrong answer was found.
 11. **27 December, Claude Code.** Purpose: WP1 report draft, error analysis of SQL and multi-hop questions, presentation. Prompt: not recorded. Check: numbers recomputed from the records with scripts.
 

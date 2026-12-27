@@ -42,10 +42,12 @@ python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 export PYTHONPATH=.
 python -m pytest tests
+python -m rag.judge rapor --split test data/runs/{naive,advanced,agentic}-ytu-test-q4-s{0,1,2}.jsonl
 python -m rag.efficiency tablo data/runs/{naive,advanced,agentic}-ytu-test-q4-s{0,1,2}.jsonl
 python -m rag.hotpot_eval data/runs/{naive,advanced,agentic}-hotpotqa-q4-s{0,1,2}.jsonl
 python -m rag.injection --report data/runs/injection-ytu-q4-s{0,1,2}.jsonl
-python -m rag.baglilik rapor --split test data/runs/{naive,advanced,agentic}-ytu-test-q4-s{0,1,2}.jsonl
+python -m rag.baglilik rapor --split test data/runs/{naive,advanced,agentic}-ytu-test-q4-s{0,1,2}.jsonl --details data/judge/ayrinti-test-asil.jsonl
+python scripts/analiz_wp1.py
 python scripts/analiz_wp2.py
 ```
 
@@ -64,7 +66,6 @@ The final runs used commit `60a6364`, seeds 0, 1 and 2, temperature 0.7 and top-
 
 ## Notes
 
-- `rag.baglilik` without `--details` counts slightly more answers than the report (for example 265 instead of 261 for Naive RAG). The report also leaves out answers that the accuracy judge marked as "no answer". For those numbers add `--details data/judge/ayrinti-test-asil.jsonl`.
 - `agentic-zorunlu-*` is the diagnostic "must search" variant (Table III), not a main result.
 - `*-dev-*` and `*-ogrenci-*` are development runs. `code/data/runs/development/` holds earlier trials with older settings. No number in the result tables comes from them.
 """
@@ -89,7 +90,7 @@ def add_dir(target, folder, pattern="*"):
 archive = subprocess.run(["git", "-c", "core.autocrlf=false", "archive", "--format=zip", "HEAD"], cwd=ROOT, capture_output=True, check=True).stdout
 with zipfile.ZipFile(io.BytesIO(archive)) as z:
     for n in z.namelist():
-        if not n.endswith("/") and not n.startswith("report/"):
+        if not n.endswith(("/", "-report-draft.md")) and not n.startswith("report/"):  # taslakların yerini rapor aldı
             files[f"code/{n}"] = z.read(n)
 if subprocess.run(["git", "status", "--porcelain"], cwd=ROOT, capture_output=True, text=True).stdout.strip():
     print("UYARI: commit edilmemiş değişiklikler zip'e girmedi")
@@ -132,7 +133,15 @@ for target, source in {
     "analysis-wp3.txt": "analiz-q4.txt",
 }.items():
     add(f"outputs/{target}", Q4 / source, "sonuç tablosu")
-add("outputs/accuracy-judge.txt", ROOT / "data/judge/rapor-test-asil.txt")
+for target, source in {
+    "accuracy-judge.txt": "rapor-test-asil.txt",
+    "accuracy-pass3-and-tests.txt": "ek-test-asil.txt",
+    "accuracy-naive-7-passages.txt": "rapor-test-k7.txt",
+    "accuracy-gold-passages.txt": "rapor-test-oracle.txt",
+    "accuracy-injection-control.txt": "rapor-test-kontrol.txt",
+    "error-sources.txt": "kaynak-test.txt",
+}.items():
+    add(f"outputs/{target}", ROOT / "data/judge" / source, "sonuç tablosu")
 add_dir("outputs/manual_check_45_questions", ROOT / "data/questions", "soru_kontrol_*.md")
 
 OUT.parent.mkdir(parents=True, exist_ok=True)
