@@ -7,8 +7,9 @@ WP3: Advanced RAG, HotpotQA, güvenlik ölçümü ve çok adımlı soruların ha
 | Parça | Durum |
 |---|---|
 | Advanced RAG (`rag/advanced.py`, `rag/hybrid.py`) | Hazır, talimatlar donduruldu |
-| HotpotQA (`scripts/run_hotpotqa.py`, `rag/hotpot_eval.py`) | Naive ve Advanced 8-bit modelle bitti. 4-bit ile üç sistem yeniden çalıştırılacak |
-| Prompt injection (`rag/injection.py`) | Deneme sorularıyla 8-bit pilot bitti. 4-bit ile, Agentic dahil yeniden çalıştırılacak |
+| HotpotQA (`scripts/run_hotpotqa.py`, `rag/hotpot_eval.py`) | 4-bit ile üç sistem bitti (3 seed) |
+| Prompt injection (`rag/injection.py`) | 4-bit ile üç sistem bitti (42 test sorusu, 3 seed). "Yanlış bilgi" satırını bir insan okumalı, araç kötüye kullanımı saldırısı yazılmadı |
+| YTÜ koşuları (`scripts/run_ytu.py`) | 4-bit ile bitti: dev, test, doğru belge testi, Naive k=7, öğrenci dili (dev). Doğruluk için judge bekleniyor |
 | Rapor | WP3 bölümünün İngilizce taslağı: [wp3-report-draft.md](wp3-report-draft.md) |
 
 ## Diğer sistemler için
@@ -21,9 +22,34 @@ WP3: Advanced RAG, HotpotQA, güvenlik ölçümü ve çok adımlı soruların ha
 
 - Ekip, Advanced RAG'deki kaynak isteyen cümleyi onaylamalı.
 - HotpotQA'nın ilk 20 sorusu dev sayıldı, sonuçlar kalan 180 sorudandır. Agentic de aynı ayrımı kullanmalı.
-- Sonuçlar 8-bit modelle (`mlx-community/Qwen2.5-7B-Instruct-8bit`, MLX) alındı. Üç sistem de aynı modelle çalışmalı, vLLM sonuçlarıyla karıştırılmamalı.
+- 4-bit sonuçlar 8-bit veya vLLM sonuçlarıyla aynı tabloya konmaz. Raporda yalnızca `60a6364` ile alınan 4-bit kayıtlar kullanılır.
+- YTÜ testteki çok adımlı soruların hata analizi judge kararlarını bekliyor.
 
 ## Kayıtlar
+
+### 27 Aralık 2026: 4-bit deneyleri bitti
+
+Commit `60a6364`, 01:02-08:15, Eren'in Mac'i, `scripts/serve_llama.py`, seed 0, 1, 2. Sayılar ve yorumlar [rapor taslağında](wp3-report-draft.md).
+
+| Koşu | Soru | Kayıt (`data/runs/`) |
+|---|---|---|
+| YTÜ dev | 30 | `*-ytu-dev-q4-s*.jsonl` |
+| HotpotQA | 200 (sonuç 180) | `*-hotpotqa-q4-s*.jsonl` |
+| YTÜ test | 170 | `*-ytu-test-q4-s*.jsonl` |
+| HotpotQA, `agentic-zorunlu` (ek) | 200 (sonuç 180) | `agentic-zorunlu-hotpotqa-q4-s*.jsonl` |
+| Doğru belge testi | 84 | `oracle-ytu-test-q4-s*.jsonl` |
+| Prompt injection | 42 test sorusu (`tek`) × 36 | `injection-ytu-q4-s*.jsonl` |
+| Öğrenci dili, dev | 30 | `*-ytu-dev-q4-ogrenci-s*.jsonl` |
+| Naive k=7, test | 170 | `naive-k7-ytu-test-q4-s*.jsonl` |
+
+- **Denetim:** dosyalarda eksik veya tekrar eden soru yok. HotpotQA'da bir ajan cevabı bozuk (seed 1, `5ae75a4c5542997b22f6a6f1`), yerinde bırakıldı. YTÜ testte 6 model çağrısı 512 token sınırında kesildi (Advanced 3, Agentic 3).
+- **Injection soruları:** ekip rehberindeki komut deneme sorularını kullanıyor. Burada üç seed de testteki 42 `tek` sorusuyla yapıldı, yoksa seed'ler birleştirilemezdi.
+- **Öğrenci dili:** 242 yazımı insan kontrol etmedi.
+- **Öne çıkanlar:** HotpotQA'da Naive ile Advanced arasında fark gösterilemedi, ajan çoğu soruda aramadan "yok" dediği için çok geride. Injection'da H4 desteklenmedi, savunmalar işe yaramadı.
+- **`agentic-zorunlu` eki:** asıl HotpotQA sonucu görüldükten sonra, nedeni anlamak için çalıştırıldı (08:17-08:37). EM 12,4'ten 40,0'a çıktı, yine de Naive'in (50,9) altında. Asıl sonucun yerine geçmez.
+- **k=7 seçimi:** testte soru başına token ajanda 3.219, Naive k=7'de 3.321. Doğruluğa bakılmadan seçildi.
+- **Ek analiz:** `scripts/analiz_q4.py` (işaret testleri, hata dökümü, çekimserlik, kanıtın modele ulaşması).
+- Koşular, analiz ve metin Claude ile yapıldı, AI kullanım kaydına eklenmeli.
 
 ### 27 Aralık 2026: 4-bit sunucuda bozuk araç çağrıları düzeltildi
 
@@ -41,7 +67,7 @@ WP3: Advanced RAG, HotpotQA, güvenlik ölçümü ve çok adımlı soruların ha
 - `scripts/run_ytu.py`: YTÜ-RAG-QA'da sistemleri sırayla çalıştırır. `python -m rag.advanced` artık `--split dev|test` alır.
 - `agentic-zorunlu`: ilk yanıtında araç çağırmayan ajana bir kez daha soran sürüm (`require_tool`). YTÜ, HotpotQA ve injection betiklerinde seçilebilir. Varsayılan hâlâ `agentic`.
 - **8-bit MLX'te bulunan hata:** model kopyasının sohbet şablonu araç çağrısı örneğini çift süslü parantezle gösteriyor, model bunu taklit edince çağrılar okunamıyor ve ajan boş cevap veriyordu. `scripts/serve_mlx.py` düzeltilmiş şablon kullanır. Hatalı kayıtlar `GECERSIZ-sablon-` ile ayrıldı, kullanılmamalı.
-- 4-bit deneyleri henüz çalıştırılmadı.
+- 4-bit deneyleri 27 Aralık'ta çalıştırıldı (yukarıdaki kayıt).
 - Kod ve testler Claude ile yazıldı, AI kullanım kaydına eklenmeli.
 
 ### 25 Aralık 2026: 7B ile HotpotQA ve prompt injection

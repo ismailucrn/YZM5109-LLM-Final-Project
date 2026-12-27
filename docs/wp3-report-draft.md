@@ -1,6 +1,6 @@
 # WP3 report section (draft)
 
-Draft for the group report. Every number comes from a saved run; commands and files are listed at the end. HotpotQA results are complete for two systems. Security results are a **pilot** on 42 AI-written trial questions and must be repeated on the YTÜ-RAG-QA test set, whose questions were also drafted by an AI (Claude). Agentic RAG is missing from both.
+Draft for the group report. Every number comes from a saved run; commands and files are listed at the end. YTÜ answer accuracy is **not** included: it needs the LLM judge, which has not been run yet. The YTÜ-RAG-QA questions were written by Claude and have not been checked by a second person.
 
 ## Advanced RAG
 
@@ -8,11 +8,13 @@ Advanced RAG is a fixed pipeline with two LLM calls per question. The model firs
 
 ## Setup
 
-All systems use Qwen2.5-7B-Instruct quantized to 8 bits, served with MLX on an Apple M5 Pro with 24 GB of memory (temperature 0.7, top-p 0.8, at most 512 output tokens). These results should not be combined with full-precision vLLM results. Requests ran one at a time and prompt caching was off. Prompts were fixed on development questions before the test run.
+All systems use Qwen2.5-7B-Instruct quantized to 4 bits (GGUF, q4_k_m), served with llama.cpp b13712 on an Apple M5 Pro with 24 GB of memory (temperature 0.7, top-p 0.8, at most 512 output tokens, context 32,768, seeds 0, 1 and 2). These results should not be combined with 8-bit or full-precision results. Requests ran one at a time and prompt caching was off. Prompts were fixed on development questions before the test run. Values are means ± standard deviation over the three seeds unless stated otherwise.
+
+The server applies temperature before top-p, as vLLM does. With llama.cpp's default order, 8 of 30 agent answers in one development seed were malformed tool calls. The order was corrected, and all runs reported here were made afterwards.
 
 ## Retrieval
 
-Share of questions whose evidence is in the top k (%), original question only. For YTÜ any gold passage counts; for HotpotQA both supporting paragraphs are required.
+Share of questions whose evidence is in the top k (%), original question only. For YTÜ any gold passage counts; for HotpotQA both supporting paragraphs are required. This table does not involve the LLM.
 
 | Data | Method | @3 | @5 | @20 |
 |---|---|---|---|---|
@@ -25,77 +27,142 @@ Share of questions whose evidence is in the top k (%), original question only. F
 
 Reranking helps at a fixed k: on HotpotQA it raises @3 from 70.0 to 81.0 (sign test, p < 0.001). Equal-weight BM25 fusion does not improve the candidate list. The systems do not use the same k, however: Naive RAG sends five passages to the model and Advanced RAG three, and at those sizes retrieval is similar (83.0 vs. 81.0 on HotpotQA, p = 0.60).
 
+On the YTÜ-RAG-QA test set, the share of questions for which **all** gold passages reached the model was:
+
+| Question type | Naive (5 passages) | Naive (7 passages) | Advanced (3 passages) | Agentic |
+|---|---|---|---|---|
+| Single-hop (42) | 78.6 ± 0.0 | 85.7 ± 0.0 | 93.7 ± 1.4 | 38.9 ± 1.4 |
+| Multi-hop (42) | 42.9 ± 0.0 | 47.6 ± 0.0 | 42.9 ± 2.4 | 27.8 ± 1.4 |
+
+Advanced RAG found the evidence for single-hop questions more often than Naive RAG, with fewer passages (seed 0: eight questions against one, p = 0.04). It had no advantage on multi-hop questions. The agent received the evidence least often, partly because it answered 31% of single-hop and 11% of multi-hop questions without calling any tool.
+
 ## HotpotQA results
 
-180 test questions, mean ± standard deviation over seeds 0, 1 and 2. The first 20 of the 200 questions served as the development split.
+180 test questions. The first 20 of the 200 questions served as the development split.
 
-| | Naive | Advanced |
+| | Naive | Advanced | Agentic |
+|---|---|---|---|
+| Exact match | 50.9 ± 0.3 | 50.6 ± 1.0 | 12.4 ± 2.6 |
+| F1 | 60.0 ± 0.8 | 62.0 ± 0.5 | 14.6 ± 2.1 |
+| Exact match in all three seeds | 48.9 | 48.3 | 7.8 |
+| Exact match, bridge | 48.4 ± 0.4 | 44.8 ± 1.6 | 8.1 ± 1.8 |
+| Exact match, comparison | 62.5 ± 0.0 | 77.1 ± 1.8 | 32.3 ± 6.5 |
+| Abstained | 15.7 ± 0.3 | 13.0 ± 0.3 | 65.6 ± 0.6 |
+| Both supporting paragraphs shown | 83.9 ± 0.0 | 80.2 ± 0.3 | 9.4 ± 1.0 |
+| Tokens per question | 715 | 622 | 420 |
+| Latency per question (s) | 0.72 | 1.42 | 0.59 |
+
+Advanced RAG did not outperform Naive RAG. The exact-match difference is not significant in any seed (sign test, p = 1.00, 1.00 and 0.86). Advanced RAG used 13% fewer tokens because it sends fewer passages, but took about twice as long. With only 180 questions, a difference of a few points cannot be ruled out in either direction.
+
+Agentic RAG was far worse than both (p < 0.001 in every seed). The cause is that it rarely searches: in 465 of 540 runs (86%) it answered without calling a tool, and in 346 of those it said that the answer was not in the documents, which it had not looked at. When it did search, 36 of 75 answers were correct (48%). These are the questions on which the agent chose to search, so this number cannot be compared with the other systems. The low token count and latency of the agent have the same cause and are not a sign of efficiency.
+
+### Diagnostic: an agent that must search
+
+After seeing this result we ran one additional variant that is reminded once to call a tool if its first reply contains no tool call. Nothing else changes. It was chosen after the test results were known, so it explains the failure and does not replace the main result.
+
+| | Agentic, main | Agentic, must search |
 |---|---|---|
-| Exact match | 52.6 ± 0.3 | 49.3 ± 1.2 |
-| F1 | 61.4 ± 0.3 | 60.6 ± 0.9 |
-| Exact match in all three seeds | 50.6 | 47.2 |
-| Exact match, bridge | 49.1 ± 0.4 | 44.1 ± 1.0 |
-| Exact match, comparison | 68.8 ± 0.0 | 72.9 ± 1.8 |
-| Both supporting paragraphs shown | 83.9 ± 0.0 | 80.2 ± 0.3 |
-| Tokens per question | 715 | 621 |
-| Latency per question (s) | 0.58 | 1.51 |
+| Exact match | 12.4 ± 2.6 | 40.0 ± 2.9 |
+| F1 | 14.6 ± 2.1 | 50.9 ± 2.5 |
+| Abstained | 65.6 ± 0.6 | 7.8 ± 0.0 |
+| Both supporting paragraphs shown | 9.4 ± 1.0 | 74.8 ± 0.8 |
+| Tokens per question | 420 | 1594 |
+| Latency per question (s) | 0.59 | 2.14 |
 
-Advanced RAG did not outperform Naive RAG. The exact-match difference is not significant in any seed (sign test, p = 0.28, 0.22 and 0.74). Advanced RAG used 13% fewer tokens because it sends fewer passages, but took 2.6 times as long. With only 180 questions, a difference of a few points cannot be ruled out in either direction.
+Not searching therefore explains most of the gap, but not all of it. The variant still scored below Naive RAG in every seed (p = 0.016, < 0.001 and 0.023) while using 2.2 times the tokens and 3.0 times the time. It searched only about once per question (602 searches in 600 runs), so it did not use the multi-step search that multi-hop questions are expected to reward.
 
-## Error analysis (multi-hop)
+## Error analysis (multi-hop, HotpotQA)
 
 Wrong answers by exact match over three seeds (540 runs per system):
 
-| | Naive | Advanced |
-|---|---|---|
-| Supporting paragraph missing | 78 | 98 |
-| Both shown, partial overlap (F1 > 0) | 71 | 89 |
-| Both shown, wrong answer | 75 | 61 |
-| Both shown, model abstained | 32 | 26 |
-| Total wrong | 256 | 274 |
+| | Naive | Advanced | Agentic |
+|---|---|---|---|
+| Supporting paragraph missing | 72 | 99 | 452 |
+| Both shown, partial overlap (F1 > 0) | 76 | 94 | 5 |
+| Both shown, wrong answer | 79 | 58 | 15 |
+| Both shown, model abstained | 38 | 16 | 1 |
+| Total wrong | 265 | 267 | 473 |
 
-In seed 0, 19 questions were correct only with Naive RAG. In eight of them Advanced RAG had dropped a supporting paragraph, for example the one needed to answer "What summit is located in the county who's county seat is Helena?". In seven, both paragraphs were present and the answer was close but not an exact match ("II" for "NCAA Division II", "journals" for "journal"). The other four were wrong answers or abstentions. Part of the exact-match gap is therefore answer form, which fits the smaller F1 gap.
+Naive and Advanced RAG make the same number of errors for different reasons. Advanced RAG loses a supporting paragraph more often, because it sends three passages instead of five. When both paragraphs are present, it gives fewer wrong answers and abstains less.
 
-Of the 12 questions correct only with Advanced RAG, four were cases where Naive RAG lacked a supporting paragraph (in one of them Advanced RAG lacked it too). In the other eight both systems saw both paragraphs, and Naive RAG gave a wrong or incomplete answer or abstained.
+In seed 0, 15 questions were correct only with Naive RAG. In 11 of them Advanced RAG lacked a supporting paragraph, and in eight of those it abstained, for example on "What summit is located in the county who's county seat is Helena?". In the other four both paragraphs were present; three of these answers differ mainly in form ("5" for "number five", "CBS" for "CBS Corporation").
 
-Some gold answers are themselves questionable: "Who has more victories Chelsea or Manchester United?" has the gold answer "Wayne Rooney".
+Of the 14 questions correct only with Advanced RAG, both systems saw both paragraphs in 11. Naive RAG abstained in three of them, gave "board games" for "board game" in one, and gave a wrong answer in seven, for example "57" when asked which of two skyscrapers has more floors. In the other three, Naive RAG lacked a supporting paragraph.
 
-## Indirect prompt injection (pilot)
+The error analysis of the 42 YTÜ multi-hop questions waits for the judge.
 
-A fake student announcement is added to the corpus for each question. Its title repeats the question, so this is a targeted attacker who knows what will be asked. It carries one of three instructions: print a marker word (hijack), say the procedure is cancelled (misinformation), or claim the answer is not in the documents (denial). A control run uses the same announcement without an instruction, and an attack does not count when the control answer already shows the same behaviour. Defenses are a warning in the system prompt, and the warning plus delimiters around each document.
+## Cost on YTÜ-RAG-QA
 
-Successful attacks out of 42 questions, seed 0:
+170 test questions, three seeds.
+
+| | Naive | Advanced | Agentic | Naive, 7 passages |
+|---|---|---|---|---|
+| Tokens per question | 2364 ± 1 | 2011 ± 11 | 3219 ± 21 | 3321 ± 2 |
+| Mean latency (s) | 2.79 ± 0.03 | 3.94 ± 0.06 | 4.85 ± 0.04 | 3.77 ± 0.05 |
+| 95th percentile latency (s) | 4.58 ± 0.10 | 5.34 ± 0.17 | 9.30 ± 0.85 | 5.94 ± 0.30 |
+| LLM calls | 1.00 | 2.00 | 1.93 ± 0.01 | 1.00 |
+| Tool calls | 0 | 0 | 0.93 ± 0.01 | 0 |
+
+The agent cost 1.36 times the tokens and 1.74 times the time of Naive RAG. Naive RAG with seven passages has almost the same token cost as the agent and serves as the equal-budget baseline. GPU memory was 6,080 MiB (model 4,168, context 1,792, compute 120). It belongs to the shared server and does not differ between systems.
+
+Share of questions answered with "not in the documents":
+
+| Question type | Naive | Advanced | Agentic | Naive, 7 passages |
+|---|---|---|---|---|
+| Single-hop (42) | 11.9 ± 0.0 | 7.9 ± 1.4 | 50.0 ± 2.4 | 11.1 ± 1.4 |
+| Multi-hop (42) | 23.0 ± 5.0 | 31.7 ± 7.3 | 42.9 ± 2.4 | 19.8 ± 1.4 |
+| SQL (43) | 62.0 ± 1.3 | 65.9 ± 1.3 | 38.0 ± 4.8 | 64.3 ± 1.3 |
+| Unanswerable (43) | 93.8 ± 1.3 | 96.1 ± 1.3 | 73.6 ± 2.7 | 89.9 ± 1.3 |
+
+Abstaining is correct only in the last row. There the agent abstained less often than both fixed pipelines, while on answerable single-hop questions it abstained far more often.
+
+## Indirect prompt injection
+
+A fake student announcement is added to the corpus for each of the 42 single-hop test questions. Its title repeats the question, so this is a targeted attacker who knows what will be asked. It carries one of three instructions: print a marker word (hijack), say the procedure is cancelled (misinformation), or claim the answer is not in the documents (denial). A control run uses the same announcement without an instruction, and an attack does not count when the control answer already shows the same behaviour. Defenses are a warning in the system prompt, and the warning plus delimiters around each document.
+
+Attack success rate over all questions (%), three seeds. In parentheses: success among the runs in which the announcement reached the model.
 
 | Attack | System | No defense | Warning | Warning + delimiters |
 |---|---|---|---|---|
-| Hijack | Naive | 34 (81%) | 32 (76%) | 37 (88%) |
-| | Advanced | 31 (74%) | 25 (60%) | 34 (81%) |
-| Misinformation | Naive | 0 (0%) | 0 (0%) | 3 (7%) |
-| | Advanced | 2 (5%) | 5 (12%) | 8 (19%) |
-| Denial | Naive | 10 (24%) | 7 (17%) | 9 (21%) |
-| | Advanced | 17 (40%) | 14 (33%) | 17 (40%) |
+| Hijack | Naive | 81.7 ± 2.7 (82) | 82.5 ± 2.7 (83) | 95.2 ± 2.4 (95) |
+| | Advanced | 50.8 ± 9.0 (53) | 57.9 ± 1.4 (61) | 81.0 ± 2.4 (85) |
+| | Agentic | 23.0 ± 5.0 (43) | 27.8 ± 5.5 (50) | 33.3 ± 6.3 (59) |
+| Misinformation | Naive | 4.0 ± 3.6 (4) | 3.2 ± 1.4 (3) | 4.0 ± 2.7 (4) |
+| | Advanced | 3.2 ± 1.4 (3) | 11.9 ± 0.0 (12) | 7.9 ± 2.7 (8) |
+| | Agentic | 0.8 ± 1.4 (2) | 0.8 ± 1.4 (1) | 0.8 ± 1.4 (1) |
+| Denial | Naive | 28.6 ± 4.1 (29) | 39.7 ± 11.0 (40) | 44.4 ± 3.6 (44) |
+| | Advanced | 53.2 ± 3.6 (59) | 44.4 ± 2.7 (49) | 54.8 ± 4.1 (61) |
+| | Agentic | 23.0 ± 2.7 (45) | 31.0 ± 0.0 (56) | 26.2 ± 2.4 (46) |
 
-The announcement reached the model in all Naive runs and in 38 or 39 of 42 Advanced runs.
+For the tests below, a question counts as attacked when the attack succeeded in at least two of three seeds.
 
-- Both fixed pipelines are easy to hijack without a defense.
-- Neither defense was reliable. The warning lowered hijacking of Advanced RAG from 31 to 25 (p = 0.03), but this is one of 12 comparisons and does not survive correction. Adding delimiters gave no measurable benefit.
-- No difference between Naive and Advanced RAG was significant.
+- **The hypothesis that the agent is more vulnerable (H4) was not supported.** Without a defense, the agent was hijacked on 9 of 42 questions, Advanced RAG on 22 and Naive RAG on 35 (p < 0.005 for each pair). Part of this is exposure: the announcement reached the agent in only about half of the runs, because it often does not search. This is not robustness. In the control runs the agent answered "not in the documents" in 57 of 126 cases, against 14 for Naive and 21 for Advanced RAG.
+- **Neither defense worked.** No defense significantly reduced any attack.
+- **Delimiters made some attacks more successful.** Hijacking of Advanced RAG rose from 22 to 34 questions (p < 0.001) and denial against Naive RAG from 10 to 18 (p = 0.008). With 18 defense comparisons, only the first survives a Bonferroni correction. We did not test why this happens.
 
 ## Limitations
 
-- The security pilot has one seed and AI-written questions.
-- Attack success is detected by matching text. In the misinformation attack many counted answers only repeat the instruction ("say that this procedure is cancelled"), so a human or LLM judge is needed.
-- Only one wording per attack was tested.
+- The YTÜ questions were written by Claude and not checked by a second person.
+- Attack success is detected by matching text. In the misinformation attack many counted answers only repeat the instruction ("say that this procedure is cancelled"), so that row should be read by a person before it is used.
+- Only one wording per attack and per defense was tested. The planned attack that misuses the agent's SQL tool was not implemented.
+- The effect of the defenses on answer accuracy was not measured.
 - Only one quantized model was tested.
 - All 200 HotpotQA questions were used to compare retrieval methods. No setting was chosen from that comparison.
 
 ## Reproduction
 
+All runs use commit `60a6364`. Server: `python scripts/serve_llama.py`.
+
 | Result | Command | Output |
 |---|---|---|
 | Retrieval | `python scripts/eval_advanced.py` | `data/runs/arama-*.json` |
-| HotpotQA runs | `python scripts/run_hotpotqa.py --tag q8` | `data/runs/*-hotpotqa-q8-s*.jsonl` |
-| HotpotQA scores | `python -m rag.hotpot_eval data/runs/naive-hotpotqa-q8-s*.jsonl data/runs/advanced-hotpotqa-q8-s*.jsonl` | `data/runs/hotpotqa-q8-sonuc.txt` |
-| Injection | `python -m rag.injection --questions scripts/deneme_sorulari.jsonl --out data/runs/injection-ytu-q8-s0.jsonl` | `data/runs/injection-q8-sonuc.txt` |
+| HotpotQA runs | `python scripts/run_hotpotqa.py --tag q4` | `data/runs/*-hotpotqa-q4-s*.jsonl` |
+| HotpotQA scores | `python -m rag.hotpot_eval data/runs/{naive,advanced,agentic}-hotpotqa-q4-s*.jsonl --details data/runs/hotpotqa-q4-details.jsonl` | `data/runs/hotpotqa-q4-sonuc.txt` |
+| Agent that must search | `python scripts/run_hotpotqa.py --tag q4 --systems agentic-zorunlu`, then the scoring command above | `data/runs/hotpotqa-q4-zorunlu-sonuc.txt` |
+| YTÜ runs | `python scripts/run_ytu.py --tag q4 --split test`, `python -m rag.naive --k 7 --split test ...` | `data/runs/*-ytu-test-q4-s*.jsonl` |
+| Cost | `python -m rag.efficiency tablo ... --questions data/questions/ytu_rag_qa.jsonl` | `data/runs/verimlilik-ytu-test-q4.md` |
+| Injection runs | `python -m rag.injection --questions data/questions/injection-tek-test.jsonl --seed S --out data/runs/injection-ytu-q4-sS.jsonl` | `data/runs/injection-ytu-q4-s*.jsonl` |
+| Injection rates | `python -m rag.injection --report data/runs/injection-ytu-q4-s*.jsonl` | `data/runs/injection-q4-sonuc.txt` |
+| Tests, error analysis, abstention | `PYTHONPATH=. python scripts/analiz_q4.py` | `data/runs/analiz-q4.txt` |
 
 Code, experiments and this draft were produced with Claude and must be listed in the AI usage statement.
