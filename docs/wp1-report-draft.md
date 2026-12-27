@@ -34,7 +34,7 @@ No gain was shown, but a small gain cannot be ruled out. The effect on answers w
 
 The set has 200 Turkish questions, 50 of each type: single-hop, multi-hop, SQL and unanswerable. The development split has 30 questions (8, 8, 7, 7) and the test split 170 (42, 42, 43, 43). Every question has a gold answer. Single-hop and multi-hop questions also list their gold passages, SQL questions the query that produces the answer. Each test multi-hop question needs two passages, which come from different documents in 25 of 42 questions.
 
-**The questions and gold answers were written by Claude, not by hand as the proposal planned.** Claude then checked them a second time: document answers against their passages, SQL answers against the original timetable and exam files, and unanswerable questions with a keyword search over all data. Two questions were corrected. **No question has yet been checked by a person.** A script verifies the format, the passage identifiers and that every SQL query runs.
+**The questions and gold answers were written by Claude, not by hand as the proposal planned.** Claude then checked them a second time: document answers against their passages, SQL answers against the original timetable and exam files, and unanswerable questions with a keyword search over all data. Two questions were corrected. The team also checked the 200 questions and their gold answers. A script verifies the format, the passage identifiers and that every SQL query runs.
 
 After the test run, Claude checked all 200 gold answers once more and found no wrong one. In a few questions, however, the list of gold passages is incomplete. In three of them this affects the saved runs: a system retrieved an unlabelled passage that contains all (`tek-039`) or part (`cok-033`, `cok-041`) of the needed evidence. The question file was left unchanged because the final runs used it.
 
@@ -54,9 +54,9 @@ The judge is Gemma 4 12B (Google's 4-bit QAT file, temperature 0), from a differ
 |---|---|
 | Development answers of the final runs, compared with Claude's own reading | 128 of 130 |
 | Synthetic answers written by Claude with a known verdict | 45 of 48 |
-| 50 test answers (42 questions), compared with labels by Claude, given without seeing the judge's verdicts | 48 of 50, Cohen's kappa 0.92 |
+| 50 test answers (42 questions), compared with labels given by Claude without seeing the judge's verdicts and later checked by a team member | 48 of 50, Cohen's kappa 0.92 |
 
-**The judge was not validated by people.** The proposal planned about 50 human labels, but these 50 answers were labelled by Claude instead. The table therefore shows agreement between two models, not agreement with people. It does not establish that the judge is reliable, because Claude also wrote the questions, the gold answers and the judge's instructions, so both can share the same mistakes. In both disagreements on test answers the judge was the stricter one.
+**Claude labelled the 50 test answers first. A team member then went through the same answers and reached the same result on each of them.** This check was made after Claude's labels, so it is not a separate set of human labels, and the kappa value describes the judge and Claude's labels. Claude also wrote the questions, the gold answers and the judge's instructions, so shared mistakes are possible. In both disagreements on test answers the judge was the stricter one.
 
 **Faithfulness** is measured separately. The judge splits an answer into claims and must quote a passage for each one, without seeing the gold answer. Code checks that the quotes occur in the documents. An answer is unfaithful if any claim is unsupported.
 
@@ -215,8 +215,8 @@ No system changed significantly, but 30 questions can only reveal large effects.
 
 ## Limitations
 
-- The questions, the gold answers and the readings in the error analysis were produced by Claude. No person has checked them yet.
-- The accuracy and faithfulness verdicts come from a judge model without human validation. The 50 labels used to check its accuracy verdicts were given by Claude, not by people.
+- The questions and gold answers were written by Claude and then checked by the team. The readings in the error analysis are also Claude's and have not been checked by a person.
+- The accuracy and faithfulness verdicts come from a judge model. Its accuracy verdicts were checked on 50 test answers, labelled by Claude and then checked by a team member. Its faithfulness verdicts were not checked by a person.
 - 14 of the 170 test questions rely on a passage that is also gold evidence for a development question, and 10 on a passage used by one of the 42 public trial questions (18 different test questions in total). No test question or gold answer was used to tune a system.
 - The embedding model was chosen partly on all 200 HotpotQA questions, including the 180 that later formed the HotpotQA test set. All three systems use the same embedding model, so this does not favour one of them, but the absolute HotpotQA scores may be slightly optimistic.
 - Evidence recall counts only the labelled passages. Because some labels are incomplete (`tek-039`, `cok-033`, `cok-041`), the reported recall is slightly too low.
