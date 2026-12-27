@@ -47,6 +47,15 @@ Kurulum ve komutlar: [README.md](../README.md).
 
 ## Kayıtlar
 
+### 27 Aralık 2026: Sunum notu, contextual retrieval
+
+İsmail sunuma eklenmesini istedi:
+
+- Contextual retrieval'ı ekledik ama ana deneylerde üç sistemde de kapalı tuttuk.
+- **Neden:** ilk ölçümde (dev) anlamlı bir fark çıkmadı. Bütün deneyleri açık haliyle tekrar çalıştırıp farka bakacak zamanımız ve kaynağımız da yoktu.
+- **Gösterilebilecek sayılar** (84 test sorusu, kanıtın tamamı modele gidecek parçalarda): Naive'in araması %60,7'den %65,5'e (p = 0,22), Advanced'in araması %70,2'den %76,2'ye (p = 0,18). Ayrıntılar aşağıda, 26 Aralık test sonucunda.
+- "İşe yaramıyor" denmemeli: kazanç gösterilemedi, ama küçük bir kazanç da dışlanamadı. Yalnızca arama ölçüldü, cevap doğruluğu ölçülmedi.
+
 ### 27 Aralık 2026: Mert ve Eren için ekip rehberi
 
 - **Yeni dosya:** [ekip-rehberi.md](ekip-rehberi.md). Mert'in ve Eren'in ajanları okusun diye: bizim yaptıklarımız onları nasıl bağlıyor, koşu bitene kadar ne değişmez, kime hangi iş kalıyor. Ortak kurallar `AGENTS.md`'de kaldı, rehber onlara bağlantı verir.
