@@ -1,6 +1,6 @@
 # Mert'in çalışma günlüğü
 
-WP2: Agentic RAG, SQL aracı, verimlilik ölçümü ve SQL sorularının hata analizi. Branch: `mert` (`eren` üzerine kurulu, `ismail` de birleştirildi), [PR 6](https://github.com/ismailucrn/YZM5109-LLM-Final-Project/pull/6).
+WP2: Agentic RAG, SQL aracı, verimlilik ölçümü ve SQL sorularının hata analizi. Branch: `mert` (`eren` ve `ismail` 27 Aralık halleriyle birleştirildi), [PR 6](https://github.com/ismailucrn/YZM5109-LLM-Final-Project/pull/6).
 
 **Nasıl okunur:** Önce "Şu anki durum" ve "Açık sorunlar", sonra "Buradan devam etmek için". Ayrıntı ve ölçümler "Kayıtlar"da, en yeni üstte. Denenip vazgeçilenler de yazılır, aynı şey iki kez denenmesin. Depo herkese açıktır: buraya veri, kişisel bilgi veya anahtar yazılmaz.
 
@@ -11,7 +11,8 @@ WP2: Agentic RAG, SQL aracı, verimlilik ölçümü ve SQL sorularının hata an
 | Agentic RAG (`rag/agentic.py`), araçlar (`rag/tools.py`) | 4-bit 7B ve e5 ile çalışıyor. Araç kullanmadan "belgelerde yok" deme sorunu açık. vLLM ile denenmedi |
 | HotpotQA ve prompt injection'a bağlantı | Kod hazır, çalıştırılmadı |
 | Verimlilik ölçümü (token, gecikme, adım, GPU) | Kod hazır (`rag/efficiency.py`), kullanımı README'de. Son deneylerle çalıştırılacak |
-| SQL sorularının hata analizi | Dev sorularında ilk inceleme yapıldı (26 Aralık kaydı). Test sorularına bakılmadı |
+| SQL sorularının hata analizi | Bitti: 43 test sorusu, 129 cevap. Etiketleri Claude verdi, bir insan örneklemi kontrol etmeli |
+| Rapor, WP2 bölümü | İngilizce taslak: [wp2-report-draft.md](wp2-report-draft.md). Doğruluk için judge bekleniyor |
 
 ## Buradan devam etmek için
 
@@ -47,13 +48,24 @@ WP2: Agentic RAG, SQL aracı, verimlilik ölçümü ve SQL sorularının hata an
 ## Açık sorunlar
 
 - **Araç çağırmadan çekimser kalma:** 42 deneme sorusunun 14'ünde ajan hiç arama yapmadan "Bu bilgi belgelerde yok." dedi. Hepsinin cevabı belgelerde var. Olası neden, ortak talimattaki "belgelerde yoksa" cümlesi. Düzeltilmezse H3 (cevaplanamaz sorular) yanlış ölçülür. İki çözüm denendi (26 Aralık kaydı), ikisi birlikte daha çok doğru parça getirdi, ama 30 dev sorusunda doğruluk kazancı gösterilemedi. Varsayılan yapılmadı.
-- **Bozuk araç çağrısı:** model bazen açılış etiketini bozuk yazıyor ve çağrı metni cevap olarak dönüyor. vLLM'de de olup olmadığına bakılmalı.
+- **Bozuk araç çağrısı: çözüldü.** Nedeni llama.cpp'nin örnekleme sırasıydı, Eren düzeltti (`60a6364`). Son YTÜ test kayıtlarında bozuk cevap yok. Bu günlükteki 26 Aralık ölçümleri eski ayarla alındı, rapora girmez.
 - **Tek arama:** Ajan ilk arama boşa çıkınca yeniden aramıyor. 42 sorunun yalnızca 1'inde birden çok araç çağırdı.
 - **Araç seçimi:** "Bu dönem" diye sorulan bazı sınav ve ders programı sorularında ajan SQL yerine belge arıyor. SQL ipuçları bunu düzeltmez. YZM5109 final sorusunda 5 seed'in 5'inde SQL yerine belge aradı ve "belgelerde yok" dedi.
 
 - **Zayıf sorgular:** En iyi varyantta bile doğru parça 42 sorunun yaklaşık 29'unda geliyor, Naive 39'unda buluyor. Kaçanların çoğunda ajan soruyu fazla kısaltıyor (ör. "Okulu bir dönem dondurabilir miyim?" için "okul dönmesi").
 
 ## Kayıtlar
+
+### 27 Aralık 2026: Raporun WP2 bölümü ve SQL hata analizi
+
+- `eren` (`2be7401`) ve `ismail` (`c47d584`) çakışmadan birleştirildi.
+- **Yeni dosyalar:** [wp2-report-draft.md](wp2-report-draft.md) ve sayıları üreten `scripts/analiz_wp2.py`. Etiketler betiğin içindedir, kayıtlarla çelişirse betik durur.
+- **Kayıtlar:** Eren'in 4-bit koşuları (`60a6364`), YTÜ testinin 170 sorusu, seed 0, 1, 2.
+- **SQL:** 129 cevabın 37'si doğru (Claude'un okuması, judge değil). En sık hata, değeri veritabanındaki yazımıyla aramamak (34). Sonra hiç SQL çağırmamak (23).
+- **İpucu denetimindeki eksik:** "Lisansüstü" değeri akademik takvimde geçtiği için geçerli sayılıyor, ama ders ve sınav tablolarında "Yüksek Lisans" yazıyor. 11 cevabı etkiledi. Test görüldüğü için **düzeltilmedi**, raporda yazıldı.
+- **Boş sonuç:** son sorgusu 0 satır dönen 40 cevabın 38'inde ajan "belgelerde yok" dedi, hiçbirinde yeni sorgu yazmadı.
+- **Tek araç:** 510 cevabın hiçbirinde birden çok belge araması yok. H2'nin "zincirleme arama" gerekçesi bu modelde gerçekleşmedi.
+- **Eksik:** judge doğruluğu, H1-H3 yorumu, etiketlerin insan kontrolü, ekran görüntüleri.
 
 ### 26 Aralık 2026: SQL ipuçları hata mesajına kondu
 
@@ -189,5 +201,6 @@ Geliştirme denemesidir, rapora girmez: model 4-bit, sorular yapay zekâ yazım�
 | 26 Aralık 2026 | Claude Code (Opus 5.6) | Verimlilik tablosu, GPU ölçümü | "Verimlilik tablosu" | 81 birim testi, önceki sayımla karşılaştırma, gerçek sunucuda ölçüm |
 | 26 Aralık 2026 | Claude Code (Opus 5.6) | 30 dev sorusunda ölçüm ve geçici puanlama | "ytu_rag_qa.jsonl bunu ekledim" | Soru dosyasının SHA256 kontrolü, sistem adı gizli puanlama. İnsan kontrolü yapılmadı |
 | 26 Aralık 2026 | Claude Code (Opus 5.6) | SQL hatalarının düzeltilmesi | "SQL'i düzelt" | 87 birim testi, 8 varyant ve 3 seed, eski sorguların yeniden çalıştırılması |
+| 27 Aralık 2026 | Claude Code (Opus 5.6) | WP2 rapor taslağı, SQL hata analizi | "WP2 bölümünü yaz" | Etiketler kayıtlarla otomatik karşılaştırıldı, verimlilik tablosu yeniden üretildi, 99 birim testi. İnsan kontrolü yapılmadı |
 
 Mert'in kendi kontrolü (kodu okuma, cevapları okuma) yapıldıkça bu tabloya eklenmeli.
