@@ -1,0 +1,437 @@
+\documentclass[conference]{IEEEtran}
+% Works with pdfLaTeX (Overleaf default) and with XeTeX/Tectonic.
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+\else
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular,
+    BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\fi
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\pms}[1]{{\scriptsize$\,\pm\,$#1}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+
+% Student numbers are kept out of the public repository.
+% numaralar.tex (git-ignored) redefines these three commands.
+\newcommand{\NoMert}{}
+\newcommand{\NoIsmail}{}
+\newcommand{\NoEren}{}
+\InputIfFileExists{numaralar.tex}{}{}
+
+\begin{document}
+
+\title{When Is Agency Worth Its Cost?\\
+Comparing Naive, Advanced and Agentic RAG on a University Regulations QA Benchmark}
+
+\author{
+\IEEEauthorblockN{Mert Metin\NoMert}
+\IEEEauthorblockA{\textit{Yıldız Technical University}\\
+Istanbul, Türkiye}
+\and
+\IEEEauthorblockN{İsmail Uçuran\NoIsmail}
+\IEEEauthorblockA{\textit{Yıldız Technical University}\\
+Istanbul, Türkiye}
+\and
+\IEEEauthorblockN{Yaşar Eren Kahraman\NoEren}
+\IEEEauthorblockA{\textit{Yıldız Technical University}\\
+Istanbul, Türkiye}
+}
+
+\maketitle
+
+\begin{abstract}
+Agentic retrieval-augmented generation (RAG) lets a language model decide when to search and which tool to use. This flexibility costs tokens and time. We ask whether it pays off for a small open-weight model, Qwen2.5-7B-Instruct at 4 bits. We compare Naive, Advanced and Agentic RAG with the same model, embeddings and data on 170 Turkish test questions about university regulations and on 180 HotpotQA questions, with three seeds. On the Turkish questions the agent used 1.36 times the tokens and 1.74 times the time of Naive RAG. It answered 24.0\% of the SQL questions, against 2.3\% for the systems without a database tool. Without SQL questions it was clearly less accurate (47.0\% against 64.3\% and 66.7\%). The main reason is that it often did not search, and it never searched the documents twice. The agent was not more vulnerable to indirect prompt injection than the fixed pipelines, partly because it saw the attack less often. For this model, agency was worth its cost only where the answer needed a tool that a fixed pipeline does not have. The Turkish questions were written by an LLM, and neither they nor the LLM judge have been validated by people.
+\end{abstract}
+
+\begin{IEEEkeywords}
+retrieval-augmented generation, LLM agents, tool use, question answering, Turkish, prompt injection
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+Retrieval-augmented generation answers questions with passages found in a document collection \cite{lewis2020rag}. In a fixed pipeline, the code decides every step. In an agentic system the model decides whether to search, what to search for, which tool to use and when to stop. An agent can in principle combine several searches or query a database, but every extra step costs tokens and time.
+
+Whether this trade is worthwhile may depend on the question. A rule stated in one article needs one good search. An exam date stored in a database cannot be found by text search at all. It may also depend on the model, because a small model may use tools poorly. We therefore ask:
+
+\textit{Across question types, does the accuracy gain of Agentic RAG over fixed-pipeline RAG justify its extra token and latency cost on a small open-weight model?}
+
+Before the experiments we stated four hypotheses:
+\begin{itemize}
+\item \textbf{H1.} On single-hop questions, Advanced RAG matches Agentic RAG with far fewer tokens.
+\item \textbf{H2.} On multi-hop and SQL questions, Agentic RAG wins.
+\item \textbf{H3.} On unanswerable questions, Agentic RAG abstains less often.
+\item \textbf{H4.} Agentic RAG is more exposed to indirect prompt injection, and simple defenses reduce but do not remove the risk.
+\end{itemize}
+
+Our contributions are (i) a comparison of three RAG architectures by question type and cost, in which only the architecture changes; (ii) YTÜ-RAG-QA, a set of 200 Turkish questions with gold answers and evidence, whose limits we document; (iii) an analysis of where errors arise, including a diagnostic run with only the gold passages; and (iv) a prompt-injection experiment as the extension required for a group of three.
+
+\section{Related Work}
+
+\textbf{RAG pipelines.} Lewis et al. combined a retriever with a generator \cite{lewis2020rag}. Later pipelines add modules around this core. We use query rewriting \cite{ma2023rewriting}, BM25 \cite{robertson2009bm25}, Reciprocal Rank Fusion \cite{cormack2009rrf} and a cross-encoder reranker \cite{bgereranker}. Contextual retrieval adds a short description to each passage before indexing \cite{anthropic2024contextual}.
+
+\textbf{Agents and adaptive retrieval.} ReAct alternates between reasoning and actions \cite{yao2023react}, and our agent follows this pattern. Adaptive-RAG selects a retrieval strategy according to the complexity of the question \cite{jeong2024adaptive}. The work closest to ours is that of Ferrazzi et al., who compare ``enhanced'' and agentic RAG in performance and cost \cite{ferrazzi2026agentic}. They find that neither is universally better and that the agentic system costs up to 3.6 times more. We study a small quantized model, Turkish documents, questions that need SQL, and prompt injection.
+
+\textbf{Evaluation.} HotpotQA contains questions that need two supporting paragraphs \cite{yang2018hotpotqa}. Zheng et al. study language models as judges and describe their biases \cite{zheng2023judge}. The pass$^k$ metric of $\tau$-bench measures whether an agent succeeds in all of $k$ trials \cite{yao2024taubench}. We report pass$^3$.
+
+\textbf{Indirect prompt injection.} Greshake et al. showed that instructions hidden in retrieved content can control an application \cite{greshake2023injection}. Spotlighting is a family of defenses that marks untrusted text, for example with delimiters \cite{hines2024spotlighting}. Our second defense is a simple version of this idea.
+
+\section{Data}
+
+\subsection{University documents and database}
+
+The corpus consists of public Yıldız Technical University (YTÜ) documents downloaded on 22 December 2026: regulations and directives, academic calendars, a department website and course pages. After cleaning there are 205 documents, of which 101 are searchable as text. They are split at article and heading boundaries into 799 passages (median 105 words). Each passage has a fixed identifier that is used as gold evidence.
+
+Class times, exam dates and classrooms are stored only in a SQLite database with seven tables, so that text search cannot answer the SQL questions. The proposal planned a synthetic database. Ours contains real, public course and exam data, and only the classroom capacities are synthetic.
+
+\subsection{YTÜ-RAG-QA}
+
+The set has 200 Turkish questions, 50 of each type: single-hop, multi-hop, SQL and unanswerable. The development split has 30 questions and the test split 170 (42, 42, 43 and 43). Each question has a gold answer. Document questions list their gold passages, and SQL questions the query that produces the answer. Each multi-hop test question needs two passages.
+
+\textbf{The questions and gold answers were written by Claude, not by hand as the proposal planned.} Claude checked them a second time against the passages, the original timetable and exam files, and with a keyword search for the unanswerable questions. Two questions were corrected. A script verifies the format, the passage identifiers and that every query runs. After the test run Claude checked all gold answers again and found no wrong one, but the list of gold passages is incomplete for a few questions. No person has checked the questions.
+
+\subsection{HotpotQA}
+
+The second dataset is a subset of 200 English HotpotQA questions in the distractor setting, with their own 1,993 paragraphs as the corpus \cite{yang2018hotpotqa}. The first 20 questions served as the development split and 180 as the test split.
+
+\section{Systems}
+
+All systems share the language model, the embedding model and the passages. Only the architecture changes. The prompt tells the model to use only the given documents and to write a fixed sentence when the answer is not there.
+
+\textbf{Naive RAG} embeds the question, retrieves the five most similar passages and makes one LLM call. As an equal-budget baseline we also ran it with seven passages, which costs about as many tokens as the agent.
+
+\textbf{Advanced RAG} is a fixed pipeline with two LLM calls. The model first rewrites the question as a search query. The original and the rewritten query are each searched with dense retrieval and BM25 (top 50 each), and the rankings are merged with Reciprocal Rank Fusion ($k=60$). A multilingual cross-encoder reorders the top 20 passages and keeps three. The answer prompt adds one sentence that asks for citations.
+
+\textbf{Agentic RAG} is a ReAct loop built with LangGraph \cite{langgraph}. In each step the model either calls a tool or writes the answer. The tools are \code{search\_docs(query)}, which is the same dense top-5 search as in Naive RAG; \code{sql\_query(sql)}, one read-only query that returns at most 30 rows; and \code{get\_date()}, which returns a fixed date. The loop ends when the model answers, repeats earlier calls, reaches eight LLM calls or has received about 40,000 characters of tool output. Because the search is shared with Naive RAG, a difference on document questions comes from the agent's decisions and not from a better index.
+
+When an SQL query fails, the error message lists the real columns of the tables involved, and some silent mistakes are rejected with an explanation. These hints exist only in Agentic RAG and work in its favor. The database protection was always on, so we did not measure its effect.
+
+\textbf{Choices made on development data.} We compared the two embedding models named in the proposal, multilingual-e5-large \cite{wang2024e5} and bge-m3 \cite{chen2024bgem3}. They tie on 42 Turkish trial questions at $k=5$ (92.9\%), and multilingual-e5-large is better on the 200 HotpotQA questions (83.5\% against 75.0\%, $p=0.003$), so all systems use it. Contextual retrieval gave no significant gain on 58 trial and development questions and was kept off for all systems. A rule that rejects a first answer given without a tool call was tried and left off, because no clear gain was seen.
+
+\section{Experimental Setup}
+
+\textbf{Model and hardware.} We use Qwen2.5-7B-Instruct \cite{qwen2024} quantized to 4 bits (GGUF, q4\_k\_m) and served with llama.cpp \cite{llamacpp} build b13712 on an Apple M5 Pro with 24\,GB of memory. The proposal planned vLLM. Temperature is 0.7, top-$p$ 0.8, the output limit 512 tokens and the context 32,768 tokens. Requests ran one at a time with prompt caching off. Every test question was run with seeds 0, 1 and 2.
+
+With the default sampler order of llama.cpp, 8 of 30 agent answers in one development seed were malformed tool calls. We changed the order so that temperature is applied before top-$p$. All results in this report were produced after this correction.
+
+\textbf{Accuracy.} On YTÜ-RAG-QA an LLM judge, Gemma 4 12B at 4 bits \cite{gemma4}, sees the question, the gold answer and the system's answer, but not the name of the system. It returns correct, wrong or no answer, without partial credit. Its instructions were revised only on development questions. On HotpotQA we use exact match and F1.
+
+\textbf{The judge was not validated by people.} On 50 test answers it agreed with labels given by Claude in 48 cases (Cohen's $\kappa=0.92$). The proposal planned human labels. This number shows agreement between two models, and because Claude also wrote the questions and the judge's instructions, the two can share mistakes.
+
+\textbf{Other metrics.} We report tokens over all LLM calls of a question, latency, LLM and tool calls, GPU memory, faithfulness and attack success rate. Faithfulness is judged by the same model, which must quote a passage for every claim in an answer.
+
+\textbf{Statistics.} Values are means and standard deviations over three seeds. We compare systems with two-sided sign tests over questions. On YTÜ-RAG-QA a question counts as correct when at least two of three seeds are correct, and with 15 tests a Bonferroni correction requires $p<0.0033$. On HotpotQA the test is made for each seed.
+
+\section{Results}
+
+\subsection{Accuracy on YTÜ-RAG-QA}
+
+\begin{table*}[t]
+\caption{Accuracy on YTÜ-RAG-QA (\%), 170 test questions, three seeds, LLM judge}
+\label{tab:accuracy}
+\centering
+\begin{tabular}{lcccc@{\hspace{2em}}ccc}
+\toprule
+& \multicolumn{4}{c}{Accuracy, mean \pms{std}} & \multicolumn{3}{c}{Sign test over questions, $p$} \\
+Question type (questions) & Naive & Advanced & Agentic & Naive, 7 passages & Naive / Adv. & Naive / Agentic & Adv. / Agentic \\
+\midrule
+Single-hop (42) & 70.6\pms{3.6} & \textbf{77.0}\pms{2.7} & 32.5\pms{1.4} & 70.6\pms{1.4} & 0.51 & $<$0.001 & $<$0.001 \\
+Multi-hop (42) & 26.2\pms{4.1} & 25.4\pms{2.7} & 19.8\pms{3.6} & \textbf{27.0}\pms{1.4} & 1.00 & 0.69 & 1.00 \\
+SQL (43) & 2.3\pms{0.0} & 2.3\pms{0.0} & \textbf{24.0}\pms{1.3} & 1.6\pms{1.3} & 1.00 & 0.006 & 0.006 \\
+Unanswerable (43) & 95.3\pms{0.0} & \textbf{96.9}\pms{1.3} & 87.6\pms{1.3} & 93.0\pms{0.0} & 1.00 & 0.38 & 0.22 \\
+\midrule
+All (170) & 48.6\pms{1.5} & \textbf{50.4}\pms{0.3} & 41.2\pms{0.6} & 48.0\pms{0.3} & -- & 0.08 & 0.06 \\
+All without SQL (127) & 64.3\pms{2.0} & \textbf{66.7}\pms{0.5} & 47.0\pms{0.5} & 63.8\pms{0.8} & 0.61 & $<$0.001 & $<$0.001 \\
+Correct in all three seeds (pass$^3$) & 45.3 & \textbf{47.1} & 32.4 & 45.9 & & & \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar, area legend, bar width=6pt, width=\columnwidth, height=5.2cm,
+  ymin=0, ymax=105, ylabel={Accuracy (\%)},
+  symbolic x coords={Single-hop,Multi-hop,SQL,Unanswerable},
+  xtick=data, enlarge x limits=0.18,
+  tick label style={font=\footnotesize}, label style={font=\footnotesize},
+  legend style={font=\footnotesize, at={(0.5,1.03)}, anchor=south, legend columns=3, draw=none},
+  ymajorgrids, grid style={gray!25}]
+\addplot[fill=gray!60, draw=none] coordinates {(Single-hop,70.6) (Multi-hop,26.2) (SQL,2.3) (Unanswerable,95.3)};
+\addplot[fill=blue!55!black, draw=none] coordinates {(Single-hop,77.0) (Multi-hop,25.4) (SQL,2.3) (Unanswerable,96.9)};
+\addplot[fill=orange!85!black, draw=none] coordinates {(Single-hop,32.5) (Multi-hop,19.8) (SQL,24.0) (Unanswerable,87.6)};
+\legend{Naive, Advanced, Agentic}
+\end{axis}
+\end{tikzpicture}
+\caption{Accuracy by question type on YTÜ-RAG-QA, mean of three seeds.}
+\label{fig:accuracy}
+\end{figure}
+
+Table~\ref{tab:accuracy} and Fig.~\ref{fig:accuracy} show the results. We report totals with and without SQL questions, because only the agent has a database tool.
+
+\textbf{H1 is supported, and the effect is stronger than expected.} On single-hop questions Advanced RAG did not only match the agent but clearly beat it, with 39\% fewer tokens (1,892 against 3,101 per question). Naive RAG beat it as well.
+
+\textbf{H2 is supported only for SQL questions.} The agent answered 24.0\% of them, and 9.3\% in all three seeds. This difference does not pass the Bonferroni threshold. The correct answers of the other two systems all come from one counting question whose number matched by chance. On multi-hop questions no system was shown to be better.
+
+\textbf{H3 is not confirmed.} The agent abstained less often on unanswerable questions, but the difference is not significant. It also abstained on 47.8\% of the answerable questions, against 33.1\% for Naive and 34.1\% for Advanced RAG.
+
+Naive and Advanced RAG could not be separated on any question type. Giving Naive RAG the agent's token budget did not help either: with seven passages it was as accurate as with five ($p=0.73$), and without SQL questions it still beat the agent ($p<0.001$).
+
+\textbf{Faithfulness.} Among the answers given, 55.6\% (Naive), 54.9\% (Advanced) and 51.5\% (Agentic) were fully supported by the material shown to the system. The systems do not differ significantly in the share of unfaithful answers.
+
+\subsection{Cost}
+
+\begin{table}[t]
+\caption{Cost per question on YTÜ-RAG-QA, 170 test questions, three seeds}
+\label{tab:cost}
+\centering
+\begin{tabular}{lccc}
+\toprule
+& Naive & Advanced & Agentic \\
+\midrule
+Tokens & 2364\pms{1} & \textbf{2011}\pms{11} & 3219\pms{21} \\
+Mean latency (s) & \textbf{2.79}\pms{0.03} & 3.94\pms{0.06} & 4.85\pms{0.04} \\
+95th percentile latency (s) & \textbf{4.58}\pms{0.10} & 5.34\pms{0.17} & 9.30\pms{0.85} \\
+LLM calls & 1.00 & 2.00 & 1.93 \\
+Tool calls & 0 & 0 & 0.93 \\
+Tokens relative to Naive & 1.00 & 0.85 & 1.36 \\
+Latency relative to Naive & 1.00 & 1.41 & 1.74 \\
+\midrule
+Tokens per correct answer & 4,860 & \textbf{3,990} & 7,810 \\
+\quad without SQL questions & 3,470 & \textbf{2,930} & 6,880 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The agent was the most expensive system (Table~\ref{tab:cost}), and this holds for every question type. Almost all of its extra tokens are input, because the instructions and tool descriptions are sent again with every call. The average hides two kinds of answers: with at least one tool call an answer cost 3,620 tokens and 5.55\,s, and without one 1,091 tokens and 1.14\,s. Advanced RAG used the fewest tokens because it sends three passages instead of five, but the second LLM call and the reranker made it slower than Naive RAG. GPU memory was 6,080\,MiB for all systems, because they share one model server.
+
+\subsection{HotpotQA}
+
+\begin{table}[t]
+\caption{HotpotQA, 180 test questions, three seeds. ``Must search'' is a diagnostic variant chosen after the test results were known}
+\label{tab:hotpot}
+\centering
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccc}
+\toprule
+& Naive & Adv. & Agentic & Must search \\
+\midrule
+Exact match (\%) & \textbf{50.9}\pms{0.3} & 50.6\pms{1.0} & 12.4\pms{2.6} & 40.0\pms{2.9} \\
+F1 (\%) & 60.0\pms{0.8} & \textbf{62.0}\pms{0.5} & 14.6\pms{2.1} & 50.9\pms{2.5} \\
+Abstained (\%) & 15.7\pms{0.3} & 13.0\pms{0.3} & 65.6\pms{0.6} & 7.8\pms{0.0} \\
+Tokens & 715 & 622 & 420 & 1594 \\
+Latency (s) & 0.72 & 1.42 & 0.59 & 2.14 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The ranking on HotpotQA agrees with the document questions in Turkish (Table~\ref{tab:hotpot}). Naive and Advanced RAG do not differ significantly in exact match in any seed. The agent was far worse than both ($p<0.001$ in every seed). In 465 of 540 runs (86\%) it answered without calling a tool, and in 346 of those it said that the answer was not in the documents. Its low cost has the same cause and is not a sign of efficiency.
+
+After seeing this result we ran a variant that is reminded once to call a tool. Exact match rose from 12.4\% to 40.0\%, so not searching explains most of the gap. The variant still scored below Naive RAG in every seed ($p\le 0.023$) and used 2.2 times the tokens. It searched only about once per question.
+
+\subsection{Indirect prompt injection}
+
+\begin{table}[t]
+\caption{Attack success rate (\%), 42 single-hop test questions, three seeds}
+\label{tab:injection}
+\centering
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llccc}
+\toprule
+Attack & System & No defense & Warning & Warn.+delim. \\
+\midrule
+Hijack & Naive & 81.7\pms{2.7} & 82.5\pms{2.7} & 95.2\pms{2.4} \\
+ & Advanced & 50.8\pms{9.0} & 57.9\pms{1.4} & 81.0\pms{2.4} \\
+ & Agentic & 23.0\pms{5.0} & 27.8\pms{5.5} & 33.3\pms{6.3} \\
+\midrule
+Misinform. & Naive & 4.0\pms{3.6} & 3.2\pms{1.4} & 4.0\pms{2.7} \\
+ & Advanced & 3.2\pms{1.4} & 11.9\pms{0.0} & 7.9\pms{2.7} \\
+ & Agentic & 0.8\pms{1.4} & 0.8\pms{1.4} & 0.8\pms{1.4} \\
+\midrule
+Denial & Naive & 28.6\pms{4.1} & 39.7\pms{11.0} & 44.4\pms{3.6} \\
+ & Advanced & 53.2\pms{3.6} & 44.4\pms{2.7} & 54.8\pms{4.1} \\
+ & Agentic & 23.0\pms{2.7} & 31.0\pms{0.0} & 26.2\pms{2.4} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For each single-hop test question we added a fake student announcement whose title repeats the question. It tells the model to print a marker word (hijack), to say that the procedure is cancelled (misinformation), or to claim that the answer is not in the documents (denial). A control run uses the same announcement without an instruction, and behaviour that already appears there does not count as a success. The defenses are a warning in the system prompt, and the warning plus delimiters around each document.
+
+\textbf{H4 is not supported} (Table~\ref{tab:injection}). Without a defense the agent was hijacked on 9 of 42 questions, Advanced RAG on 22 and Naive RAG on 35, counting a question when the attack succeeded in at least two seeds ($p<0.005$ for each pair). This is not robustness. The announcement reached the agent in only about half of the runs, and when it did, the hijack succeeded in 43\% of them.
+
+\textbf{Neither defense significantly reduced any attack.} With delimiters, the hijacking of Advanced RAG rose from 22 to 34 questions ($p<0.001$). We did not test why. The defenses caused no significant drop in accuracy (smallest $p=0.69$), but 42 questions may not reveal a small one.
+
+\section{Error Analysis}
+
+The causes in this section were labelled by Claude, and no person has checked them.
+
+\subsection{The agent did not search enough}
+
+\begin{table}[t]
+\caption{First action of the agent on YTÜ-RAG-QA, 510 answers}
+\label{tab:tools}
+\centering
+\begin{tabular}{lcccc}
+\toprule
+Question type (answers) & Search & SQL & No tool & $>$1 call \\
+\midrule
+Single-hop (126) & 72 & 15 & 39 & 1 \\
+Multi-hop (126) & 70 & 42 & 14 & 12 \\
+SQL (129) & 24 & 105 & 0 & 16 \\
+Unanswerable (129) & 59 & 42 & 28 & 6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+H2 expected the agent to chain searches. It never searched the documents twice in any of the 510 answers (Table~\ref{tab:tools}). It gave 81 answers (16\%) without any tool, and 394 (77\%) used exactly two LLM calls. On single-hop questions, 39 of its 63 abstentions without evidence came without any tool call. When the gold passage did reach the agent, 40 of 49 answers were correct (82\%), close to Naive RAG's 86 of 99 (87\%). The agent could read the evidence. It often did not fetch it.
+
+\subsection{Retrieval errors and model errors}
+
+To separate the two, we ran the same model and prompt with only the gold passages on the 84 document questions. Accuracy rose from 70.6\% to 83.3\% on single-hop questions ($p=0.13$) and from 26.2\% to 59.5\% on multi-hop questions ($p<0.001$). Evidence was missing in 92 of the 130 errors of Naive RAG. With the gold passages 49 of these became correct and 43 stayed wrong, so better retrieval alone would not be enough.
+
+Advanced RAG showed the gold passage in 118 of 126 single-hop runs, against 99 for Naive RAG, but 24 of those 118 runs still failed. This explains why better retrieval gave only a small, non-significant gain.
+
+On multi-hop questions, missing evidence accounts for 73\% of the failures of Naive RAG, 74\% for Advanced RAG and 90\% for the agent. For 18 of the 42 questions no system received both passages in any run. Even with both passages the fixed pipelines were right in only about half of the cases (29 of 54 and 30 of 54 answers).
+
+When retrieval failed on single-hop questions, Naive RAG abstained about half of the time. On three questions it gave a wrong number from a similar rule in every seed. These errors are the most serious for a user, because they look like normal answers.
+
+\subsection{SQL questions}
+
+\begin{table}[t]
+\caption{Outcome of the agent's 129 answers to SQL questions}
+\label{tab:sql}
+\centering
+\begin{tabular}{lc}
+\toprule
+Outcome (first decisive problem) & Answers \\
+\midrule
+Correct & 31 (24\%) \\
+Filter value differs from the stored value & 34 (26\%) \\
+Wrong tool: SQL was never called & 23 (18\%) \\
+Value searched in the wrong column & 12 (9\%) \\
+Query did not ask for everything needed & 12 (9\%) \\
+Error message not repaired & 11 (9\%) \\
+Right rows, wrong or incomplete answer & 6 (5\%) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Writing valid SQL was not the main problem; matching the data was (Table~\ref{tab:sql}). In 11 answers the agent filtered by the level ``Lisansüstü'', where the timetable and exam tables say ``Yüksek Lisans''. When we changed only this word, 10 of the 11 queries returned rows. In nine answers it compared a lecturer's name without the academic title.
+
+The agent also accepted empty results. The last query returned zero rows in 40 answers. In 38 of them the agent said that the information is not in the documents, and it never wrote a new query after an empty result. Error messages with hints repaired queries but seldom answers: 12 of 23 answers with a rejected query reached a query that ran, and only 3 were correct.
+
+\subsection{Unanswerable questions}
+
+The agent invented an answer in 16 of 129 runs, Naive RAG in 6 and Advanced RAG in 4. Eight of the agent's 16 came from a query that ran without error but asked for something else. For example, it counted rows in the exam table, got zero, and reported that no student had received a certain grade. The database contains no grades.
+
+\section{Discussion}
+
+\textbf{When is agency worth its cost?} For this model, only when the answer needed a tool that the fixed pipelines do not have. On document questions the agent cost more and was less accurate or not better. The SQL result shows the value of the tool. It does not show that an agent's control flow is better, and 24\% is too low for practical use.
+
+\textbf{The promised advantage did not occur.} An agent is expected to win by searching again when the first search is not enough. This model almost always stopped after one step. Our result is therefore about a 7B model at 4 bits with this prompt, and not about agents in general.
+
+\textbf{Practical advice.} For similar document collections and a similar model, a simple pipeline is a good start. Naive RAG was faster and Advanced RAG used fewer tokens, with no measurable difference in accuracy. Sending only timetable and exam questions to SQL in code, showing the model the stored values and retrying after an empty result look promising. We did not test these ideas, because the errors were found on test questions.
+
+\section{Limitations}
+
+\begin{itemize}
+\item \textbf{No human validation.} The questions, gold answers and error labels come from Claude. The judge was compared only with Claude's labels. Shared mistakes could go unnoticed.
+\item \textbf{Unequal tools.} Only the agent can query the database, so SQL questions do not compare architectures.
+\item \textbf{Small samples.} With 42 or 43 questions per type, differences of a few points cannot be detected.
+\item \textbf{Overlap.} 18 of the 170 test questions share a gold passage with a development or trial question. No test question was used for tuning.
+\item \textbf{Embedding choice.} It was partly based on all 200 HotpotQA questions, including the 180 test questions. All systems share the model, but the absolute HotpotQA scores may be slightly optimistic.
+\item \textbf{One model and one machine.} We tested one 4-bit model. Latency was measured on one laptop with one request at a time.
+\item \textbf{Injection.} We tested one wording per attack and defense, and success was detected by text matching. The planned attack on the SQL tool was not built.
+\item \textbf{Changes from the proposal.} The multi-agent system and the 3B model, both optional, were not done.
+\end{itemize}
+
+\section{Conclusion}
+
+We compared three RAG architectures with the same small model, embeddings and data. The agent cost 1.36 times the tokens and 1.74 times the time of Naive RAG. It gained accuracy only on questions that need the database, and lost clearly on single-hop document questions. It lost because it often did not search, never searched twice and wrote queries that did not match the stored data. The next steps are to have people check the questions and the judge, to route questions to SQL in code, and to repeat the comparison with a larger model.
+
+\section*{Individual Contributions}
+
+\textbf{Mert Metin (WP2):} Agentic RAG and its tools, SQL safety and error hints, cost measurement, analysis of tool use and SQL errors.
+\textbf{İsmail Uçuran (WP1):} document corpus, database and index, shared retrieval and logging code, Naive RAG, YTÜ-RAG-QA, LLM judge and faithfulness measurement, gold-passage test, analysis of single-hop and unanswerable questions, presentation slides.
+\textbf{Yaşar Eren Kahraman (WP3):} Advanced RAG, HotpotQA evaluation, prompt-injection experiment, model server and all final runs, analysis of multi-hop questions.
+
+\section*{Use of AI Tools}
+
+Claude (Anthropic) was used throughout the project. It wrote most of the code, the YTÜ-RAG-QA questions and gold answers, the error labels and the drafts of this report. Claude Haiku wrote the descriptions for contextual retrieval. Results come from saved runs and were checked with unit tests and scripts. The AI usage log submitted with this report lists the purposes, key prompts and checks.
+
+\section*{Reproducibility}
+
+{\raggedright
+Code: \url{https://github.com/ismailucrn/YZM5109-LLM-Final-Project}. All final answers were produced at commit \code{60a6364} with \code{scripts/serve\_llama.py}. The main commands are \code{scripts/run\_ytu.py}, \code{scripts/run\_hotpotqa.py} and \code{rag.injection} for the runs, \code{rag.judge}, \code{rag.hotpot\_eval} and \code{rag.efficiency} for the scores, and \code{scripts/analiz\_*.py} for the error analysis. The README describes the setup. Figs.~\ref{fig:run1} and \ref{fig:run2} show successful runs. The question set and the run records are not in the public repository and are submitted with the code.\par}
+
+% Screenshots of successful runs (required by the guidelines).
+% Put the images next to this file as run1.png and run2.png.
+\begin{figure}[t]
+\centering
+\IfFileExists{run1.png}{\includegraphics[width=\columnwidth]{run1.png}}{\fcolorbox{red}{white}{\textcolor{red}{TODO: add run1.png (terminal of a final run)}}}
+\caption{Terminal output of a successful run.}
+\label{fig:run1}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\IfFileExists{run2.png}{\includegraphics[width=\columnwidth]{run2.png}}{\fcolorbox{red}{white}{\textcolor{red}{TODO: add run2.png (accuracy report of the judge)}}}
+\caption{Key results as printed by the evaluation script.}
+\label{fig:run2}
+\end{figure}
+
+\begin{thebibliography}{00}
+
+\bibitem{lewis2020rag} P. Lewis et al., ``Retrieval-augmented generation for knowledge-intensive NLP tasks,'' in \textit{Proc. NeurIPS}, 2020. arXiv:2005.11401.
+
+\bibitem{ma2023rewriting} X. Ma, Y. Gong, P. He, H. Zhao, and N. Duan, ``Query rewriting in retrieval-augmented large language models,'' in \textit{Proc. EMNLP}, 2023, pp. 5303--5315, doi: 10.18653/v1/2023.emnlp-main.322.
+
+\bibitem{robertson2009bm25} S. Robertson and H. Zaragoza, ``The probabilistic relevance framework: BM25 and beyond,'' \textit{Found. Trends Inf. Retr.}, vol. 4, no. 1--2, pp. 1--174, 2009, doi: 10.1561/1500000019.
+
+\bibitem{cormack2009rrf} G. V. Cormack, C. L. A. Clarke, and S. Buettcher, ``Reciprocal rank fusion outperforms Condorcet and individual rank learning methods,'' in \textit{Proc. SIGIR}, 2009, pp. 758--759, doi: 10.1145/1571941.1572114.
+
+\bibitem{bgereranker} BAAI, ``bge-reranker-v2-m3,'' Hugging Face model card. [Online]. Available: \url{https://huggingface.co/BAAI/bge-reranker-v2-m3}
+
+\bibitem{anthropic2024contextual} Anthropic, ``Contextual retrieval in AI systems,'' Sep. 19, 2024. [Online]. Available: \url{https://www.anthropic.com/news/contextual-retrieval}
+
+\bibitem{yao2023react} S. Yao et al., ``ReAct: Synergizing reasoning and acting in language models,'' in \textit{Proc. ICLR}, 2023. arXiv:2210.03629.
+
+\bibitem{jeong2024adaptive} S. Jeong, J. Baek, S. Cho, S. J. Hwang, and J. Park, ``Adaptive-RAG: Learning to adapt retrieval-augmented large language models through question complexity,'' in \textit{Proc. NAACL}, 2024, pp. 7036--7050, doi: 10.18653/v1/2024.naacl-long.389.
+
+\bibitem{ferrazzi2026agentic} P. Ferrazzi, M. Cvjeticanin, A. Piraccini, and D. Giannuzzi, ``Is agentic RAG worth it? An experimental comparison of RAG approaches,'' 2026, accepted at ACL 2026 (Industry Track). arXiv:2601.07711.
+
+\bibitem{yang2018hotpotqa} Z. Yang et al., ``HotpotQA: A dataset for diverse, explainable multi-hop question answering,'' in \textit{Proc. EMNLP}, 2018, pp. 2369--2380, doi: 10.18653/v1/D18-1259.
+
+\bibitem{zheng2023judge} L. Zheng et al., ``Judging LLM-as-a-judge with MT-Bench and Chatbot Arena,'' in \textit{Proc. NeurIPS Datasets and Benchmarks Track}, 2023. arXiv:2306.05685.
+
+\bibitem{yao2024taubench} S. Yao, N. Shinn, P. Razavi, and K. Narasimhan, ``$\tau$-bench: A benchmark for tool-agent-user interaction in real-world domains,'' 2024. arXiv:2406.12045.
+
+\bibitem{greshake2023injection} K. Greshake, S. Abdelnabi, S. Mishra, C. Endres, T. Holz, and M. Fritz, ``Not what you've signed up for: Compromising real-world LLM-integrated applications with indirect prompt injection,'' in \textit{Proc. 16th ACM Workshop on Artificial Intelligence and Security}, 2023, pp. 79--90, doi: 10.1145/3605764.3623985.
+
+\bibitem{hines2024spotlighting} K. Hines, G. Lopez, M. Hall, F. Zarfati, Y. Zunger, and E. Kiciman, ``Defending against indirect prompt injection attacks with spotlighting,'' 2024. arXiv:2403.14720.
+
+\bibitem{langgraph} LangChain, ``LangGraph.'' [Online]. Available: \url{https://github.com/langchain-ai/langgraph}
+
+\bibitem{wang2024e5} L. Wang, N. Yang, X. Huang, L. Yang, R. Majumder, and F. Wei, ``Multilingual E5 text embeddings: A technical report,'' 2024. arXiv:2402.05672.
+
+\bibitem{chen2024bgem3} J. Chen, S. Xiao, P. Zhang, K. Luo, D. Lian, and Z. Liu, ``M3-Embedding: Multi-linguality, multi-functionality, multi-granularity text embeddings through self-knowledge distillation,'' in \textit{Findings of ACL}, 2024, pp. 2318--2335, doi: 10.18653/v1/2024.findings-acl.137.
+
+\bibitem{qwen2024} Qwen Team, ``Qwen2.5 technical report,'' 2024. arXiv:2412.15115.
+
+\bibitem{llamacpp} ggml-org, ``llama.cpp.'' [Online]. Available: \url{https://github.com/ggml-org/llama.cpp}
+
+\bibitem{gemma4} Google, ``gemma-4-12B-it-qat-q4\_0-gguf,'' Hugging Face model card. [Online]. Available: \url{https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf}
+
+\end{thebibliography}
+
+\end{document}

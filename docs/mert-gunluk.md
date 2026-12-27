@@ -13,6 +13,7 @@ WP2: Agentic RAG, SQL aracı, verimlilik ölçümü ve SQL sorularının hata an
 | Verimlilik ölçümü (token, gecikme, adım, GPU) | Kod hazır (`rag/efficiency.py`), kullanımı README'de. Son deneylerle çalıştırılacak |
 | SQL sorularının hata analizi | Bitti: 43 test sorusu, 129 cevap. Doğru/yanlış judge'ın, nedenler Claude'un. İnsan kontrolü bekliyor |
 | Rapor, WP2 bölümü | İngilizce taslak tamam: [wp2-report-draft.md](wp2-report-draft.md). İnsan etiketleri bekliyor |
+| Ortak rapor | [report/main.tex](../report/main.tex): IEEE şablonunda tek İngilizce rapor. Derleniyor, 6 sayfa. İki ekran görüntüsü ve ekibin onayı eksik |
 
 ## Buradan devam etmek için
 
@@ -55,6 +56,16 @@ WP2: Agentic RAG, SQL aracı, verimlilik ölçümü ve SQL sorularının hata an
 - **Zayıf sorgular:** En iyi varyantta bile doğru parça 42 sorunun yaklaşık 29'unda geliyor, Naive 39'unda buluyor. Kaçanların çoğunda ajan soruyu fazla kısaltıyor (ör. "Okulu bir dönem dondurabilir miyim?" için "okul dönmesi").
 
 ## Kayıtlar
+
+### 27 Aralık 2026: Tek rapor ve sunum notları
+
+- `eren` (içinde `ismail` ile) `mert`'e birleştirildi, çakışma çıkmadı.
+- `report/main.tex`: üç taslak IEEE konferans şablonunda tek İngilizce raporda toplandı. Özet, giriş, ilgili çalışmalar, tartışma, sonuç, bireysel katkılar ve AI kullanımı eklendi. SQL hata analizi WP2'den, çok adımlı WP3'ten, bağlılık WP1'den alındı. Yeni deney yok.
+- **Denetim:** rapordaki her sayı üç taslakta otomatik arandı. Kaynaklar arXiv, doi.org ve kendi sayfalarından doğrulandı. Sayıların tablolarda doğru yerde olduğunu ekip de okumalı.
+- **PDF:** Tectonic 0.17.0 ile derlendi (`tectonic -X compile report/main.tex`), 6 sayfa, sayfalar gözle kontrol edildi. Overleaf'in pdfLaTeX'iyle denenmedi. PDF depoda değil.
+- **Öğrenci numaraları** depoda yok. `report/numaralar.tex` dosyasından okunur, bu dosya git'e girmez. Teslim PDF'i Mert'in bilgisayarında derlenmeli.
+- **Eksik:** `run1.png` ve `run2.png` ekran görüntüleri yok, yerlerinde kırmızı TODO çıkar. Bireysel katkıları herkes kendisi onaylamalı.
+- Mert'in konuşma metni ve olası sorular depoda değil: `data/sunum-mert.md`.
 
 ### 27 Aralık 2026: WP2 taslağına judge sayıları girildi
 
@@ -220,5 +231,6 @@ Geliştirme denemesidir, rapora girmez: model 4-bit, sorular yapay zekâ yazım�
 | 27 Aralık 2026 | Claude Code (Opus 5.6) | WP2 rapor taslağı, SQL hata analizi | "WP2 bölümünü yaz" | Etiketler kayıtlarla otomatik karşılaştırıldı, verimlilik tablosu yeniden üretildi, 99 birim testi. İnsan kontrolü yapılmadı |
 | 27 Aralık 2026 | Claude Code (Opus 5.6) | SQL etiketleri için kontrol dosyası | "Kontrol listesi hazırla" | Karşılaştırma örnek bir doldurmayla denendi. Mert'in kontrolü bekleniyor |
 | 27 Aralık 2026 | Claude Code (Opus 5.6) | Judge sayılarının WP2 taslağına girilmesi | "WP2'yi tamamla" | Etiketler İsmail'in betiğiyle otomatik karşılaştırıldı, 99 birim testi. İnsan kontrolü yapılmadı |
+| 27 Aralık 2026 | Claude Code (Opus 5.6) | Ortak rapor ve sunum notları | "Önce konuşma metnin ve soru-cevapların, ardından tek rapor" | Sayılar taslaklarla otomatik karşılaştırıldı, kaynaklar arXiv ve doi.org'dan doğrulandı. İnsan kontrolü yapılmadı |
 
 Mert'in kendi kontrolü (kodu okuma, cevapları okuma) yapıldıkça bu tabloya eklenmeli.
