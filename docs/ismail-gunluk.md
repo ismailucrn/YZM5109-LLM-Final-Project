@@ -54,6 +54,7 @@ Kurulum ve komutlar: [README.md](../README.md).
 
 - Sunumun 1-23. slaytları için sade İngilizce konuşma metni, gelebilecek sorulara kısa cevaplar ve zor kelimeler hazırlandı. Yaklaşık 2.300 kelime, 18-21 dakika. Metin İsmail'in özel belgesinde, depoda değil.
 - Sayılar sunumun canlı halinden ve `docs/wp1-report-draft.md` dosyasından alındı. Sunumda değişiklik yapılmadı.
+- "Belgeleri nasıl parçaladınız?" sorusuna ayrıntılı cevap eklendi, kurallar `scripts/clean_corpus.py` dosyasından. Ölçülen: 414 maddenin 378'i tek parça kaldı, 25 parçada listenin giriş cümlesi tekrarlandı. Farklı parça boyutları denenmedi.
 
 ### 27 Aralık 2026: WP1 bölümünde insan kontrolü bilgisi güncellendi
 
