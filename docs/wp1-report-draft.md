@@ -1,6 +1,6 @@
 # WP1 report section (draft)
 
-Draft for the group report. Every number comes from a saved run or measurement; commands and files are listed at the end. Results that are still being scored (the gold-passage test, agreement with human labels) are marked **[PENDING]**. Preliminary development trials made with an earlier server setting are not reported here. Test questions are referred to by id because the repository is public.
+Draft for the group report. Every number comes from a saved run or measurement; commands and files are listed at the end. The only missing result, agreement with human labels, is marked **[PENDING]**. Preliminary development trials made with an earlier server setting are not reported here. Test questions are referred to by id because the repository is public.
 
 ## YTÜ documents and indexing
 
@@ -99,7 +99,7 @@ Over all 170 questions, SQL included, the agent is behind both systems but the d
 
 For this model and these questions, the agent's extra cost (1.36 times the tokens and 1.74 times the latency of Naive RAG, see the WP3 section) bought accuracy only where the SQL tool was needed.
 
-Claude also read the answers that the judge marked as wrong. It found two clear mistakes (`sql-014`, Agentic, seed 0; `cok-043`, Advanced, seed 0) and four debatable verdicts. Counting all six as correct would give 48.8, 50.8 and 42.0% overall for Naive, Advanced and Agentic RAG, so no conclusion changes. The table keeps the judge's verdicts. Answers marked as correct were not re-read in the same way.
+Claude also read the answers that the judge marked as wrong. It found two clear mistakes (`sql-014`, Agentic, seed 0; `cok-043`, Advanced, seed 0) and four debatable verdicts. Counting all six as correct would give 50.8% for Advanced and 42.0% for Agentic RAG overall and leave Naive RAG at 48.6%, so no conclusion changes. The table keeps the judge's verdicts. Answers marked as correct were not re-read in the same way.
 
 ## Faithfulness
 
@@ -158,16 +158,30 @@ The rest of this part describes Naive RAG's 37 failed runs.
 
 The three wrong answers are the more serious failure for a user, because they look like normal answers. In each of them the model took a percentage or a minimum from a neighbouring rule.
 
-**Gold-passage test.** To separate retrieval errors from model errors, the same model and prompt were also run with only the gold passages. In two single-hop questions (`tek-021`, `tek-025`) the model still abstained in every seed. In both, the relevant sentence is one clause inside a long article.
+## Error sources: the gold-passage test
+
+To separate retrieval errors from model errors, the same model and prompt were also run with only the gold passages on the 84 questions that have them. This is a diagnostic, not a fourth system.
+
+| Accuracy (%) | Naive | Gold passages only | Sign test |
+|---|---|---|---|
+| Single-hop (42) | 70.6 ± 3.6 | 83.3 ± 2.4 | 1 / 6, p = 0.13 |
+| Multi-hop (42) | 26.2 ± 4.1 | 59.5 ± 2.4 | 1 / 15, p < 0.001 |
+
+Even with the right passages, the model failed on 17% of single-hop and 40% of multi-hop answers. The next table combines both runs for each failed answer of Naive RAG.
 
 | Source of Naive RAG's errors (three seeds) | Single-hop | Multi-hop |
 |---|---|---|
-| Evidence missing, correct with gold passages (retrieval) | **[PENDING]** | **[PENDING]** |
-| Evidence present, correct with gold passages alone (distraction) | **[PENDING]** | **[PENDING]** |
-| Evidence present, wrong with gold passages (model) | **[PENDING]** | **[PENDING]** |
-| Evidence missing, wrong with gold passages (both) | **[PENDING]** | **[PENDING]** |
+| Evidence missing, correct with gold passages (retrieval) | 14 | 35 |
+| Evidence present, correct with gold passages alone (distraction) | 8 | 11 |
+| Evidence present, wrong with gold passages (model) | 5 | 14 |
+| Evidence missing, wrong with gold passages (both) | 10 | 33 |
+| Total | 37 | 93 |
 
-For multi-hop questions, one search returned both gold passages for 18 of 42 questions, one for 13 and none for 11. A single search is therefore a clear limit there.
+**Evidence was missing in 92 of 130 errors, but better retrieval alone would not repair all of them.** With the gold passages, 49 of the 92 became correct and 43 stayed wrong. In `tek-021` and `tek-025` the model abstained in every seed even with the gold passage, in which the relevant sentence is one clause of a long article.
+
+Each comparison uses one sampled answer per seed, so small differences between the groups should not be interpreted. The gold-passage run is also not a strict upper limit: Naive RAG answered `tek-044` correctly in every seed, while the model given only the gold passage was wrong every time. Removing the three questions with incomplete labels lowers the retrieval group from 49 to 43 and does not change the picture.
+
+For multi-hop questions, one search returned both gold passages for 18 of 42 questions, one for 13 and none for 11. A single search is therefore a clear limit there. The multi-hop errors themselves are read one by one in [hata-analizi-sql-cok-adimli.md](hata-analizi-sql-cok-adimli.md) (in Turkish).
 
 ## Error analysis: unanswerable questions
 
@@ -213,7 +227,7 @@ Answers: commit `60a6364` (branch `eren`), server `python scripts/serve_llama.py
 | Accuracy | `python -m rag.judge puanla --split test data/runs/{naive,advanced,agentic}-ytu-test-q4-s?.jsonl`, then `rapor` with the same files and `--details data/judge/ayrinti-test-asil.jsonl` | `rapor-test-asil.txt` |
 | Sign tests and pass³ per type | majority of three seeds, from the details file | `ek-test-asil.txt` |
 | Agreement of judge and Claude | `python -m rag.judge uyum --split test elle-claude-test-50.csv` | terminal |
-| Error sources **[PENDING]** | `python -m rag.oracle kaynak --split test data/runs/naive-ytu-test-q4-s*.jsonl --details ...` | |
+| Error sources | `python -m rag.oracle kaynak --split test data/runs/naive-ytu-test-q4-s*.jsonl --details ...` | `kaynak-test.txt`, `ek-test-oracle.txt` |
 | Naive RAG, 7 passages | the accuracy commands with `k7=data/runs/naive-k7-ytu-test-q4-s?.jsonl` | `rapor-test-k7.txt`, `ek-test-k7.txt` |
 | Faithfulness | `python -m rag.baglilik puanla --split test ...`, then `rapor --details ... --out ...` | `baglilik-ayrinti-test-shepsi.jsonl` |
 
