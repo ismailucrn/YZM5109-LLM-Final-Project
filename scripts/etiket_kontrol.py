@@ -12,7 +12,7 @@ from pathlib import Path
 
 from rag.data import read_jsonl
 from rag.oracle import QUESTIONS
-from wp2_etiketler import CAUSES, LABELS
+from wp2_etiketler import CAUSES, FINAL, LABELS
 
 OUT = Path("data/questions/sql_etiket_kontrol.md")
 SAMPLE = {"C": 6, "V": 4, "W": 3, "K": 2, "E": 2, "A": 2, "L": 1}  # her etiketten en az bir cevap
@@ -72,19 +72,20 @@ def prepare(runs):
 def compare():
     text = OUT.read_text(encoding="utf-8")
     rows = re.findall(r"^## \d+\. sql-(\d+), seed (\d)$.*?^Karar:(.*?)$\s*^Neden:(.*?)$", text, re.M | re.S)
-    same = same_cause = both_wrong = 0
+    same = same_cause = both_wrong = same_judge = 0
     for i, s, verdict, cause in rows:
         verdict, cause, label = verdict.strip().lower().translate(str.maketrans("ığş", "igs")), cause.strip().upper(), LABELS[i][int(s)]
         if verdict not in ("dogru", "yanlis") or (verdict == "yanlis" and cause not in set(CAUSES) - {"C"}):
             sys.exit(f"sql-{i} seed {s}: Karar veya Neden eksik ya da hatalı.")
         agree = (verdict == "dogru") == (label == "C")
         same += agree
+        same_judge += (verdict == "dogru") == (FINAL[i][int(s)] == "C")
         if verdict == "yanlis" and label != "C":
             both_wrong += 1
             same_cause += cause == label
         if not agree or (label != "C" and cause != label):
             print(f"farklı: sql-{i} seed {s}, insan {verdict} {cause}, Claude {label} ({CAUSES[label]})")
-    print(f"karar aynı: {same}/{len(rows)} | ikisinin de yanlış dediği cevaplarda neden aynı: {same_cause}/{both_wrong}")
+    print(f"karar Claude ile aynı: {same}/{len(rows)} | judge ile aynı: {same_judge}/{len(rows)} | ikisinin de yanlış dediği cevaplarda neden aynı: {same_cause}/{both_wrong}")
 
 
 if __name__ == "__main__":

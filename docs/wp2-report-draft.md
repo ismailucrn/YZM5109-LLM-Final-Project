@@ -1,6 +1,6 @@
 # WP2 report section (draft)
 
-Draft for the group report. Every number comes from a saved run; commands and files are listed at the end. YTÜ answer accuracy is still being scored by the judge: its place is marked **[PENDING]**. The labels in the SQL error analysis were given by Claude while reading the traces. They are not judge verdicts and no person has checked them yet. Test questions are referred to by id because the repository is public.
+Draft for the group report. Every number comes from a saved run; commands and files are listed at the end. Accuracy on YTÜ questions is the verdict of the LLM judge described in the WP1 section, which has not been validated by people yet. The causes in the SQL error analysis were labelled by Claude while reading the traces, and no person has checked them yet. Test questions are referred to by id because the repository is public.
 
 ## The SQL database
 
@@ -43,7 +43,7 @@ The loop ends when the model answers without calling a tool. It also ends when t
 - **It often skipped the tools.** 81 answers (16%) were given without any tool call.
 - **The step limit was never reached.** 508 answers ended normally and two ended because a call was repeated.
 
-H2 assumes that the agent wins because it chains retrievals. With this model that behaviour did not occur, so a gain on multi-hop questions could not be explained by it.
+H2 expected the agent to win on multi-hop questions because it can chain retrievals. With this model that behaviour did not occur, and neither did the gain (19.8% correct against 26.2% for Naive RAG, not significant).
 
 ## Cost
 
@@ -75,23 +75,45 @@ H2 assumes that the agent wins because it chains retrievals. With this model tha
 - **Advanced RAG used the fewest tokens but was slower than Naive RAG,** because it sends three passages instead of five but makes a second LLM call and runs a reranker.
 - **GPU memory does not separate the systems.** The server reserved 6,080 MiB for all three. The longest single request shows better what each design needs from the context window.
 
-**[PENDING: accuracy per question type next to these costs, and the answer to the research question.]**
+## Was the extra cost worth it?
+
+Accuracy is taken from the WP1 section, where the standard deviations and significance tests are reported. Tokens and seconds per correct answer are the mean cost divided by the accuracy. "Naive, 7 passages" is Naive RAG with about the same token budget as the agent.
+
+| | Naive | Advanced | Agentic | Naive, 7 passages |
+|---|---|---|---|---|
+| Accuracy, all 170 questions (%) | 48.6 | 50.4 | 41.2 | 48.0 |
+| Tokens per question | 2364 | 2011 | 3219 | 3321 |
+| Tokens per correct answer | 4,860 | 3,990 | 7,810 | 6,920 |
+| Seconds per correct answer | 5.7 | 7.8 | 11.8 | 7.9 |
+| Accuracy without SQL questions (%) | 64.3 | 66.7 | 47.0 | 63.8 |
+| Tokens per correct answer without SQL questions | 3,470 | 2,930 | 6,880 | 4,910 |
+
+**For this model the answer to the research question is no, except where the SQL tool was needed.**
+
+- *Single-hop:* the agent was clearly less accurate than both fixed pipelines (32.5% against 70.6% and 77.0%) and used more tokens than either.
+- *Multi-hop:* it cost 1.5 times the tokens of Naive RAG, and no gain was shown.
+- *SQL:* it answered 24.0% of the questions against 2.3%. This is the value of a tool that the other systems do not have. It does not show that an agent's control flow is better, and 24% is too low for practical use.
+- *Unanswerable:* it was not significantly different from the others, at a higher cost.
+
+Spending the same number of tokens on more passages did not help either: Naive RAG with seven passages was as accurate as with five. A system that sends only timetable and exam questions to SQL and everything else to a fixed pipeline might combine the strengths, but we did not test one.
 
 ## Error analysis: SQL questions
 
-43 test questions, three seeds, 129 answers. Each answer received one label for its first decisive problem. An answer counts as correct only if it gives everything the question asks for.
+43 test questions, three seeds, 129 answers. The judge decides whether an answer is correct. It accepts an answer only if it gives everything the question asks for. Each failed answer has one label for its first decisive problem.
 
 | Outcome | Answers | Questions affected |
 |---|---|---|
-| Correct | 37 (29%) | 21 |
+| Correct | 31 (24%) | 16 |
 | Filter value differs from the stored value | 34 (26%) | 18 |
 | Wrong tool: SQL was never called | 23 (18%) | 10 |
 | Value searched in the wrong column | 12 (9%) | 6 |
+| Query ran but did not ask for everything needed | 12 (9%) | 7 |
 | Error message not repaired | 11 (9%) | 6 |
-| Query ran but asked for something else | 7 (5%) | 3 |
-| Right rows, wrong or incomplete answer | 5 (4%) | 4 |
+| Needed rows returned, answer wrong or incomplete | 6 (5%) | 4 |
 
-Four questions were correct in all three seeds and 22 in none. **[PENDING: the judge's accuracy on the same answers.]**
+Four questions were correct in all three seeds and 27 in none.
+
+Claude had labelled the same answers without seeing the judge's verdicts, and counted 37 as correct. The two readings differ on eight answers. The judge rejected seven that lack a detail, such as a start or end time or the course codes, or that hedge a correct conclusion, and it accepted one that Claude had rejected. The table uses the judge's verdicts, so that it agrees with the accuracy table in the WP1 section. With the seven answers the accuracy would be 29.5%.
 
 **Writing valid SQL was not the main problem; matching the data was.** In 46 answers the query was valid but looked for a value that is not stored that way, or in a column that does not hold it:
 
@@ -110,7 +132,8 @@ Four questions were correct in all three seeds and 22 in none. **[PENDING: the j
 
 ## Limitations
 
-- The labels in the SQL error analysis come from one reading by Claude. A person should check at least a sample.
+- The judge has not been validated by people, and the causes in the SQL error analysis come from one reading by Claude. A blind check of 20 answers by a group member is prepared but not done.
+- Costs per correct answer inherit the uncertainty of the judge and were not tested for significance.
 - Only the agent has an SQL tool. Its results on SQL questions show the value of the tool and should be reported separately from the comparison of architectures.
 - The hints were written after reading errors on seven development SQL questions, and they do not cover the most common error on the test questions.
 - One small model at 4 bits was tested. A larger model may use the tools differently.
@@ -125,7 +148,8 @@ Answers: commit `60a6364` (branch `eren`), server `python scripts/serve_llama.py
 |---|---|---|
 | Agent runs | `python scripts/run_ytu.py --tag q4 --split test` | `data/runs/agentic-ytu-test-q4-s*.jsonl` |
 | Cost tables | `python -m rag.efficiency tablo data/runs/{naive,advanced,agentic}-ytu-test-q4-s*.jsonl --questions data/questions/ytu_rag_qa.jsonl` | `data/runs/verimlilik-ytu-test-q4.md` |
-| Tool use, SQL error analysis | `PYTHONPATH=. python scripts/analiz_wp2.py` | `data/runs/analiz-wp2.txt` |
+| Tool use, SQL error analysis, cost per correct answer | `PYTHONPATH=. python scripts/analiz_wp2.py` | `data/runs/analiz-wp2.txt` |
+| Accuracy | commands in the WP1 section | `data/judge/ayrinti-test-asil.jsonl` |
 
 Code, experiments, labels and this draft were produced with Claude and must be listed in the AI usage statement.
 

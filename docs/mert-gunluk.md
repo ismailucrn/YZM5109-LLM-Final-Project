@@ -11,8 +11,8 @@ WP2: Agentic RAG, SQL aracı, verimlilik ölçümü ve SQL sorularının hata an
 | Agentic RAG (`rag/agentic.py`), araçlar (`rag/tools.py`) | 4-bit 7B ve e5 ile çalışıyor. Araç kullanmadan "belgelerde yok" deme sorunu açık. vLLM ile denenmedi |
 | HotpotQA ve prompt injection'a bağlantı | Kod hazır, çalıştırılmadı |
 | Verimlilik ölçümü (token, gecikme, adım, GPU) | Kod hazır (`rag/efficiency.py`), kullanımı README'de. Son deneylerle çalıştırılacak |
-| SQL sorularının hata analizi | Bitti: 43 test sorusu, 129 cevap. Etiketleri Claude verdi, bir insan örneklemi kontrol etmeli |
-| Rapor, WP2 bölümü | İngilizce taslak: [wp2-report-draft.md](wp2-report-draft.md). Doğruluk için judge bekleniyor |
+| SQL sorularının hata analizi | Bitti: 43 test sorusu, 129 cevap. Doğru/yanlış judge'ın, nedenler Claude'un. İnsan kontrolü bekliyor |
+| Rapor, WP2 bölümü | İngilizce taslak tamam: [wp2-report-draft.md](wp2-report-draft.md). İnsan etiketleri bekliyor |
 
 ## Buradan devam etmek için
 
@@ -55,6 +55,15 @@ WP2: Agentic RAG, SQL aracı, verimlilik ölçümü ve SQL sorularının hata an
 - **Zayıf sorgular:** En iyi varyantta bile doğru parça 42 sorunun yaklaşık 29'unda geliyor, Naive 39'unda buluyor. Kaçanların çoğunda ajan soruyu fazla kısaltıyor (ör. "Okulu bir dönem dondurabilir miyim?" için "okul dönmesi").
 
 ## Kayıtlar
+
+### 27 Aralık 2026: WP2 taslağına judge sayıları girildi
+
+- `ismail` (`2e2127c`) ve `eren` (`54a9690`) çakışmadan birleştirildi. Taslakta `[PENDING]` kalmadı.
+- **Araştırma sorusunun cevabı:** bu modelde ajan ek maliyetine değmiyor, SQL aracının gerektiği sorular dışında. Doğru cevap başına token: Naive 4.860, Advanced 3.990, Agentic 7.810.
+- **SQL:** judge'a göre 129 cevabın 31'i doğru (%24,0). Claude'un önceki okuması 37 diyordu, 8 cevapta ayrılıyorlar. Raporda judge'ın sayısı var, böylece WP1 tablosuyla aynı. Nedenler İsmail'in `scripts/analiz_hata.py` dosyasıyla birebir aynı.
+- **SQL hata bölümü iki yerde var:** burada ve [hata-analizi-sql-cok-adimli.md](hata-analizi-sql-cok-adimli.md) içinde. Son rapora yalnızca biri girmeli.
+- **Kanıta bağlılık:** Eren'in 712 kararıyla `rag.baglilik rapor` yeniden çalıştırıldı, sayılar Eren'in günlüğüyle aynı.
+- **Doğrulanmayan:** judge'ın ayrıntı dosyası (`ayrinti-test-asil.jsonl`) Mert'in bilgisayarında yok. Doğruluk sayıları WP1 taslağından alındı, yeniden hesaplanmadı.
 
 ### 27 Aralık 2026: SQL etiketleri için elle kontrol dosyası
 
@@ -210,5 +219,6 @@ Geliştirme denemesidir, rapora girmez: model 4-bit, sorular yapay zekâ yazım�
 | 26 Aralık 2026 | Claude Code (Opus 5.6) | SQL hatalarının düzeltilmesi | "SQL'i düzelt" | 87 birim testi, 8 varyant ve 3 seed, eski sorguların yeniden çalıştırılması |
 | 27 Aralık 2026 | Claude Code (Opus 5.6) | WP2 rapor taslağı, SQL hata analizi | "WP2 bölümünü yaz" | Etiketler kayıtlarla otomatik karşılaştırıldı, verimlilik tablosu yeniden üretildi, 99 birim testi. İnsan kontrolü yapılmadı |
 | 27 Aralık 2026 | Claude Code (Opus 5.6) | SQL etiketleri için kontrol dosyası | "Kontrol listesi hazırla" | Karşılaştırma örnek bir doldurmayla denendi. Mert'in kontrolü bekleniyor |
+| 27 Aralık 2026 | Claude Code (Opus 5.6) | Judge sayılarının WP2 taslağına girilmesi | "WP2'yi tamamla" | Etiketler İsmail'in betiğiyle otomatik karşılaştırıldı, 99 birim testi. İnsan kontrolü yapılmadı |
 
 Mert'in kendi kontrolü (kodu okuma, cevapları okuma) yapıldıkça bu tabloya eklenmeli.

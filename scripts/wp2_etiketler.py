@@ -15,3 +15,6 @@ LABELS = {  # soru numarasi: seed 0, 1, 2
     "034": "VVV", "035": "CCC", "036": "WWV", "037": "EVE", "038": "KKK", "039": "CCV", "040": "WWW", "041": "VVV", "042": "ACA",
     "044": "WWW", "045": "WWW", "046": "VVV", "047": "EEE", "048": "LLL", "049": "VVV", "050": "EEV",
 }
+# Raporda kullanilan etiketler: dogru/yanlis karari judge'indir (Gemma 4 12B). Yukaridaki okumadan 8 cevapta ayrilir,
+# bu cevaplarin nedenleri scripts/analiz_hata.py ile aynidir.
+FINAL = {**LABELS, "002": "WWL", "009": "LKV", "014": "AVC", "017": "WWL", "029": "ELL", "033": "CWC", "042": "AAA"}

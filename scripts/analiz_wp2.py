@@ -2,8 +2,8 @@
 
     PYTHONPATH=. python scripts/analiz_wp2.py [kayıt klasörü] > data/runs/analiz-wp2.txt
 
-Kayıtlar Eren'in 4-bit koşularıdır: agentic-ytu-test-q4-s{0,1,2}.jsonl. SQL etiketlerini Claude, cevapları ve sorguları
-okuyarak verdi. Judge kararı veya insan etiketi değildir.
+Kayıtlar Eren'in 4-bit koşularıdır: agentic-ytu-test-q4-s{0,1,2}.jsonl. SQL sorularında doğru/yanlış kararı judge'ındır,
+hata nedenlerini Claude cevapları ve sorguları okuyarak verdi. İnsan kontrolü yapılmadı.
 """
 import json
 import sys
@@ -15,7 +15,7 @@ from rag.data import read_jsonl
 from rag.oracle import QUESTIONS
 from rag.prompts import ABSTAIN
 from rag.tools import DB_PATH, run_sql
-from wp2_etiketler import CAUSES, LABELS
+from wp2_etiketler import CAUSES, FINAL, LABELS
 
 RUNS = Path(sys.argv[1] if len(sys.argv) > 1 else "data/runs")
 
@@ -43,8 +43,8 @@ first_call = [next(s for s in r["steps"] if s["type"] == "llm")["input_tokens"] 
 print(f"ilk model cagrisinin girdisi: ortalama {mean(first_call):.0f} token (talimat, arac tanimlari ve soru)")
 
 ids = [i for i, q in test.items() if q["type"] == "sql"]
-assert sorted(LABELS) == sorted(i.split("-")[1] for i in ids)
-label = lambda i, s: LABELS[i.split("-")[1]][s]
+assert sorted(FINAL) == sorted(i.split("-")[1] for i in ids)
+label = lambda i, s: FINAL[i.split("-")[1]][s]
 for i in ids:  # etiketler kayitla celismesin
     for s in range(3):
         q = sql(runs[s][i])
@@ -55,10 +55,12 @@ for i in ids:  # etiketler kayitla celismesin
 print(f"\n== SQL sorulari: {len(ids)} soru, 3 seed")
 for c, text in CAUSES.items():
     n = per_seed(lambda i, s: label(i, s) == c)
-    print(f"{c} {text}: {sum(n)}/{3 * len(ids)} (seed {n}), {sum(c in LABELS[i.split('-')[1]] for i in ids)} soruda, "
+    print(f"{c} {text}: {sum(n)}/{3 * len(ids)} (seed {n}), {sum(c in FINAL[i.split('-')[1]] for i in ids)} soruda, "
           f"'belgelerde yok' diyen {sum(abstained(runs[s][i]) for i in ids for s in range(3) if label(i, s) == c)}")
+print("judge'dan once Claude'un okumasi: dogru", sum(v.count("C") for v in LABELS.values()), "| ayrilan cevap:",
+      sum(a != b for i in FINAL for a, b in zip(LABELS[i], FINAL[i])), "(liste: docs/hata-analizi-sql-cok-adimli.md)")
 print("uc seed'de de dogru:", sum(label(i, 0) + label(i, 1) + label(i, 2) == "CCC" for i in ids),
-      "| hicbirinde dogru degil:", sum("C" not in LABELS[i.split("-")[1]] for i in ids))
+      "| hicbirinde dogru degil:", sum("C" not in FINAL[i.split("-")[1]] for i in ids))
 
 calls = [s for i in ids for r in runs for s in sql(r[i])]
 print("sorgu:", len(calls), "| hata:", sum(bool(s["error"]) for s in calls),
@@ -79,4 +81,12 @@ fixed = [(i, s) for i in ids for s in range(3) if label(i, s) == "V" and "'Lisan
 print("ayni sorgu 'Yüksek Lisans' ile calistirilinca satir donen:", len(fixed))
 print("sorgu gosteren ama 'belgelerde yok' demeyen yanlislar (K, V, L, E):",
       Counter(label(i, s) for i in ids for s in range(3) if label(i, s) in "KVLE" and not abstained(runs[s][i])))
-print("sorulara gore etiketler:", json.dumps({c: [f"{i.split('-')[1]}:{LABELS[i.split('-')[1]]}" for i in ids if c in LABELS[i.split('-')[1]]] for c in "WVKELA"}))
+print("sorulara gore etiketler:", json.dumps({c: [f"{i.split('-')[1]}:{FINAL[i.split('-')[1]]}" for i in ids if c in FINAL[i.split('-')[1]]] for c in "WVKELA"}))
+
+print("\n== Dogru cevap basina maliyet: ortalama maliyet / dogruluk. Dogruluklar judge'in, docs/wp1-report-draft.md tablosundan")
+ACCURACY = {"naive": (48.6, 64.3), "advanced": (50.4, 66.7), "agentic": (41.2, 47.0), "naive-k7": (48.0, 63.8)}  # hepsi, SQL haric
+for name, accuracy in ACCURACY.items():
+    rows = [r for s in range(3) for r in read_jsonl(RUNS / f"{name}-ytu-test-q4-s{s}.jsonl")]
+    for scope, acc, part in (("hepsi", accuracy[0], rows), ("SQL haric", accuracy[1], [r for r in rows if test[r["id"]]["type"] != "sql"])):
+        tokens, latency = mean(r["input_tokens"] + r["output_tokens"] for r in part), mean(r["latency_s"] for r in part)
+        print(f"{name:<9} {scope:<9} {len(part)} cevap, {tokens:.0f} token, {latency:.2f} sn | dogru basina {100 * tokens / acc:.0f} token, {100 * latency / acc:.1f} sn")
