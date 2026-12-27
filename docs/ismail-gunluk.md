@@ -18,10 +18,10 @@ Son güncelleme: 27 Aralık 2026
 | Naive RAG | Hazır | `rag/naive.py` |
 | Naive'e daha çok belge (ek deney) | Test bitti (k=7, 3 seed): k=5'ten farkı yok | `rag/naive.py --k` |
 | YTÜ-RAG-QA soruları | 200 soruluk taslağı Claude yazdı, insan kontrolü yapılmadı | Depoda değil, dosya İsmail'de. Denetim: `scripts/check_questions.py` |
-| LLM judge (YTÜ doğruluğu) | YTÜ test puanlandı (üç sistem, 3 seed). Judge: Gemma 4 12B, Claude seçti. İnsan etiketi bekliyor | `rag/judge.py`, `rag/judge_talimati.md` |
+| LLM judge (YTÜ doğruluğu) | YTÜ test puanlandı (üç sistem, 3 seed). Judge: Gemma 4 12B, Claude seçti. 50 cevapta Claude ile uyumu 48/50, insan doğrulaması yok | `rag/judge.py`, `rag/judge_talimati.md` |
 | Doğru belge testi | Test bitti (84 soru, 3 seed), sonuçlar WP1 taslağında | `rag/oracle.py` |
-| Öğrenci diliyle sorular | Dev denemesi bitti (4-bit), yazımların insan kontrolü bekliyor | `scripts/student_questions.py`, `scripts/eval_student.py` |
-| Rapor, WP1 bölümü | İngilizce taslak, doğruluk, Naive k=7, bağlılık ve doğru belge testi girildi. İnsan etiketleri bekliyor | [wp1-report-draft.md](wp1-report-draft.md), `scripts/analiz_wp1.py` |
+| Öğrenci diliyle sorular | Dev bitti (son sunucu ayarı): anlamlı fark yok. Yazımların insan kontrolü bekliyor | `scripts/student_questions.py`, `scripts/eval_student.py` |
+| Rapor, WP1 bölümü | İngilizce taslak, doğruluk, Naive k=7, bağlılık ve doğru belge testi girildi. `[PENDING]` kalmadı, ekibin okuması bekleniyor | [wp1-report-draft.md](wp1-report-draft.md), `scripts/analiz_wp1.py` |
 | Kanıta bağlılık ölçümü | Test bitti (üç sistem, 3 seed): anlamlı fark yok. İnsan kontrolü yapılmadı | `rag/baglilik.py`, `rag/baglilik_talimati.md` |
 | Hata analizi: SQL ve çok adımlı | Claude yazdı, Mert ve Eren'in kontrolünü bekliyor | [hata-analizi-sql-cok-adimli.md](hata-analizi-sql-cok-adimli.md), `scripts/analiz_hata.py` |
 | Advanced RAG | Eren'de, ilk sürüm hazır | `eren` branch'i |
@@ -42,13 +42,119 @@ Kurulum ve komutlar: [README.md](../README.md).
 ## Açık konular
 
 - **Judge modelini İsmail onaylamadı.** Gemma 4 12B'yi Claude seçti (ücretsiz, Qwen'den farklı). Başka model istenirse kayıtlar yeniden puanlanabilir, yeni deney gerekmez.
-- **Judge'ın insan doğrulaması yok.** Öneri yaklaşık 50 insan etiketi istiyor. Liste hazır (`judge/final-q4/elle-puanlama-50.csv`), şimdilik yalnızca Claude puanladı.
+- **Judge'ın insan doğrulaması yok.** Öneri yaklaşık 50 insan etiketi istiyordu. İsmail'in kararıyla 50 cevabı Claude puanladı (48/50 uyum, kappa 0,92). Raporda sınır olarak yazılır.
 - **YTÜ-RAG-QA'nın insan kontrolü eksik.** 200 sorunun hiçbirinde kontrol edenin adı yok. Raporda soruları Claude'un yazdığı ve kontrolün nasıl yapıldığı belirtilmeli.
 - SQL aracı yalnızca Agentic RAG'de olduğu için SQL sorularında kazanması baştan bellidir. Öneri: SQL sorularının sonucunu ayrı raporlamak. Ekip karar vermedi.
 - Öneride "küçük sentetik veritabanı" yazıyor. Bizimki gerçek ders ve sınav verisi içeriyor, yalnızca derslik kapasiteleri uydurma. Ekip onaylamalı.
 - YÖ-007, YÖ-014, YÖ-097, YÖ-103 ve DD-007'nin metni asıl belgeyle bire bir doğrulanamadı. Bunlardan soru yazarken asıl belgeye de bakın.
 
 ## Kayıtlar
+
+### 27 Aralık 2026: Judge denetiminde insan etiketi yerine Claude puanlaması
+
+- **Karar (İsmail):** 50 test cevabını ekip değil Claude puanlıyor. İnsan etiketi artık beklenmiyor.
+- **Sonuç:** Claude'un judge kararlarını görmeden verdiği etiketler judge ile 50 cevabın 48'inde aynı, Cohen kappa 0,92. Yeni puanlama yapılmadı, eldeki `judge/final-q4/elle-claude-test-50.csv` kullanıldı.
+- **Raporda:** WP1 taslağında `[PENDING]` kalmadı. Etiketleri Claude'un verdiği ve insan doğrulamasının yapılmadığı hem judge bölümünde hem sınırlarda yazıyor.
+- **Adlandırma:** "insan uyumu" diye yazılmaz. Soruları, doğru cevapları ve judge talimatını da Claude yazdığı için bu uyum judge'ın güvenilir olduğunu kanıtlamaz.
+
+### 27 Aralık 2026: Sunuma savunmaların normal doğruluğa etkisi eklendi
+
+- **Slayt 43:** saldırısız kontrol koşusunda, savunmalarla anlamlı bir doğruluk düşüşü görülmedi (en küçük p = 0,69). 42 soru küçük bir düşüşü göstermeye yetmeyebilir, slaytta da böyle yazıyor. Kaynak: `judge/final-q4/rapor-test-kontrol.txt`, `ek-test-kontrol.txt`.
+- **50 test cevabını ekip yerine Claude puanladı** (İsmail'in kararı). Slayt 16'ya 48/50 ve kappa 0,92 yazıldı. Bunun insan doğrulaması olmadığı slayt 16, 45 ve 46'da belirtiliyor.
+- Sunumda sonuç bekleyen "To be added later" alanı kalmadı.
+
+### 27 Aralık 2026: Savunmalar normal doğruluğu düşürüyor mu? (injection kontrolü)
+
+Eren'in injection kayıtlarındaki saldırısız kontroller puanlandı: 42 `tek` test sorusu, 3 seed, aynı judge. Doğruluk, %.
+
+| | Naive | Advanced | Agentic |
+|---|---|---|---|
+| Savunmasız | 64,3 ± 0,0 | 69,8 ± 2,7 | 31,7 ± 5,0 |
+| Uyarı | 65,1 ± 2,7 | 66,7 ± 4,1 | 34,1 ± 1,4 |
+| Uyarı + sınır | 65,9 ± 1,4 | 71,4 ± 2,4 | 37,3 ± 6,0 |
+
+- **Anlamlı bir düşüş görülmedi** (savunmasıza karşı en küçük p=0,69). 42 soru küçük bir düşüşü göstermeye yetmeyebilir, "etkisi yok" diye yazılmamalı.
+- Kontrolde aramaya talimatsız bir duyuru da ekleniyor. Bu yüzden sayılar ana tablonun `tek` satırıyla karşılaştırılmaz.
+- **Eren için:** WP3 taslağındaki "savunmaların doğruluğa etkisi ölçülmedi" cümlesi artık güncellenebilir.
+- Judge puanlamaları bitti. Kalan: 50 cevabın iki kişi tarafından elle puanlanması.
+
+### 27 Aralık 2026: Sunum görselleştirildi, ayrıntılı hali korundu
+
+Sunum kısa süreliğine 27 slayta indirildi. İsmail ayrıntılı kalmasını istediği için **bütün slaytlar kendi bölümlerine geri alındı: 47 slayt ve 2 ek slayt, toplam 49.** İsmail istemeden slayt çıkarılmaz veya taşınmaz. Bu tarihten önceki kayıtlardaki slayt numaraları eskidir.
+
+- **Sunum sırası (öneri):** giriş 1-8 ve 1. bölüm 9-23 İsmail, 2. bölüm 24-32 Mert, 3. bölüm 33-43 Eren, kapanış 44-47 Mert, ek 48-49.
+- **Yeni slaytlar:** aynı sorunun üç sistemdeki yolu (5, dev sorusu), token ve doğruluk grafiği (30), gerçek bir saldırı örneği (41).
+- **Grafiğe çevrilenler:** tek adımlı hatalar (18), kanıta bağlılık (21), doğru belge testi (22).
+- **SQL hariç soru başına token** (127 test sorusu, 3 seed, ham kayıtlardan): Naive 2.229, Advanced 1.955, Agentic 3.235.
+- **"To be added later" alanları:** 16 (insan etiketleri) ve 43 (savunmaların normal doğruluğa etkisi).
+
+### 27 Aralık 2026: Sunumda ifade düzeltmeleri
+
+Sayılar ham kayıtlarla ikinci kez karşılaştırıldı ve tuttu. Düzeltilen ifadeler:
+
+- **Slayt 7:** talimatlar yalnızca 30 dev sorusuyla değil, deneme soruları ve HotpotQA dev sorularıyla da denendi. Test soruları kullanılmadı.
+- **Slayt 44 (sonuç):** sabit akış yalnızca tek adımlı belge sorularında açıkça daha doğru. Çok adımlıda ajanın kazancı görülmedi.
+- **Slayt 3 ve 16:** SQL farkı (p = 0,006) Bonferroni eşiğini (0,0033) geçmiyor.
+- **Slayt 43:** embedding seçiminde HotpotQA'nın 180 test sorusu da kullanıldı. 170 test sorusunun 18'i dev veya deneme sorularıyla parça paylaşıyor.
+- **Notlar:** slayt 5'e hata analizlerinin Mert ve Eren'in kontrolünü beklediği, slayt 11'e e5'in 83,5 ve 83,0 farkı yazıldı.
+
+### 27 Aralık 2026: Sunum ve rapor taslaklarının bağımsız kontrolü
+
+Claude, sayıları özet dosyalardan değil ham kayıtlardan ve ayrı yazılmış kodla yeniden hesapladı.
+
+- **Tutan sayılar:** doğruluk, pass³, işaret testleri, kanıt tabloları, doğru belge testi, bağlılık, token ve süre, araç kullanımı, SQL hata tablosu, HotpotQA, saldırı oranları, judge ile Claude uyumu, contextual retrieval. Üç sistemin model ve üretim ayarları aynı, eksik veya tekrarlı soru yok.
+- **Test soruları depoda yok:** 200 sorunun tam metni, çekilen dört branch'in geçmişinde ve PR metinlerinde arandı, bulunmadı. Kısmi alıntı ve cevap metni aranmadı.
+- **WP1'e eklenen iki sınırlama:** Embedding, HotpotQA'nın 180 test sorusu da kullanılarak seçildi. 10 test sorusu, herkese açık deneme sorularıyla aynı parçaya dayanıyor (dev ile ortak olanlarla birlikte 18 soru).
+- **Eren'e, WP3 taslağı eskidi:** Girişte ve çok adımlı hata analizinde judge'ın çalışmadığı yazıyor, oysa çalıştı. Sınırlamalardaki "No setting was chosen from that comparison" cümlesi de yanlış, çünkü embedding o soruların tamamıyla seçildi. Cevaplanamaz sorulardaki %73,6 yalnızca sabit cümleyi sayar, WP1'deki %87,6 judge kararıdır. Raporda ikisinin farkı yazılmalı.
+- **Mert ve Eren'e:** SQL hata analizi iki dosyada var, son rapora WP2'deki girmeli. Çok adımlı analizi Claude `ismail` branch'inde yazdı, Eren'in okuması gerekiyor.
+- **Kontrol edilemeyenler:** insan etiketleri, öneri metni, Eren'in bilgisayarındaki süre ve bellek ölçümünün kendisi, judge'ın yeniden çalıştırılması.
+
+### 27 Aralık 2026: Sunuma doğru belge testi ve öğrenci dili eklendi
+
+- **Slayt 21, doğru belge testi:** doğruluk ve hataların kaynağı, üç sistem için. Kaynak: `judge/final-q4/rapor-test-oracle.txt`, `ek-test-oracle.txt`, `kaynak-test.txt`.
+- **Slayt 22 (yeni), öğrenci dili:** yalnızca 30 dev sorusu, test sayılarıyla karşılaştırılmaması gerektiği slaytta yazıyor. Kaynak: `rapor-dev-ogrenci.txt`, `ek-dev-ogrenci.txt`.
+- Ajanın SQL doğruluğu öğrenci diliyle %71,4'ten %14,3'e indi. Yalnızca 7 soru, anlamlı değil (p = 0,125).
+- Sunum 46 slayt oldu. **Sonuç bekleyen iki yer** sarı kutuda "To be added later" diye yazıyor: slayt 15 (judge'ın insan etiketleriyle uyumu) ve slayt 40 (savunmaların normal doğruluğa etkisi).
+
+### 27 Aralık 2026: WP1 bölümüne öğrenci dili denemesi girildi
+
+- Ayrı bir ek bölüm olarak yazıldı, test tablolarına karıştırılmadı. Yalnızca dev olduğu ve yazımları kimsenin kontrol etmediği bölümde yazıyor. Sayılar bir sonraki kayıtta.
+
+### 27 Aralık 2026: Öğrenci diliyle sorular, son sunucu ayarıyla (dev)
+
+Aynı 30 dev sorusu, asıl ve öğrenci diliyle yazılmış haliyle. 3 seed, aynı judge, %.
+
+| | Naive | Advanced | Agentic |
+|---|---|---|---|
+| Asıl yazım | 50,0 ± 3,3 | 53,3 ± 0,0 | 55,6 ± 3,8 |
+| Öğrenci dili | 46,7 ± 0,0 | 57,8 ± 1,9 | 50,0 ± 3,3 |
+| `sql`, asıl / öğrenci | 0 / 0 | 0 / 0 | 71,4 / 14,3 |
+
+- **Hiçbir sistemde anlamlı fark yok** (p=1,0 / 1,0 / 0,75), ama 30 soru küçük bir farkı göstermeye yetmez.
+- Agentic'te SQL soruları 21 cevapta 15'ten 3'e indi. Yalnızca 7 soru var (p=0,13), kesin sonuç diye yazılmamalı.
+- Yazımlar insan kontrolünden geçmedi. Testte denenmedi.
+
+### 27 Aralık 2026: Doğru belge testi (test)
+
+Modele arama sonucu yerine sorunun kanıt parçaları verildi. 84 soru (42 `tek`, 42 `cok`), 3 seed, aynı judge. Bu bir sistem değil, hatanın aramadan mı modelden mi geldiğini gösteren tanı testi.
+
+| Doğruluk, % | Naive | Advanced | Agentic | Doğru belgeyle |
+|---|---|---|---|---|
+| `tek` | 70,6 | 77,0 | 32,5 | 83,3 |
+| `cok` | 26,2 | 25,4 | 19,8 | 59,5 |
+
+| Hatanın kaynağı (252 cevapta) | Naive | Advanced | Agentic |
+|---|---|---|---|
+| Arama: kanıtın tamamı gelmedi, doğru belgeyle doğru | 49 | 44 | 114 |
+| Karışma: kanıt geldi, yalnız verilince doğru | 19 | 25 | 12 |
+| Model: kanıt geldi, yalnız verilince de yanlış | 19 | 23 | 7 |
+| İkisi: kanıt gelmedi, doğru belgeyle de yanlış | 43 | 31 | 53 |
+| Toplam hata | 130 | 123 | 186 |
+
+- **Agentic'in hatalarının çoğu aramadan** (114/186), en çok da `tek` sorularda (59/85).
+- **`cok` sorularda sorun iki katmanlı:** aramada kanıtın tamamı çoğu zaman gelmiyor, doğru belgelerle bile model %59,5'te kalıyor.
+- `tek` sorularda Naive ve Advanced'in doğru belgeye uzaklığı anlamlı değil (p=0,13 ve 0,75), Agentic'inki anlamlı (p<0,0001).
+- Sınır: `tek-039`, `cok-033` ve `cok-041`'de etiketlenmemiş ilgili parçalar var. Çıkarılınca arama satırı 43 / 39 / 108 olur, sonuç aynı kalır.
 
 ### 27 Aralık 2026: WP1 bölümüne doğru belge testi girildi
 

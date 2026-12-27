@@ -1,6 +1,6 @@
 # WP1 report section (draft)
 
-Draft for the group report. Every number comes from a saved run or measurement; commands and files are listed at the end. The only missing result, agreement with human labels, is marked **[PENDING]**. Preliminary development trials made with an earlier server setting are not reported here. Test questions are referred to by id because the repository is public.
+Draft for the group report. Every number comes from a saved run or measurement; commands and files are listed at the end. Preliminary development trials made with an earlier server setting are not reported here. Test questions are referred to by id because the repository is public.
 
 ## YTÜ documents and indexing
 
@@ -54,10 +54,9 @@ The judge is Gemma 4 12B (Google's 4-bit QAT file, temperature 0), from a differ
 |---|---|
 | Development answers of the final runs, compared with Claude's own reading | 128 of 130 |
 | Synthetic answers written by Claude with a known verdict | 45 of 48 |
-| 50 test answers (42 questions), compared with Claude's own reading, made without seeing the verdicts | 48 of 50, Cohen's kappa 0.92 |
-| Test answers labelled by people (about 50) | **[PENDING: agreement and Cohen's kappa, `rag.judge uyum --split test`]** |
+| 50 test answers (42 questions), compared with labels by Claude, given without seeing the judge's verdicts | 48 of 50, Cohen's kappa 0.92 |
 
-The first three checks do not establish that the judge is reliable, because Claude wrote the questions, the instructions and the comparison labels. **There is no human validation yet**, although the proposal planned about 50 human labels. In both disagreements on test answers the judge was the stricter one.
+**The judge was not validated by people.** The proposal planned about 50 human labels, but these 50 answers were labelled by Claude instead. The table therefore shows agreement between two models, not agreement with people. It does not establish that the judge is reliable, because Claude also wrote the questions, the gold answers and the judge's instructions, so both can share the same mistakes. In both disagreements on test answers the judge was the stricter one.
 
 **Faithfulness** is measured separately. The judge splits an answer into claims and must quote a passage for each one, without seeing the gold answer. Code checks that the quotes occur in the documents. An answer is unfaithful if any claim is unsupported.
 
@@ -202,10 +201,24 @@ Claude had read the same answers before the judge's verdicts were available and 
 
 H3 assumed that the agent keeps searching until something looks like an answer. That is not what we saw. It made about one tool call per question, and in 28 of the 129 runs it abstained without calling any tool, so some of its correct abstentions were not based on a search.
 
+## Additional trial: questions in student language
+
+The questions are written in correct, formal Turkish. To see whether this matters, Claude rewrote the 30 development questions the way a student might type them on a phone: lower case, no Turkish characters or punctuation, with typos, abbreviations and colloquial wording. The gold answers stayed the same, and the judge saw the original question. This was tried **only on the development set**, so the numbers cannot be compared with the test results above. No person has checked the rewritten questions.
+
+| Development accuracy (%), 30 questions, three seeds | Naive | Advanced | Agentic |
+|---|---|---|---|
+| Original wording | 50.0 ± 3.3 | 53.3 ± 0.0 | 55.6 ± 3.8 |
+| Student wording | 46.7 ± 0.0 | 57.8 ± 1.9 | 50.0 ± 3.3 |
+| Sign test (majority of three seeds) | p = 1.0 | p = 1.0 | p = 0.75 |
+
+No system changed significantly, but 30 questions can only reveal large effects. The largest change was in the agent's SQL questions, from 15 to 3 correct answers out of 21. These are only seven questions (p = 0.13), so this is something to test, not a finding.
+
 ## Limitations
 
 - The questions, the gold answers and the readings in the error analysis were produced by Claude. No person has checked them yet.
-- 14 of the 170 test questions rely on a passage that is also gold evidence for a development question.
+- The accuracy and faithfulness verdicts come from a judge model without human validation. The 50 labels used to check its accuracy verdicts were given by Claude, not by people.
+- 14 of the 170 test questions rely on a passage that is also gold evidence for a development question, and 10 on a passage used by one of the 42 public trial questions (18 different test questions in total). No test question or gold answer was used to tune a system.
+- The embedding model was chosen partly on all 200 HotpotQA questions, including the 180 that later formed the HotpotQA test set. All three systems use the same embedding model, so this does not favour one of them, but the absolute HotpotQA scores may be slightly optimistic.
 - Evidence recall counts only the labelled passages. Because some labels are incomplete (`tek-039`, `cok-033`, `cok-041`), the reported recall is slightly too low.
 - With 42 or 43 questions per type, differences of a few points cannot be detected.
 - The database contains real course and exam data. Only the classroom capacities are synthetic, although the proposal planned a fully synthetic database.
@@ -229,6 +242,7 @@ Answers: commit `60a6364` (branch `eren`), server `python scripts/serve_llama.py
 | Agreement of judge and Claude | `python -m rag.judge uyum --split test elle-claude-test-50.csv` | terminal |
 | Error sources | `python -m rag.oracle kaynak --split test data/runs/naive-ytu-test-q4-s*.jsonl --details ...` | `kaynak-test.txt`, `ek-test-oracle.txt` |
 | Naive RAG, 7 passages | the accuracy commands with `k7=data/runs/naive-k7-ytu-test-q4-s?.jsonl` | `rapor-test-k7.txt`, `ek-test-k7.txt` |
+| Student wording (development) | `rag.judge rapor` on the original and rewritten development runs | `rapor-dev-ogrenci.txt`, `ek-dev-ogrenci.txt` |
 | Faithfulness | `python -m rag.baglilik puanla --split test ...`, then `rapor --details ... --out ...` | `baglilik-ayrinti-test-shepsi.jsonl` |
 
 Code, questions, experiments and this draft were produced with Claude and must be listed in the AI usage statement.

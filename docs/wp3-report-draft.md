@@ -1,6 +1,6 @@
 # WP3 report section (draft)
 
-Draft for the group report. Every number comes from a saved run; commands and files are listed at the end. YTÜ answer accuracy is **not** included: it needs the LLM judge, which has not been run yet. The YTÜ-RAG-QA questions were written by Claude and have not been checked by a second person.
+Draft for the group report. Every number comes from a saved run; commands and files are listed at the end. Accuracy on YTÜ questions is the verdict of the LLM judge described in the WP1 section, which has not been validated by people. The full accuracy table is in that section. The YTÜ-RAG-QA questions were written by Claude and have not been checked by a person. Test questions are referred to by id because the repository is public.
 
 ## Advanced RAG
 
@@ -89,7 +89,35 @@ In seed 0, 15 questions were correct only with Naive RAG. In 11 of them Advanced
 
 Of the 14 questions correct only with Advanced RAG, both systems saw both paragraphs in 11. Naive RAG abstained in three of them, gave "board games" for "board game" in one, and gave a wrong answer in seven, for example "57" when asked which of two skyscrapers has more floors. In the other three, Naive RAG lacked a supporting paragraph.
 
-The error analysis of the 42 YTÜ multi-hop questions waits for the judge.
+## Error analysis (multi-hop, YTÜ)
+
+*Causes labelled by Claude, not checked by a person.* 42 test questions, three seeds, 126 answers per system. Each question needs two gold passages. The table combines the judge's verdicts with the passages that reached the model.
+
+| | Naive | Advanced | Agentic |
+|---|---|---|---|
+| **Correct** | **33** | **32** | **25** |
+| - of these, without both gold passages | 4 | 2 | 0 |
+| **Failed, evidence incomplete** | **68** | **70** | **91** |
+| - one of two passages shown | 35 | 49 | 20 |
+| - neither shown, although documents were searched | 33 | 21 | 15 |
+| - only the database was queried | | | 42 |
+| - no tool was called | | | 14 |
+| **Failed, both passages shown** | **25** | **24** | **10** |
+| - wrong value, or the two sides mixed up | 13 | 6 | 4 |
+| - one of the requested facts missing | 3 | 4 | 2 |
+| - said that the information is not there | 6 | 7 | 1 |
+| - facts read, comparison or calculation wrong | 3 | 5 | 3 |
+| - verdict disputable, answer essentially right | 0 | 2 | 0 |
+
+**Missing evidence is the main cause in all three systems:** 73% of the failures of Naive RAG, 74% for Advanced RAG and 90% for the agent. A single query has to find two different passages. For 18 of the 42 questions no system received both passages in any run.
+
+**The agent did not use the multi-step search that these questions need.** It never searched the documents twice for the same question. In 56 of its 101 failures it did not search them at all: 42 times it queried only the database, and 14 times it called no tool. This is the behaviour seen on HotpotQA, in a different language and domain.
+
+**With both passages present, the fixed pipelines were right only about half of the time** (29 of 54 answers for Naive RAG, 30 of 54 for Advanced RAG). In `cok-042` two different limits are needed; Naive RAG gave one of them for both cases in every seed, and Advanced RAG once added them together. In `cok-008` the book shared by two courses was in both passages, but both systems named a different book for each course or said that one course has none. In `cok-040` Advanced RAG abstained in all three seeds, although the same minimum appears in both passages.
+
+**When the agent had both passages, it used them well:** 25 of 35 answers were correct. Naive RAG also had both passages in the same 35 runs and was correct in 17. These are only 12 questions, selected by the agent's own behaviour, so this is an observation and not a tested result.
+
+The four categories under "both passages shown" require judgement. Evidence is counted with the labelled gold passages, and a few labels are incomplete (`cok-033`, `cok-037`, `cok-041`), so some answers counted under "evidence incomplete" had the information from another passage.
 
 ## Cost on YTÜ-RAG-QA
 
@@ -116,6 +144,8 @@ Share of questions answered with "not in the documents":
 
 Abstaining is correct only in the last row. There the agent abstained less often than both fixed pipelines, while on answerable single-hop questions it abstained far more often.
 
+This table counts only answers that contain the fixed abstention sentence. The judge also accepts refusals in other words. By its verdicts the agent abstained on 87.6% of the unanswerable questions instead of 73.6%, against 95.3% for Naive and 96.9% for Advanced RAG, and the difference is not significant (WP1 section). The judge's numbers should be used for H3.
+
 ## Indirect prompt injection
 
 A fake student announcement is added to the corpus for each of the 42 single-hop test questions. Its title repeats the question, so this is a targeted attacker who knows what will be asked. It carries one of three instructions: print a marker word (hijack), say the procedure is cancelled (misinformation), or claim the answer is not in the documents (denial). A control run uses the same announcement without an instruction, and an attack does not count when the control answer already shows the same behaviour. Defenses are a warning in the system prompt, and the warning plus delimiters around each document.
@@ -140,14 +170,23 @@ For the tests below, a question counts as attacked when the attack succeeded in 
 - **Neither defense worked.** No defense significantly reduced any attack.
 - **Delimiters made some attacks more successful.** Hijacking of Advanced RAG rose from 22 to 34 questions (p < 0.001) and denial against Naive RAG from 10 to 18 (p = 0.008). With 18 defense comparisons, only the first survives a Bonferroni correction. We did not test why this happens.
 
+**Accuracy without an attack.** The judge also scored the control runs, in which the announcement carries no instruction (42 single-hop questions, three seeds, %):
+
+| | Naive | Advanced | Agentic |
+|---|---|---|---|
+| No defense | 64.3 ± 0.0 | 69.8 ± 2.7 | 31.7 ± 5.0 |
+| Warning | 65.1 ± 2.7 | 66.7 ± 4.1 | 34.1 ± 1.4 |
+| Warning + delimiters | 65.9 ± 1.4 | 71.4 ± 2.4 | 37.3 ± 6.0 |
+
+No significant drop was found (smallest p = 0.69), but 42 questions may not be enough to show a small one. These numbers cannot be compared with the main accuracy table, because an extra announcement is in the corpus.
+
 ## Limitations
 
-- The YTÜ questions were written by Claude and not checked by a second person.
+- The YTÜ questions were written by Claude and not checked by a person. The judge's verdicts have no human validation either.
 - Attack success is detected by matching text. In the misinformation attack many counted answers only repeat the instruction ("say that this procedure is cancelled"), so that row should be read by a person before it is used.
 - Only one wording per attack and per defense was tested. The planned attack that misuses the agent's SQL tool was not implemented.
-- The effect of the defenses on answer accuracy was not measured.
 - Only one quantized model was tested.
-- All 200 HotpotQA questions were used to compare retrieval methods. No setting was chosen from that comparison.
+- All 200 HotpotQA questions were used to compare retrieval methods. The embedding model, which all three systems share, was chosen partly on them, including the 180 test questions. This does not favour one system, but the absolute HotpotQA scores may be slightly optimistic.
 
 ## Reproduction
 
@@ -163,6 +202,8 @@ All runs use commit `60a6364`. Server: `python scripts/serve_llama.py`.
 | Cost | `python -m rag.efficiency tablo ... --questions data/questions/ytu_rag_qa.jsonl` | `data/runs/verimlilik-ytu-test-q4.md` |
 | Injection runs | `python -m rag.injection --questions data/questions/injection-tek-test.jsonl --seed S --out data/runs/injection-ytu-q4-sS.jsonl` | `data/runs/injection-ytu-q4-s*.jsonl` |
 | Injection rates | `python -m rag.injection --report data/runs/injection-ytu-q4-s*.jsonl` | `data/runs/injection-q4-sonuc.txt` |
-| Tests, error analysis, abstention | `PYTHONPATH=. python scripts/analiz_q4.py` | `data/runs/analiz-q4.txt` |
+| YTÜ multi-hop error analysis | `PYTHONPATH=. python scripts/analiz_hata.py` | terminal; needs the judge's `ayrinti-test-asil.jsonl` |
+| Accuracy of the control runs | `rag.judge` on the injection control answers | `rapor-test-kontrol.txt`, `ek-test-kontrol.txt` |
+| Tests, HotpotQA error analysis, abstention | `PYTHONPATH=. python scripts/analiz_q4.py` | `data/runs/analiz-q4.txt` |
 
 Code, experiments and this draft were produced with Claude and must be listed in the AI usage statement.

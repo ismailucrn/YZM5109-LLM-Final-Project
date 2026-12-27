@@ -9,8 +9,8 @@ WP3: Advanced RAG, HotpotQA, güvenlik ölçümü ve çok adımlı soruların ha
 | Advanced RAG (`rag/advanced.py`, `rag/hybrid.py`) | Hazır, talimatlar donduruldu |
 | HotpotQA (`scripts/run_hotpotqa.py`, `rag/hotpot_eval.py`) | 4-bit ile üç sistem bitti (3 seed) |
 | Prompt injection (`rag/injection.py`) | 4-bit ile üç sistem bitti (42 test sorusu, 3 seed). "Yanlış bilgi" satırını bir insan okumalı, araç kötüye kullanımı saldırısı yazılmadı |
-| YTÜ koşuları (`scripts/run_ytu.py`) | 4-bit ile bitti: dev, test, doğru belge testi, Naive k=7, öğrenci dili (dev). Doğruluk için judge bekleniyor |
-| Rapor | WP3 bölümünün İngilizce taslağı: [wp3-report-draft.md](wp3-report-draft.md) |
+| YTÜ koşuları (`scripts/run_ytu.py`) | 4-bit ile bitti: dev, test, doğru belge testi, Naive k=7, öğrenci dili (dev). Doğruluğu judge puanladı ([WP1 taslağı](wp1-report-draft.md)) |
+| Rapor | WP3 bölümünün İngilizce taslağı tamam, ekibin okuması bekleniyor: [wp3-report-draft.md](wp3-report-draft.md) |
 
 ## Diğer sistemler için
 
@@ -23,9 +23,17 @@ WP3: Advanced RAG, HotpotQA, güvenlik ölçümü ve çok adımlı soruların ha
 - Ekip, Advanced RAG'deki kaynak isteyen cümleyi onaylamalı.
 - HotpotQA'nın ilk 20 sorusu dev sayıldı, sonuçlar kalan 180 sorudandır. Agentic de aynı ayrımı kullanmalı.
 - 4-bit sonuçlar 8-bit veya vLLM sonuçlarıyla aynı tabloya konmaz. Raporda yalnızca `60a6364` ile alınan 4-bit kayıtlar kullanılır.
-- YTÜ testteki çok adımlı soruların hata analizi judge kararlarını bekliyor.
+- YTÜ çok adımlı hata analizindeki neden etiketlerini bir insan okumadı.
 
 ## Kayıtlar
+
+### 27 Aralık 2026: WP3 taslağı judge sonuçlarıyla güncellendi
+
+- `ismail` (`e193480`) birleştirildi. Çok adımlı YTÜ hata analizi [hata-analizi-sql-cok-adimli.md](hata-analizi-sql-cok-adimli.md) dosyasından kısaltılarak WP3 taslağına alındı. Son rapora yalnızca WP3'teki girmeli.
+- **Kontrol edilen:** kanıtın modele ulaşma sayıları, ajanın araç kullanımı ve iki kanıtın da geldiği koşular ham kayıtlardan yeniden sayıldı, tuttu. "İki kanıt da vardı" grubundaki 59 başarısız cevabın etiketlerini Claude okudu, değişiklik gerekmedi. Sınırda olan: `cok-023`, Advanced, seed 0 ("bilgi yok" yerine "bilgilerden biri eksik" de denebilir). İnsan kontrolü değildir.
+- **Kontrol edilemeyen:** judge kararlarının dosyası (`ayrinti-test-asil.jsonl`) Eren'in bilgisayarında yok. Doğru/yanlış sayıları İsmail'in dosyalarından alındı.
+- **Düzeltilenler:** "judge çalışmadı" ve "savunmaların doğruluğa etkisi ölçülmedi" cümleleri kaldırıldı, savunmasız ve savunmalı kontrol doğruluğu eklendi. Embedding'in HotpotQA sorularıyla seçildiği yazıldı. Ajanın %73,6 (sabit cümle) ve %87,6 (judge) çekimserlik oranlarının farkı açıklandı.
+- **Kanıta bağlılık sayıları neden iki türlü:** aşağıdaki kayıt yalnızca bağlılık kararlarını kullanır. WP1'deki sayılar (55,6 / 54,9 / 51,5), doğruluk judge'ının "cevap yok" dediği cevapları da çıkarır. Raporda WP1'dekiler kullanılmalı.
 
 ### 27 Aralık 2026: Kanıta bağlılık puanlaması
 
@@ -134,3 +142,18 @@ Sayılar ve yorumlar rapor taslağında.
 - Ortak cevap talimatı aynen kullanılır, sonuna yalnızca kaynak isteyen bir cümle eklenir. Numaralar cevaptan ayrılıp `citations` alanına yazılır, `answer` temiz kalır.
 - Cross-encoder: `BAAI/bge-reranker-v2-m3`, sabit sürüm. Çok dilli olduğu için iki veride de aynı.
 - Türkçe BM25'te kelimelerin ilk 5 harfi kullanılır, rakam içeren kelimeler kesilmez. 6, 7 ve kapalı da denendi, ilk 5'te %71,4 ile 78,6 arasında değişti. 42 soruda bu farklar seçim için yeterli değil.
+
+## AI kullanım kaydı (teslim için)
+
+Bu günlükteki kayıtlardan ve commit geçmişinden çıkarıldı. İstekler özettir, Eren'in kelimeleri değildir. "Kontrol" sütunu Claude'un yaptığı kontrollerdir, insan kontrolü sayılmaz.
+
+| Tarih | Araç | Amaç | İstek (özet) | Çıktı nasıl kontrol edildi |
+|---|---|---|---|---|
+| 25 Aralık 2026 | Claude Code (Opus 5.6) | Advanced RAG, hibrit arama, injection tasarımı | WP3'ü yap | Birim testleri, 42 YTÜ ve 200 HotpotQA sorusunda arama ölçümü, 3B modelle deneme |
+| 25 Aralık 2026 | Claude Code (Opus 5.6) | HotpotQA puanlaması, injection kodu, 8-bit ön deneyler, ilk rapor taslağı | Ekipten bir şey gerekene kadar WP3'ü bitir | Talimatlar dev ve deneme sorularıyla denendi. 8-bit sayılar son rapora girmedi |
+| 26 Aralık 2026 | Claude Code (Opus 5.6) | 4-bit modele geçiş, toplu çalıştırma betikleri | Ekibin ortak ayarına geç | Bozuk araç çağrısı kayıtlardan bulundu, hatalı kayıtlar ayrıldı |
+| 27 Aralık 2026 | Claude Code (Opus 5.6) | Sunucudaki örnekleme sırası hatası, bütün 4-bit deneyler | Son deneyleri çalıştır | Dosyalarda eksik ve tekrar eden soru arandı, eski ayarla alınan kayıtlar atıldı |
+| 27 Aralık 2026 | Claude Code (Opus 5.6), Gemma 4 12B (judge) | Kanıta bağlılık puanlaması | İsmail'in istediği puanlamayı çalıştır | 17 dev cevabıyla deneme, model dosyasının SHA256 kontrolü. Kararları insan okumadı |
+| 27 Aralık 2026 | Claude Code (Opus 5.6) | WP3 rapor taslağı, hata analizleri | Taslağı son sonuçlarla güncelle | Kanıt ve araç sayıları ham kayıtlardan yeniden sayıldı, 59 cevabın etiketini Claude yeniden okudu. İnsan kontrolü yapılmadı |
+
+Eren'in kendi kontrolü (kodu, saldırı cevaplarını ve taslağı okuma) yapıldıkça bu tabloya eklenmeli.

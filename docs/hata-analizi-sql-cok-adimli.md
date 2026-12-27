@@ -2,7 +2,7 @@
 
 **Bu analizi 27 Aralık 2026'da Claude yaptı, insan kontrolü yok.** İş bölümünde SQL Mert'in, çok adımlı sorular Eren'in. İkisinin de okuyup kontrol etmesi gerekiyor.
 
-- **Mert:** SQL dökümün zaten `mert` branch'indeki `docs/wp2-report-draft.md` içinde vardı. Buradaki bölüm onu yeniden yazmıyor, `[PENDING]` bıraktığın yeri dolduruyor: aynı kategoriler, ama doğru/yanlış kararı judge'dan. Fark 8 cevap, aşağıda listeli.
+- **Mert:** SQL dökümün zaten `mert` branch'indeki `docs/wp2-report-draft.md` içinde vardı. Judge kararlarını o bölüme işledin, sayılar buradakiyle aynı. **Son rapora SQL bölümü yalnızca bir kez, WP2'den girmeli.** Buradaki, ayrılan 8 cevabın listesi için duruyor.
 - **Eren:** Çok adımlı bölüm, `docs/wp3-report-draft.md` içindeki "waits for the judge" cümlesinin yerine geçebilir.
 - **Kontrol için:** Etiketler soru numarasıyla `scripts/analiz_hata.py` içinde. Önce çok adımlıdaki `a`-`d` ayrımına bakın, en çok yorum isteyen yer orası.
 - Kayıtlar Eren'in 4-bit koşuları (`60a6364`), kararlar Gemma 4 12B. Depo herkese açık olduğu için sorular yalnızca numarayla anılıyor.
