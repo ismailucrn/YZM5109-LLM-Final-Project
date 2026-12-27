@@ -60,7 +60,7 @@ WP2: Agentic RAG, SQL aracı, verimlilik ölçümü ve SQL sorularının hata an
 ### 27 Aralık 2026: 45 test sorusunun elle kontrolü
 
 - 170 test sorusundan rastgele 45'i (seed 5109: 12 tek adımlı, 12 çok adımlı, 12 SQL, 9 cevaplanamaz) Mert elle kontrol etti. Listeler ve kararlar `data/questions/soru_kontrol_*.md`, git'e girmez.
-- **Sonuç:** 44 doğru, 1 kararsız, yanlış cevap yok. Kararsız olan `tek-023`: yerel kredisi olmayan dersler için ikinci bir şart var, cevapta yok. Üç sistemin bu sorudaki kararlarını değiştirmiyor.
+- **Sonuç:** 44 doğru, 1 kararsız, yanlış cevap yok. Kararsız olan `tek-023`: yerel kredisi olmayan dersler için ikinci bir şart var, cevapta yok. Advanced üç seed'de de yalnızca ilk şartı söylüyor. Cevap daha katı olsaydı tek adımlı doğruluğu en çok 2,4 puan düşerdi (3/126). Judge kararları bu bilgisayarda olmadığı için bu sorudaki kararlar kontrol edilmedi.
 - Soru dosyası değiştirilmedi. Rapor güncellendi. WP taslaklarındaki ve sunumdaki "hiç kimse kontrol etmedi" cümleleri artık eski.
 - Eren'in koşu ekran görüntüsü rapora eklendi (`report/run1.jpg`, git'e girmez).
 
