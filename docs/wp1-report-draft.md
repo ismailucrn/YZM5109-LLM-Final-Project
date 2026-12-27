@@ -1,6 +1,6 @@
 # WP1 report section (draft)
 
-Draft for the group report. Every number comes from a saved run or measurement; commands and files are listed at the end. The only missing result, agreement with human labels, is marked **[PENDING]**. Preliminary development trials made with an earlier server setting are not reported here. Test questions are referred to by id because the repository is public.
+Draft for the group report. Every number comes from a saved run or measurement; commands and files are listed at the end. Preliminary development trials made with an earlier server setting are not reported here. Test questions are referred to by id because the repository is public.
 
 ## YTÜ documents and indexing
 
@@ -54,10 +54,9 @@ The judge is Gemma 4 12B (Google's 4-bit QAT file, temperature 0), from a differ
 |---|---|
 | Development answers of the final runs, compared with Claude's own reading | 128 of 130 |
 | Synthetic answers written by Claude with a known verdict | 45 of 48 |
-| 50 test answers (42 questions), compared with Claude's own reading, made without seeing the verdicts | 48 of 50, Cohen's kappa 0.92 |
-| Test answers labelled by people (about 50) | **[PENDING: agreement and Cohen's kappa, `rag.judge uyum --split test`]** |
+| 50 test answers (42 questions), compared with labels by Claude, given without seeing the judge's verdicts | 48 of 50, Cohen's kappa 0.92 |
 
-The first three checks do not establish that the judge is reliable, because Claude wrote the questions, the instructions and the comparison labels. **There is no human validation yet**, although the proposal planned about 50 human labels. In both disagreements on test answers the judge was the stricter one.
+**The judge was not validated by people.** The proposal planned about 50 human labels, but these 50 answers were labelled by Claude instead. The table therefore shows agreement between two models, not agreement with people. It does not establish that the judge is reliable, because Claude also wrote the questions, the gold answers and the judge's instructions, so both can share the same mistakes. In both disagreements on test answers the judge was the stricter one.
 
 **Faithfulness** is measured separately. The judge splits an answer into claims and must quote a passage for each one, without seeing the gold answer. Code checks that the quotes occur in the documents. An answer is unfaithful if any claim is unsupported.
 
@@ -217,6 +216,7 @@ No system changed significantly, but 30 questions can only reveal large effects.
 ## Limitations
 
 - The questions, the gold answers and the readings in the error analysis were produced by Claude. No person has checked them yet.
+- The accuracy and faithfulness verdicts come from a judge model without human validation. The 50 labels used to check its accuracy verdicts were given by Claude, not by people.
 - 14 of the 170 test questions rely on a passage that is also gold evidence for a development question, and 10 on a passage used by one of the 42 public trial questions (18 different test questions in total). No test question or gold answer was used to tune a system.
 - The embedding model was chosen partly on all 200 HotpotQA questions, including the 180 that later formed the HotpotQA test set. All three systems use the same embedding model, so this does not favour one of them, but the absolute HotpotQA scores may be slightly optimistic.
 - Evidence recall counts only the labelled passages. Because some labels are incomplete (`tek-039`, `cok-033`, `cok-041`), the reported recall is slightly too low.
