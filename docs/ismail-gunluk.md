@@ -50,6 +50,21 @@ Kurulum ve komutlar: [README.md](../README.md).
 
 ## Kayıtlar
 
+### 27 Aralık 2026: Savunmalar normal doğruluğu düşürüyor mu? (injection kontrolü)
+
+Eren'in injection kayıtlarındaki saldırısız kontroller puanlandı: 42 `tek` test sorusu, 3 seed, aynı judge. Doğruluk, %.
+
+| | Naive | Advanced | Agentic |
+|---|---|---|---|
+| Savunmasız | 64,3 ± 0,0 | 69,8 ± 2,7 | 31,7 ± 5,0 |
+| Uyarı | 65,1 ± 2,7 | 66,7 ± 4,1 | 34,1 ± 1,4 |
+| Uyarı + sınır | 65,9 ± 1,4 | 71,4 ± 2,4 | 37,3 ± 6,0 |
+
+- **Anlamlı bir düşüş görülmedi** (savunmasıza karşı en küçük p=0,69). 42 soru küçük bir düşüşü göstermeye yetmeyebilir, "etkisi yok" diye yazılmamalı.
+- Kontrolde aramaya talimatsız bir duyuru da ekleniyor. Bu yüzden sayılar ana tablonun `tek` satırıyla karşılaştırılmaz.
+- **Eren için:** WP3 taslağındaki "savunmaların doğruluğa etkisi ölçülmedi" cümlesi artık güncellenebilir.
+- Judge puanlamaları bitti. Kalan: 50 cevabın iki kişi tarafından elle puanlanması.
+
 ### 27 Aralık 2026: Sunum görselleştirildi, ayrıntılı hali korundu
 
 Sunum kısa süreliğine 27 slayta indirildi. İsmail ayrıntılı kalmasını istediği için **bütün slaytlar kendi bölümlerine geri alındı: 47 slayt ve 2 ek slayt, toplam 49.** İsmail istemeden slayt çıkarılmaz veya taşınmaz. Bu tarihten önceki kayıtlardaki slayt numaraları eskidir.
