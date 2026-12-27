@@ -4,7 +4,7 @@ Naive, Advanced ve Agentic RAG'in YTÜ belgeleri ve HotpotQA üzerinde karşıla
 
 Şu an hazır olanlar: veri betikleri ([data/README.md](data/README.md)), ortak metin araması, Naive, Advanced ve Agentic RAG, YTÜ cevapları için LLM judge ve kanıta bağlılık ölçümü.
 
-**Projeye yeni katılanlar ve agent'lar:** önce [AGENTS.md](AGENTS.md) dosyasını okuyun. Proje, kurulum ve ortak kurallar orada. Yapılanların ayrıntısı [İsmail'in çalışma günlüğünde](docs/ismail-gunluk.md).
+**Projeye yeni katılanlar ve agent'lar:** önce [AGENTS.md](AGENTS.md) dosyasını okuyun. Proje, kurulum ve ortak kurallar orada. Mert ve Eren'in sıradaki işleri [ekip rehberinde](docs/ekip-rehberi.md). Yapılanların ayrıntısı [İsmail'in çalışma günlüğünde](docs/ismail-gunluk.md).
 
 ## Kurulum
 
@@ -45,6 +45,8 @@ python -m rag.naive --questions data/hotpotqa/questions.jsonl --corpus hotpotqa 
 ```
 
 Toplu çalıştırma her soru için cevabı, token sayısını, gecikmeyi, getirilen parçaları ve modele giden mesajları yazar. Yarıda kalırsa aynı komut kaldığı yerden sürer. Her seed için ayrı `--out` dosyası verin.
+
+`--k` modele verilen parça sayısını değiştirir (varsayılan 5). Asıl Naive 5'tir, diğer değerler yalnızca "daha çok belge" deneyi içindir. Judge raporunda `k10=yol` biçiminde ad verin.
 
 Soru dosyası, her satırında `id` ve `question` olan bir JSONL'dir.
 
