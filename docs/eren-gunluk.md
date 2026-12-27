@@ -142,3 +142,18 @@ Sayılar ve yorumlar rapor taslağında.
 - Ortak cevap talimatı aynen kullanılır, sonuna yalnızca kaynak isteyen bir cümle eklenir. Numaralar cevaptan ayrılıp `citations` alanına yazılır, `answer` temiz kalır.
 - Cross-encoder: `BAAI/bge-reranker-v2-m3`, sabit sürüm. Çok dilli olduğu için iki veride de aynı.
 - Türkçe BM25'te kelimelerin ilk 5 harfi kullanılır, rakam içeren kelimeler kesilmez. 6, 7 ve kapalı da denendi, ilk 5'te %71,4 ile 78,6 arasında değişti. 42 soruda bu farklar seçim için yeterli değil.
+
+## AI kullanım kaydı (teslim için)
+
+Bu günlükteki kayıtlardan ve commit geçmişinden çıkarıldı. İstekler özettir, Eren'in kelimeleri değildir. "Kontrol" sütunu Claude'un yaptığı kontrollerdir, insan kontrolü sayılmaz.
+
+| Tarih | Araç | Amaç | İstek (özet) | Çıktı nasıl kontrol edildi |
+|---|---|---|---|---|
+| 25 Aralık 2026 | Claude Code (Opus 5.6) | Advanced RAG, hibrit arama, injection tasarımı | WP3'ü yap | Birim testleri, 42 YTÜ ve 200 HotpotQA sorusunda arama ölçümü, 3B modelle deneme |
+| 25 Aralık 2026 | Claude Code (Opus 5.6) | HotpotQA puanlaması, injection kodu, 8-bit ön deneyler, ilk rapor taslağı | Ekipten bir şey gerekene kadar WP3'ü bitir | Talimatlar dev ve deneme sorularıyla denendi. 8-bit sayılar son rapora girmedi |
+| 26 Aralık 2026 | Claude Code (Opus 5.6) | 4-bit modele geçiş, toplu çalıştırma betikleri | Ekibin ortak ayarına geç | Bozuk araç çağrısı kayıtlardan bulundu, hatalı kayıtlar ayrıldı |
+| 27 Aralık 2026 | Claude Code (Opus 5.6) | Sunucudaki örnekleme sırası hatası, bütün 4-bit deneyler | Son deneyleri çalıştır | Dosyalarda eksik ve tekrar eden soru arandı, eski ayarla alınan kayıtlar atıldı |
+| 27 Aralık 2026 | Claude Code (Opus 5.6), Gemma 4 12B (judge) | Kanıta bağlılık puanlaması | İsmail'in istediği puanlamayı çalıştır | 17 dev cevabıyla deneme, model dosyasının SHA256 kontrolü. Kararları insan okumadı |
+| 27 Aralık 2026 | Claude Code (Opus 5.6) | WP3 rapor taslağı, hata analizleri | Taslağı son sonuçlarla güncelle | Kanıt ve araç sayıları ham kayıtlardan yeniden sayıldı, 59 cevabın etiketini Claude yeniden okudu. İnsan kontrolü yapılmadı |
+
+Eren'in kendi kontrolü (kodu, saldırı cevaplarını ve taslağı okuma) yapıldıkça bu tabloya eklenmeli.
