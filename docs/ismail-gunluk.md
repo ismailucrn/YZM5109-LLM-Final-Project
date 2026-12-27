@@ -48,6 +48,17 @@ Kurulum ve komutlar: [README.md](../README.md).
 
 ## Kayıtlar
 
+### 27 Aralık 2026: 200 sorunun cevap anahtarını Claude kontrol etti
+
+- **Sonuç:** Yanlış cevap anahtarı bulunmadı. 12 soruda küçük notlar var (eksik alternatif kanıt, iki türlü okunabilen ifade, yazılmamış istisna). Hiçbiri son kayıtlardaki cevapların puanını değiştirmiyor.
+- **Nasıl:** 50 SQL sorgusu yeniden çalıştırıldı ve program PDF'leriyle karşılaştırıldı. 100 belge sorusu kanıt metniyle karşılaştırıldı. 50 cevaplanamaz soru belgelerde ve veritabanında kelimeyle arandı.
+- **Adlandırma:** Bu bir insan kontrolü değil. Soruları da Claude yazdı, `checker` alanı boş bırakıldı.
+- **Düzeltme:** `tek-025`'in anahtarı doğru. Aşağıdaki WP1 kaydında ve rapor taslağında "kanıt yalnızca yatay geçişi kapsıyor" yazıyor, ama aynı maddenin 6. fıkrası genel. `tek-039`'daki eksik kanıt doğrulandı.
+- **Arama sayılarına etkisi:** Üç soruda (`tek-039`, `cok-041`, `cok-033`) sistem etiketlenmemiş ama ilgili bir parçayı getirdi. Kanıt bulma oranı bu yüzden biraz düşük görünür.
+- **Soru dosyası değiştirilmedi,** çünkü son koşular bu sürümle yapıldı.
+- **Liste** (proje dosyaları, depoda değil): `sorular/kontrol/cevap-anahtari-kontrolu.md`.
+- **Eksik:** YÖ-007, YÖ-014, YÖ-097, YÖ-103 ve DD-007'nin asılları yine indirilemedi, bunlara dayanan 9 cevap yalnızca temizlenmiş metinle karşılaştırıldı. İnsan kontrolü hâlâ yapılmadı.
+
 ### 27 Aralık 2026: 50 test cevabını Claude judge'dan bağımsız puanladı
 
 - **Ne yapıldı:** Judge denetimi için seçilen 50 cevabı Claude tek tek okuyup soru dosyasındaki doğru cevaba göre puanladı. Judge'ın kararlarına bakılmadı, sistem adı dosyada yoktu.
