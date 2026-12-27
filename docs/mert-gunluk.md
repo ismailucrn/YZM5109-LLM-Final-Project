@@ -57,6 +57,12 @@ WP2: Agentic RAG, SQL aracı, verimlilik ölçümü ve SQL sorularının hata an
 
 ## Kayıtlar
 
+### 27 Aralık 2026: Teslim zip'i ve ortak AI kullanım kaydı
+
+- `python scripts/teslim_paketi.py`: rapor, kod, veri, koşu kayıtları ve AI kaydını tek zip'te toplar (`data/teslim/`, git'e girmez), eksik dosyaları listeler. Kod son commit'ten alınır. Eksikler gelince aynı komut yeniden çalıştırılır.
+- `docs/ai-usage-log.md`: üç kişinin İngilizce AI kullanım kaydı. **İsmail'in bölümü taslak:** Claude günlüğünden çıkardı, istekleri çoğunlukla kayıtlı değil. İsmail düzeltip onaylamalı.
+- **Eksik (İsmail'de):** `report/run2.png` ve `data/judge/` için `kararlar-test.jsonl`, `ayrinti-test-asil.jsonl`, `rapor-test-asil.txt`, `ek-test-asil.txt`, `elle-claude-test-50.csv`.
+
 ### 27 Aralık 2026: 45 test sorusunun elle kontrolü
 
 - 170 test sorusundan rastgele 45'i (seed 5109: 12 tek adımlı, 12 çok adımlı, 12 SQL, 9 cevaplanamaz) Mert elle kontrol etti. Listeler ve kararlar `data/questions/soru_kontrol_*.md`, git'e girmez.
@@ -239,5 +245,7 @@ Geliştirme denemesidir, rapora girmez: model 4-bit, sorular yapay zekâ yazım�
 | 27 Aralık 2026 | Claude Code (Opus 5.6) | SQL etiketleri için kontrol dosyası | "Kontrol listesi hazırla" | Karşılaştırma örnek bir doldurmayla denendi. Mert'in kontrolü bekleniyor |
 | 27 Aralık 2026 | Claude Code (Opus 5.6) | Judge sayılarının WP2 taslağına girilmesi | "WP2'yi tamamla" | Etiketler İsmail'in betiğiyle otomatik karşılaştırıldı, 99 birim testi. İnsan kontrolü yapılmadı |
 | 27 Aralık 2026 | Claude Code (Opus 5.6) | Ortak rapor ve sunum notları | "Önce konuşma metnin ve soru-cevapların, ardından tek rapor" | Sayılar taslaklarla otomatik karşılaştırıldı, kaynaklar arXiv ve doi.org'dan doğrulandı. İnsan kontrolü yapılmadı |
+| 27 Aralık 2026 | Claude Code (Opus 5.6) | 45 sorunun kontrol listeleri | "Neleri kontrol etmem gerekli söyle ben yapacağım" | Kontrolü Mert yaptı: 44 doğru, 1 kararsız |
+| 27 Aralık 2026 | Claude Code (Opus 5.6) | Teslim zip'i ve ortak AI kullanım kaydı | "Zip'i hazırla" | Zip boş klasörde açıldı, testler ve değerlendirme komutları orada çalıştırıldı |
 
 Mert'in kendi kontrolü (kodu okuma, cevapları okuma) yapıldıkça bu tabloya eklenmeli.
