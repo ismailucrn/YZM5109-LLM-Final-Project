@@ -23,6 +23,7 @@ Son güncelleme: 27 Aralık 2026
 | Öğrenci diliyle sorular | Dev denemesi bitti (4-bit), yazımların insan kontrolü bekliyor | `scripts/student_questions.py`, `scripts/eval_student.py` |
 | Kanıta bağlılık ölçümü | Test bitti (üç sistem, 3 seed): anlamlı fark yok. İnsan kontrolü yapılmadı | `rag/baglilik.py`, `rag/baglilik_talimati.md` |
 | Rapor, WP1 bölümü | İngilizce taslak, doğruluk sonuçları girildi. Naive k=7, doğru belge testi, bağlılık ve insan etiketleri bekliyor | [wp1-report-draft.md](wp1-report-draft.md), `scripts/analiz_wp1.py` |
+| Hata analizi: SQL ve çok adımlı | Claude yazdı, Mert ve Eren'in kontrolünü bekliyor | [hata-analizi-sql-cok-adimli.md](hata-analizi-sql-cok-adimli.md), `scripts/analiz_hata.py` |
 | Advanced RAG | Eren'de, ilk sürüm hazır | `eren` branch'i |
 | Agentic RAG, SQL aracı | Mert'te, ilk sürüm hazır | `mert` branch'i |
 
@@ -48,6 +49,16 @@ Kurulum ve komutlar: [README.md](../README.md).
 - YÖ-007, YÖ-014, YÖ-097, YÖ-103 ve DD-007'nin metni asıl belgeyle bire bir doğrulanamadı. Bunlardan soru yazarken asıl belgeye de bakın.
 
 ## Kayıtlar
+
+### 27 Aralık 2026: SQL ve çok adımlı soruların hata analizi
+
+Claude yaptı, **Mert (SQL) ve Eren (çok adımlı) kontrol edecek.** Rapora yapıştırılabilir İngilizce metin: [hata-analizi-sql-cok-adimli.md](hata-analizi-sql-cok-adimli.md). Etiketler ve sayım: `scripts/analiz_hata.py`. Yeni koşu yapılmadı.
+
+- **SQL (Agentic, 129 cevap):** 98 hatanın 69'u sorgudan, 23'ü yanlış araçtan, 6'sı doğru sonucu yanlış veya eksik aktarmaktan. Mert aynı dökümü `mert` branch'inde zaten yapmıştı, burada judge kararlarıyla birleştirildi. İki dosya 8 cevapta ayrılıyor, liste belgede.
+- **Naive ve Advanced'in SQL'deki %2,3'ü şans:** Üçer doğru cevabın hepsi `sql-019`. Sayı tutuyor ama gelen belgelerde cevap yok.
+- **Çok adımlı (sistem başına 126 cevap):** Hataların Naive'de %73'ünde, Advanced'de %74'ünde, Agentic'te %90'ında kanıtın tamamı modele ulaşmadı. Ajan hiçbir soruda belgelerde ikinci kez arama yapmadı, 56 cevapta hiç belge aramadı.
+- **İki kanıt da gelince** Naive 54'te 29, Advanced 54'te 30, Agentic 35'te 25 doğru. Sorular farklı olduğu için oranlar doğrudan karşılaştırılmaz.
+- Yeni eksik kanıt etiketi: `cok-037`. Soru dosyası değiştirilmedi.
 
 ### 27 Aralık 2026: Kanıta bağlılık, Naive k=7 ve judge denetimi (test)
 
