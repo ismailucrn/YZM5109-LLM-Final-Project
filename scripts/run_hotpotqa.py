@@ -22,16 +22,17 @@ p = argparse.ArgumentParser()
 p.add_argument("--tag", required=True, help="model sürümünü ayıran kısa ad, ör. q8")
 p.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
 p.add_argument("--limit", type=int)
-p.add_argument("--systems", nargs="+", choices=["naive", "advanced", "agentic"], default=["naive", "advanced", "agentic"])
+p.add_argument("--systems", nargs="+", choices=["naive", "advanced", "agentic", "agentic-zorunlu"], default=["naive", "advanced", "agentic"])
 args = p.parse_args()
 retriever, reranker = load_retriever("hotpotqa"), Reranker() if "advanced" in args.systems else None
 make = {
     "naive": lambda llm: NaiveRAG(retriever, llm, "hotpotqa"),
     "advanced": lambda llm: AdvancedRAG(retriever, reranker, llm, "hotpotqa"),
     "agentic": lambda llm: AgenticRAG(retriever, llm, "hotpotqa"),
+    "agentic-zorunlu": lambda llm: AgenticRAG(retriever, llm, "hotpotqa", require_tool=True),
 }
 for seed in args.seeds:
     llm = LLM(seed=seed)
-    for system in (make[name](llm) for name in args.systems):
-        print(f"\n{system.name}, seed {seed}", flush=True)
-        run_questions(system, ROOT / "data/hotpotqa/questions.jsonl", ROOT / f"data/runs/{system.name}-hotpotqa-{args.tag}-s{seed}.jsonl", args.limit)
+    for name in args.systems:
+        print(f"\n{name}, seed {seed}", flush=True)
+        run_questions(make[name](llm), ROOT / "data/hotpotqa/questions.jsonl", ROOT / f"data/runs/{name}-hotpotqa-{args.tag}-s{seed}.jsonl", args.limit)

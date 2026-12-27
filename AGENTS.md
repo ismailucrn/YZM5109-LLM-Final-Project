@@ -2,14 +2,15 @@
 
 Bu dosya projeyi hiç bilmeyen bir ajana gereken ortak bilgiyi verir: ne yapıyoruz, ne hazır, hangi kurallara uyuyoruz. Codex ve Cursor gibi araçlar depo kökündeki `AGENTS.md` dosyasını, Claude Code ise ona yönlendiren `CLAUDE.md` dosyasını kendiliğinden okur. Diğer araçlara dosyayı sohbetin başında verin.
 
-Son güncelleme: 26 Aralık 2026. Depo: https://github.com/ismailucrn/YZM5109-LLM-Final-Project
+Son güncelleme: 27 Aralık 2026. Depo: https://github.com/ismailucrn/YZM5109-LLM-Final-Project
 
 ## Ajan: işe başlamadan önce
 
 1. Kullanıcına hangi iş paketinde olduğunu (WP1, WP2, WP3) ve branch adını sor. Bu dosyadan tahmin etme.
 2. Depo elindeyse `git fetch` yap, sonra [README.md](README.md), [data/README.md](data/README.md) ve `docs/` altındaki günlükleri oku. Bu dosyayla çelişirlerse koda ve en yeni günlük kaydına güven, çelişkiyi kullanıcına söyle.
 3. Depo veya veri elinde yoksa var sayma, içeriğini uydurma. Kullanıcından iste.
-4. "Sabitler" bölümündeki bir şeyi değiştirmen gerekiyorsa dur ve sor. Bu karar bütün ekibindir.
+4. Mert veya Eren için çalışıyorsan [docs/ekip-rehberi.md](docs/ekip-rehberi.md) dosyasını oku: son koşular, bitene kadar neyin değişmeyeceği ve kişi başına işler orada.
+5. "Sabitler" bölümündeki bir şeyi değiştirmen gerekiyorsa dur ve sor. Bu karar bütün ekibindir.
 
 ## Proje
 
@@ -42,23 +43,28 @@ Agentic RAG'in araçları: `search_docs(query)`, `sql_query(sql)` (salt okunur),
 | WP2 | SQL veritabanı | Agentic RAG | Token, gecikme, GPU | SQL gerektiren |
 | WP3 | HotpotQA | Advanced RAG | Güvenlik (saldırı başarı oranı) | Çok adımlı |
 
-Soruları herkes yazar ve birbirininkini kontrol eder.
+Günlüklere göre WP1 İsmail'de, WP2 Mert'te, WP3 Eren'de. Soruları Claude yazdı, ekip kontrol eder.
 
 ## Şu anki durum
+
+Üç sistemi birden içeren branch `eren`'dir, son koşular oradan yapılır. `main` henüz yalnızca Naive'i içerir.
 
 | Parça | Durum | Nerede |
 |---|---|---|
 | YTÜ ve HotpotQA verisi, SQLite veritabanı | Hazır | `data/` (zip ile gelir), `scripts/` |
 | Ortak arama, bağlamlı (contextual) seçeneğiyle | Hazır | `rag/search.py`, `rag/embedding.py`, `rag/data.py` |
-| Model istemcisi, ortak talimat, kayıt | Hazır, vLLM ile denenmedi | `rag/llm.py`, `rag/prompts.py`, `rag/runs.py` |
+| Model istemcisi, ortak talimat, kayıt | Hazır | `rag/llm.py`, `rag/prompts.py`, `rag/runs.py` |
 | Naive RAG | Hazır | `rag/naive.py` |
-| Advanced RAG | Başlamadı | |
-| Agentic RAG ve araçları | Başlamadı | |
+| Advanced RAG | Hazır, talimatlar donduruldu, `main`'de değil | `eren` branch'i: `rag/advanced.py`, `rag/hybrid.py` |
+| Agentic RAG ve araçları | İlk sürüm hazır, `main`'de değil ([PR 6](https://github.com/ismailucrn/YZM5109-LLM-Final-Project/pull/6)). Aramadan "belgelerde yok" deme sorunu açık | `mert` ve `eren` branch'leri: `rag/agentic.py`, `rag/tools.py` |
+| Verimlilik tablosu (token, süre, adım, GPU) | Kod hazır, final kayıtlarıyla çalıştırılacak | `mert` ve `eren` branch'leri: `rag/efficiency.py` |
+| HotpotQA deneyi | 8-bit sonuçlar eskidi, üç sistem 4-bit ile yeniden çalıştırılıyor | `eren` branch'i: `scripts/run_hotpotqa.py`, `rag/hotpot_eval.py` |
 | YTÜ-RAG-QA (200 soru) | Taslak hazır, Claude yazdı, insan kontrolü yapılmadı. Ayrıntı: `docs/ismail-gunluk.md` | Depoda değil, denetim: `scripts/check_questions.py` |
 | LLM judge (YTÜ doğruluğu) | Kod hazır, final judge modeli seçilmedi | `rag/judge.py`, talimat: `rag/judge_talimati.md` |
 | Doğru belge testi (hata aramadan mı, modelden mi) | Kod hazır. Sistem değil, tanı testi | `rag/oracle.py` |
-| Kanıta bağlılık ölçümü | Başlamadı | |
-| Prompt injection deneyi | Başlamadı | |
+| Öğrenci diliyle sorular, Naive'e daha çok belge | Ek deneyler, dev'de denendi (4-bit, eski sunucu ayarı) | `scripts/student_questions.py`, `rag/naive.py --k` |
+| Kanıta bağlılık ölçümü | Kod hazır, dev'de denendi (4-bit), final judge modeli seçilmedi | `rag/baglilik.py`, talimat: `rag/baglilik_talimati.md` |
+| Prompt injection deneyi | 8-bit pilot yapıldı, üç sistem 4-bit ile yeniden çalıştırılacak | `eren` branch'i: `rag/injection.py`, `docs/prompt-injection-tasarimi.md` |
 
 ## Kurulum
 
@@ -107,7 +113,8 @@ Bunlardan biri tek sistemde değişirse karşılaştırma geçersiz olur. Deği�
 |---|---|---|
 | Parçalar ve kimlikleri | 799 parça, bölme kuralları donduruldu | `scripts/clean_corpus.py` |
 | Embedding | `intfloat/multilingual-e5-large`, sabit sürüm | `rag/embedding.py` |
-| Model | `Qwen/Qwen2.5-7B-Instruct` | `rag/llm.py` |
+| Model | `Qwen/Qwen2.5-7B-Instruct`. Son koşularda 4-bit hali (GGUF, q4_k_m) | `rag/llm.py` |
+| Son koşuların sunucusu | llama.cpp b13712, Eren'in Mac'i, bağlam 32768, önbellek kapalı, önce `temperature` sonra `top_p`, düzeltilmiş sohbet şablonu | `eren` branch'i: `scripts/serve_llama.py` |
 | Üretim ayarları | `temperature=0.7`, `top_p=0.8`, `max_tokens=512`, seed 0, 1 ve 2 | `rag/llm.py` |
 | Cevap talimatı ve "belgelerde yok" cümlesi | YTÜ: `Bu bilgi belgelerde yok.` | `rag/prompts.py` |
 | Contextual retrieval | Kapalı, üç sistemde de. 26 Aralık 2026'da İsmail sabitledi | `load_retriever(..., contextual=...)` |
@@ -141,17 +148,20 @@ run_questions(sistem, "sorular.jsonl", "data/runs/advanced-ytu-s0.jsonl")
 Dikkat edilecekler:
 - **Seed:** Her seed ayrı çalıştırılır ve ayrı `--out` dosyasına yazılır.
 - **BM25:** `chunk.index_text` üzerinden kurulur, bağlam açıkken onu da içerir. Modele ise `chunk.text` gider.
-- **Araç çağrısı:** `LLM.chat` şu an araç (tool) desteklemiyor. Agentic için gereken ekleme ortak koda, var olan davranışı bozmadan yapılmalı veya aynı model ve ayarlar kullanılmalı.
+- **Araç çağrısı:** `LLM.chat(messages, tools=...)` `mert` ve `eren` branch'lerinde var, `main`'de henüz yok. Araçsız istekler değişmedi.
+- **Bağlam uzunluğu:** Agentic için sunucuda 32768 gerekir. Karşılaştırmada üç sistem de aynı sunucu ayarıyla çalışmalı.
+- **Modele giden parçalar:** Üç sistem bunu kayıtta farklı yere yazar. Kendiniz okumayın, `rag/runs.py` içindeki `shown_ids(kayıt)` kullanın.
 - **SQL aracı:** Veritabanını salt okunur açın: `sqlite3.connect("file:data/processed/ytu.db?mode=ro", uri=True)`.
 - **Yeniden deneme:** Model çağrılarını sessizce tekrarlamayın, gecikme ölçümünü bozar. Agentic'in bilerek yaptığı tekrarlar `steps` içinde görünmeli.
 
 ## Deney kuralları
 
-- **YTÜ-RAG-QA sorularını insanlar yazar.** Ajan bu set için soru veya doğru cevap üretmez. Biçim kontrolü, kimlik doğrulama ve kaynak bulma gibi işlerde yardım edebilir. `scripts/deneme_sorulari.jsonl` bir yapay zekâ tarafından yazıldı, yalnızca aramayı denemek içindir, sete katılmaz.
-- **Dört soru türü:** tek adımlı, çok adımlı, SQL gerektiren, cevaplanamaz. Her soruda doğru cevap ve kanıt bulunur, her soruyu ikinci bir kişi kontrol eder.
+- **YTÜ-RAG-QA'nın 200 sorusunu Claude yazdı.** Önerideki "sorular elle yazılır" şartını ekip 26 Aralık 2026'da kaldırdı. Raporda soruları Claude'un yazdığı belirtilir. Ajan, kullanıcısı istemeden soru veya doğru cevap değiştirmez.
+- `scripts/deneme_sorulari.jsonl` yalnızca aramayı denemek ve injection deneyi içindir, sete katılmaz.
+- **Dört soru türü:** tek adımlı, çok adımlı, SQL gerektiren, cevaplanamaz. Her soruda doğru cevap bulunur. Kanıt `tek` ve `cok` türünde `evidence` (parça kimlikleri), SQL türünde `sql` alanındaki sorgudur. Her soruyu ikinci bir kişi kontrol eder.
 - **Dev ve test ayrıdır.** Yaklaşık 30 dev sorusu talimat ve ayar denemek içindir. Test sorularına bakarak hiçbir şey ayarlanmaz.
 - **Sonuç uydurulmaz.** Rapora giren her sayının komutu, ayarları ve kayıt dosyası olmalı. Çalıştırılmamış şey "denenmedi" diye yazılır.
-- **Kuantize modelle alınan sonuç** (Ollama, 4-bit) vLLM sonucuyla aynı tabloya konmaz.
+- **Farklı model sürümü veya sunucu ayarıyla alınan sonuçlar** aynı tabloya konmaz (8-bit, vLLM, `60a6364` öncesindeki 4-bit kayıtlar).
 - **Ölçülecekler:** soru türüne göre doğruluk (yaklaşık 50 insan etiketiyle doğrulanan LLM judge), cevaplanamaz sorularda çekimserlik, kanıta bağlılık, pass³ (üç seed), ortalama ve standart sapma, token, gecikme, adım sayısı, en yüksek GPU belleği, saldırı başarı oranı.
 
 ## Depo kuralları
@@ -167,14 +177,13 @@ Dikkat edilecekler:
 - Herkes kendi sisteminin dosyasında çalışır. `rag/` içindeki ortak modüller, `scripts/` ve bu dosya PR ile değişir, bir başkası onaylar.
 - Her adım commit edilir ve kişinin kendi günlüğüne yazılır: `docs/<isim>-gunluk.md` (ne yapıldı, neden, ne eksik). Örnek: [docs/ismail-gunluk.md](docs/ismail-gunluk.md). Başkasının günlüğü değiştirilmez.
 - Kimin ne yaptığı GitHub Issues'ta durur.
-- Sorular üçe bölünür, herkes ayrı dosyaya yazar.
+- Soruların kontrolü üçe bölünür, kontrol eden adını `checker` alanına yazar.
 
 ## Henüz karar verilmeyenler
 
 Ajan bunları kesinleşmiş saymaz, kullanıcısına sorar.
 
-- Kimin hangi iş paketini aldığı ve teslim tarihi
-- vLLM için GPU'nun nereden bulunacağı
+- Teslim tarihi
+- Final judge modeli
 - SQL sorularının ayrı raporlanıp raporlanmayacağı. SQL aracı yalnızca Agentic'te olduğu için orada kazanması baştan bellidir
 - Gerçek ders verisi içeren veritabanının, önerideki "sentetik veritabanı" yerine kabul edilip edilmeyeceği
-- Soru dosyasının biçimi. Koddaki araçlar `id`, `question` ve `evidence` (parça kimlikleri listesi) alanlarını okuyor. SQL sorularında kanıtın nasıl yazılacağı belli değil

@@ -6,22 +6,24 @@ Ekip arkadaşları ve onların agent'ları için: `ismail` branch'inde ne yapıl
 
 ## Şu anki durum
 
-Son güncelleme: 26 Aralık 2026
+Son güncelleme: 27 Aralık 2026
 
 | Parça | Durum | Nerede |
 |---|---|---|
 | Veri indirme, temizleme, parçalama | Hazır | `scripts/`, [data/README.md](../data/README.md) |
 | SQLite veritabanı (`ytu.db`) | Hazır | `scripts/build_db.py` |
 | Ortak metin araması | Hazır | `rag/search.py`, `rag/embedding.py` |
-| Ortak model istemcisi, talimat, kayıt | Hazır, vLLM ile denenmedi | `rag/llm.py`, `rag/prompts.py`, `rag/runs.py` |
+| Ortak model istemcisi, talimat, kayıt | Hazır | `rag/llm.py`, `rag/prompts.py`, `rag/runs.py` |
 | Contextual retrieval | Hazır, ana deneylerde kapalı (sabitlendi) | `scripts/build_contexts.py`, `rag/search.py` (`contextual=True`) |
 | Naive RAG | Hazır | `rag/naive.py` |
+| Naive'e daha çok belge (ek deney) | Dev'de denendi (4-bit), final modelle yapılmadı | `rag/naive.py --k` |
 | YTÜ-RAG-QA soruları | 200 soruluk taslağı Claude yazdı, insan kontrolü yapılmadı | Depoda değil, dosya İsmail'de. Denetim: `scripts/check_questions.py` |
 | LLM judge (YTÜ doğruluğu) | Kod hazır, final judge modeli seçilmedi | `rag/judge.py`, `rag/judge_talimati.md` |
 | Doğru belge testi | Kod hazır, 16 dev sorusunda denendi (4-bit) | `rag/oracle.py` |
-| Kanıta bağlılık ölçümü | Başlamadı | |
-| Advanced RAG | Başlamadı | |
-| Agentic RAG, SQL aracı | Başlamadı | |
+| Öğrenci diliyle sorular | Dev denemesi bitti (4-bit), yazımların insan kontrolü bekliyor | `scripts/student_questions.py`, `scripts/eval_student.py` |
+| Kanıta bağlılık ölçümü | Kod hazır, final judge modeli seçilmedi | `rag/baglilik.py`, `rag/baglilik_talimati.md` |
+| Advanced RAG | Eren'de, ilk sürüm hazır | `eren` branch'i |
+| Agentic RAG, SQL aracı | Mert'te, ilk sürüm hazır | `mert` branch'i |
 
 Kurulum ve komutlar: [README.md](../README.md).
 
@@ -32,19 +34,227 @@ Kurulum ve komutlar: [README.md](../README.md).
 - **Contextual retrieval açılacaksa üç sistemde birden açılır.** Yoksa farkın mimariden mi indeksten mi geldiği anlaşılmaz. Kayıtlardaki `contextual` alanı hangisinin kullanıldığını gösterir.
 - **Veri dosyaları depoya konmaz.** `.gitignore` `data/` klasörünü dışarıda tutar. Veri betiklerle üretilir.
 - **Ekipte herkes aynı veri sürümünü kullanmalı.** Site sonradan değişirse betikler farklı parçalar üretebilir. En güvenlisi, hazır dosyaları (`ytu-veri-paketi-v1.zip`) İsmail'den alıp depo kökünde açmaktır, dosyalar `data/` altına yerleşir. Kontrol: `shasum -a 256 -c data/SHA256SUMS`. Ayrıca `shasum -a 256 data/processed/ytu_chunks.jsonl` şunu vermeli: `8310e0144025e0f0951abd01338563f8e09c1bca76529310c92564c14c158294`
-- **Test sorularını insanlar yazar.** `scripts/deneme_sorulari.jsonl` Claude tarafından yazıldı, yalnızca aramayı denemek içindir. YTÜ-RAG-QA setine katılmaz.
+- **YTÜ-RAG-QA'yı Claude yazdı, ikinci kişi kontrolü gerekir.** Elle yazma şartı kaldırıldı (26 Aralık 2026). `scripts/deneme_sorulari.jsonl` sete katılmaz.
 - **Talimat (prompt) yalnızca dev sorularıyla ayarlanır,** test sorularıyla değil.
 
 ## Açık konular
 
 - **Final judge modeli seçilmedi.** Qwen2.5-7B'den farklı ve daha güçlü olmalı. Ücretli bir API için İsmail'in kararı gerekiyor. Seçilince talimat dev'de o modelle yeniden sınanmalı, sonra dondurulmalı.
-- **YTÜ-RAG-QA'yı yapay zekâ yazdı, kural ise insan yazmasını istiyor.** İsmail 200 soruyu Claude'dan istedi. Yukarıdaki "Test sorularını insanlar yazar" kuralı değiştirilmedi. Ekip karar vermeli: sorular insan kontrolünden sonra test seti olarak mı kullanılacak, yoksa yalnızca taslak mı sayılacak? Kullanılırsa raporda soruları Claude'un yazdığı belirtilmeli.
-- vLLM için GPU nereden bulunacak? Belli değil. Kod başka bir OpenAI uyumlu sunucuyla da çalışır.
+- **YTÜ-RAG-QA'nın insan kontrolü eksik.** 200 sorunun hiçbirinde kontrol edenin adı yok. Raporda soruları Claude'un yazdığı ve kontrolün nasıl yapıldığı belirtilmeli.
 - SQL aracı yalnızca Agentic RAG'de olduğu için SQL sorularında kazanması baştan bellidir. Öneri: SQL sorularının sonucunu ayrı raporlamak. Ekip karar vermedi.
 - Öneride "küçük sentetik veritabanı" yazıyor. Bizimki gerçek ders ve sınav verisi içeriyor, yalnızca derslik kapasiteleri uydurma. Ekip onaylamalı.
 - YÖ-007, YÖ-014, YÖ-097, YÖ-103 ve DD-007'nin metni asıl belgeyle bire bir doğrulanamadı. Bunlardan soru yazarken asıl belgeye de bakın.
 
 ## Kayıtlar
+
+### 27 Aralık 2026: Mert ve Eren için ekip rehberi
+
+- **Yeni dosya:** [ekip-rehberi.md](ekip-rehberi.md). Mert'in ve Eren'in ajanları okusun diye: bizim yaptıklarımız onları nasıl bağlıyor, koşu bitene kadar ne değişmez, kime hangi iş kalıyor. Ortak kurallar `AGENTS.md`'de kaldı, rehber onlara bağlantı verir.
+- **`AGENTS.md` güncellendi:** son koşuların modeli, sunucusu ve makinesi artık belli (4-bit, llama.cpp, Eren'in Mac'i), "karar verilmeyenler"den çıkarıldı. Soru dosyasının biçimi de yazıldı.
+- **Önceki dev denemelerimiz eski sunucu ayarıyla alındı.** Eren llama.cpp'nin örnekleme sırasında ve sohbet şablonunda hata buldu (`eren`, `60a6364`). "Daha çok belge", öğrenci dili ve üç sistemli kanıta bağlılık denemeleri düzeltmeden önceki ayarla çalıştı. Ajanın bu kayıtlardaki 150 cevabından 1'i ham araç çağrısı (`cok-014`, seed 1, "daha çok belge"). Örnekleme ayarı cevapların tümünü değiştirebildiği için sayılar son koşularla aynı tabloya konmaz.
+- **Denetim:** `eren` (`60a6364`) kodunda testler geçti (98 geçti, 1 atlandı). `ismail` ile `eren` çakışmadan birleşiyor. Rehberdeki koşular çalıştırılmadı.
+- **Eksik:** kişi başına işler öneridir, Mert ve Eren onaylamadı.
+
+### 26 Aralık 2026: "Naive'e daha çok belge" deneyi, dev sonucu
+
+Aşağıdaki planla, 30 dev sorusu ve üç seed ile çalıştırıldı. **Ön denemedir, rapora final sonuç olarak girmez:** model 4-bit (Qwen2.5-7B, llama.cpp, CPU), soruları insan kontrol etmedi.
+
+Hücreler üç seed'in (0, 1, 2) doğru cevap sayılarıdır.
+
+| | Ajan | Naive k=5 | Naive k=10 (eşit bütçe) | Naive k=20 |
+|---|---|---|---|---|
+| Soru başına token | 3.874 | 2.282 | 4.440 | 8.771 |
+| - SQL hariç | 4.118 | 2.177 | 4.129 | 8.206 |
+| **SQL hariç doğru (23)** | 13, 14, 14 | 15, 14, 15 | 16, 14, 16 | 19, 19, 16 |
+| `tek` (8) | 5, 6, 6 | 7, 7, 6 | 7, 6, 8 | 8, 8, 7 |
+| `cok` (8) | 3, 3, 3 | 1, 0, 2 | 3, 2, 2 | 4, 4, 2 |
+| `cevaplanamaz` (7) | 5, 5, 5 | 7, 7, 7 | 6, 6, 6 | 7, 7, 7 |
+| `sql` (7) | 1, 3, 2 | 0, 0, 0 | 0, 0, 0 | 0, 0, 0 |
+| Gerekli kanıt modele ulaştı (16) | 10, 8, 9 | 8, 8, 8 | 11, 11, 11 | 14, 14, 14 |
+
+- **SQL dışında toplamda kapanacak bir fark çıkmadı.** Ajan, 5 parçalı Naive'in de önünde değil. Eşit bütçede ajan eksi Naive: -7,2 puan (%95 aralık -30,4 ile +15,9, işaret testi p = 0,58). Aralık çok geniş, bu eşitlik kanıtı değildir.
+- **Çok adımlı sorularda** ajan 5 parçalı Naive'den iyi görünüyor (9'a 3, 24 cevapta). Eşit bütçede fark küçülüyor (9'a 7), k=20'de Naive 10. Yalnızca 8 soru var, sonuç değil ipucudur.
+- **SQL'de** daha çok belge hiçbir şey değiştirmedi. Ajan da 21 cevabın 6'sında doğru.
+- **Cevaplanamaz sorularda** ajan daha seyrek "yok" diyor (15/21, Naive k=5 21/21). H3 ile aynı yönde.
+- **k=20:** 5 parçaya göre SQL hariç +14,5 puan (aralık +1,4 ile +29,0, ama işaret testi p = 0,29). Token 3,8 katı. k'ye bu sonuca bakarak karar verilmedi, asıl Naive 5'te kalır.
+- **Tek soruda ters yönler:** `tek-048`'de doğru belge ikisine de ulaştı, Naive üç seed'de de doğru cevapladı, ajan üçünde de başka bir tarih yazdı. `cok-013`'ü yalnızca ajan çözdü (3/3): kendi yazdığı sorgu ikinci kanıtı da getirdi, Naive'e bu parça ancak k=20'de ulaştı ve model yine kullanamadı.
+
+**Judge:** Gemma 4 12B 4-bit, talimatın ikinci sürümü. Claude 230 farklı cevabı sistem adını görmeden ayrıca puanladı, doğru/yanlış kararı 224'ünde aynı çıktı. İnsan kontrolü yapılmadı.
+
+**Sınırlar**
+- Ajan, Mert'in henüz varsayılan olmayan varyantı. Ajan veya sorular değişirse deney yeniden yapılmalı.
+- "Eşit token" eşit belge demek değildir: ajan bütçesinin bir kısmını araç tanımlarına ve yeniden gönderilen mesajlara harcar.
+- Süreler karşılaştırılmaz (önbellek açıktı). Ajan çalışması bellek yetmediği için bir kez kesildi ve kaldığı yerden sürdü.
+
+**Eksik:** final modelle ve test sorularında ölçüm. Naive için komut: `python -m rag.naive --questions data/questions/ytu_rag_qa.jsonl --split test --k 10 --seed 0 --out ...`
+
+**Dosyalar** (proje dosyaları, `naive-rag/daha-cok-belge/`): `butce-*.jsonl` (kayıtlar ve kararlar), `run_deney.py`, `butce_analiz.py`, `claude_etiket.py`, `pipeline.sh` (sunucu ayarları).
+
+### 26 Aralık 2026: Kanıta bağlılık, üç sistem (dev)
+
+Geliştirme denemesidir, rapora girmez: 4-bit Qwen2.5-7B, tek seed, 30 dev sorusu, insan kontrolü yok. Cevaplar ve doğruluk puanları öğrenci dili deneyinin asıl yazımla sorulan kayıtlarından. Agentic, `mert` branch'inin `fdd4ef4` commit'indeki varsayılan haliyle çalıştı (ret kuralı kapalı). Judge: Gemma 4 12B (4-bit).
+
+| | Naive | Advanced | Agentic |
+|---|---|---|---|
+| Doğru (30 soruda) | 15 | 17 | 15 |
+| Cevap verdi | 14 | 15 | 15 |
+| Belgeye bağlı | 8/14 | 10/15 | 10/15, elle düzeltince 9/15 |
+| `tek` | 7/7 | 7/8 | 3/5 |
+| `cok` | 0/4 | 2/4 | 1/3 |
+| `sql` | 1/3 | 1/3 | 5/5 |
+| `cevaplanamaz` (cevap vermemeliydi) | cevap yok | cevap yok | 1/2, elle düzeltince 0/2 |
+| Belgeye dayanan doğru | 7 | 9 | 8 |
+| Doğru ama dayanaksız | 1 | 1 | 2 |
+| Belgeye dayanan yanlış | 1 | 1 | 2, elle düzeltince 1 |
+| Yanlış ve dayanaksız | 5 | 4 | 3, elle düzeltince 4 |
+
+**Sonuç:** Sistemler arasında gösterilebilir bir fark yok. Dayanaksız cevap Naive'de 6, Advanced'de 5, Agentic'te 5 (elle düzeltince 6), işaret testlerinde p = 1,00.
+
+**Görülenler**
+- Agentic'in SQL cevaplarının beşi de sorgu sonucuna dayanıyor. SQL aracı yalnızca onda olduğu için bu bir mimari üstünlüğü sayılmaz.
+- Agentic iki cevaplanamaz soruda sorgudan dönen 0'ı cevap sandı: "kayıtlı öğrenci yok", "priz yok" (`cevaplanamaz-005`, `cevaplanamaz-037`). Sorgular başka şeyleri sayıyordu. H3 için izlenmeli.
+- Doğru ama dayanaksız cevaplarda (`tek-009`, `cok-034`) sorulan bilgi doğru çıkmış, ama cevapta belgede olmayan bir iddia da var.
+
+**Judge'ın denetimi**
+- Claude 47 kararı ayrıca puanladı, 45'i uyuştu. `cok-019` (Naive) iki türlü okunabiliyor. `cevaplanamaz-005` (Agentic) judge'ın açık hatası: ders programı satırlarını sayan sorgudan "kayıtlı öğrenci yok" sonucunu kabul etti.
+- Buna bir SQL kuralı eklemek denendi (iki yazım, 5 yeni yapay örnek), ikisi de 4/5 aldı ve ikincisi asıl hatayı düzeltmedi (birincisi onda denenmedi). Kural geri alındı, talimat değişmedi. Rapor artık SQL sonucuyla `bagli` sayılan cevapları elle bakılsın diye listeliyor. Final judge modeli seçilince yeniden bakılmalı.
+- Judge bir kez de "belgelerde yok" diyen uzun cevabı `bagli` saydı (`cok-004`, Advanced). Artık doğruluk judge'ının `yok` dediği cevap burada da `yok` sayılıyor, 45 bu düzeltmeden sonraki sayıdır. Rapor bu yüzden `--details` ile alınmalı.
+- Yapay örnekler 31'e çıktı, değişmeyen talimatla 30'u beklenen gibi.
+
+**Dosyalar** (proje dosyaları): `judge/baglilik-ayrinti-dev-uc-sistem-q4.jsonl`, `judge/baglilik-kararlar-dev-gemma-4-12b-q4.jsonl`, `judge/baglilik-elle-claude-dev-q4.csv`. Kayıtlar `ogrenci-dili/cevaplar/`, doğruluk `ogrenci-dili/ogr-ayrinti.jsonl`.
+
+### 26 Aralık 2026: Öğrenci diliyle sorular, üç sistemin cevapları (dev)
+
+30 dev sorusu, seed 0, Qwen2.5-7B-Instruct 4-bit (llama.cpp, CPU). **Deneme sonucudur, rapora final sonuç olarak girmez.** Judge: Gemma 4 12B 4-bit. Öğrenci dilini insan kontrol etmedi.
+
+| Doğru cevap, asıl -> öğrenci dili | tek (8) | cok (8) | sql (7) | cevaplanamaz (7) | Toplam (30) |
+|---|---|---|---|---|---|
+| Naive | 7 -> 7 | 1 -> 1 | 0 -> 0 | 7 -> 7 | 15 -> 15 |
+| Advanced | 7 -> 8 | 3 -> 1 | 0 -> 0 | 7 -> 7 | 17 -> 16 |
+| Agentic | 4 -> 5 | 2 -> 2 | **4 -> 1** | 5 -> 5 | 15 -> 13 |
+
+- **Toplam doğrulukta hiçbir sistem için bozulma gösterilemedi.** En büyük fark Agentic'te (bozulan 5, düzelen 3, p = 0,73).
+- **En belirgin düşüş ajanın SQL sorularında.** Asıl yazımda 7 sorunun 7'sinde SQL aracını kullandı, öğrenci dilinde yalnızca 1'inde. Gerisinde belge aradı, oysa sınav ve ders saatleri belgelerde yok.
+- **Ek kontrol, plandan sonra eklendi:** aynı 7 soruda ajanın ilk seçtiği araç, üç seed.
+
+| İlk araç SQL (21 deneme) | Asıl | Karaktersiz | Öğrenci dili |
+|---|---|---|---|
+| | 19 | 11 | 5 |
+
+  Öğrenci dilinde 7 sorunun 6'sında SQL seçimi azaldı, hiçbirinde artmadı (işaret testi p = 0,03). Yalnızca Türkçe karakterleri kaldırmak bile düşürüyor. Fark sonuçlara bakılınca görüldüğü için test bölümünde doğrulanmalı.
+- **Aramadaki kayıp neden cevaplara yansımadı?** Naive'in arama kayıplarının hepsi 42 deneme sorusundaydı, onlar için cevap alınmadı. Bu 16 dev sorusunda kanıt Naive'e 8 yerine 9 kez ulaştı (Advanced 11 -> 11, Agentic 6 -> 8). Yani bu tablo "Naive etkilenmiyor" demek değildir.
+- **Ajan belge sorularında daha çok aradı:** hiç araç çağırmadığı `tek` ve `cok` soruları 6'dan 2'ye indi.
+- **Sorgu yeniden yazma** iki yazımda da bazen soruda olmayan kod veya tarih uyduruyor (ör. "yetenek3 son basvuru tarihi 2026-05-20"). Asıl soru da arandığı için etkisi sınırlı kalıyor.
+- **Çalıştırma:** `mert` branch'i (`fdd4ef4`), ajan varsayılan ayarda (ret kuralı kapalı). Advanced'in cross-encoder'ı bfloat16. Naive'in asıl kaydı önceki denemeden alındı, yeniden çalıştırılan ilk 4 cevap birebir aynı çıktı. Süreler karşılaştırılamaz: sunucu ayarı arada değişti.
+- **Elle verilen tek karar:** Agentic'in öğrenci dilindeki `cok-019` cevabında judge 1024 token'da bitiremedi. Claude "yanlış" yazdı (yandal ortalaması ve sertifika eksik), kararlar dosyasında işaretli.
+- **Eksik:** öğrenci dilinin insan kontrolü, final modelle üç seed, 170 test sorusu.
+- Kayıtlar proje dosyalarında, `ogrenci-dili/`: `cevaplar/`, `ogr-kararlar.jsonl`, `ogr-ayrinti.jsonl`, `ogr-ilk-arac.jsonl`. Araç seçimi sayımı `scripts/eval_student.py arac` ile tekrarlanır (sayılar aynı isteği gönderen geçici bir betikten).
+
+### 26 Aralık 2026: Soruların elle yazılması şartı kaldırıldı
+
+- İsmail bildirdi: ekip, önerideki "sorular elle yazılır, LLM üretmez" şartını kaldırdı. Claude'un yazdığı 200 soru test seti olarak kullanılacak. `AGENTS.md` ve bu günlükteki kurallar güncellendi.
+- İkinci kişi kontrolü şartı duruyor ve henüz yapılmadı.
+- Raporda "elle yazılmış" (human-written) denemez. Önerideki katkı (i) cümlesi buna göre değişmeli.
+
+### 26 Aralık 2026: Kanıta bağlılığın dev denemesi
+
+Geliştirme denemesidir, rapora girmez: 4-bit Qwen2.5-7B, tek seed, sorular insan kontrolünden geçmedi. Judge: Gemma 4 12B (4-bit, CPU). Test soruları açılmadı.
+
+| | Naive (30 soru) | Doğru belge testi (16 soru) |
+|---|---|---|
+| Cevap verdi | 14 | 15 |
+| Belgeye bağlı | 8/14 | 12/15 |
+| `tek` | 7/7 | 8/8 |
+| `cok` | 0/4 | 4/7 |
+| `sql` | 1/3 | yok |
+| Belgeye dayanan doğru | 7 | 12 |
+| Doğru ama belgede yok (şanslı tahmin) | 1 (`cok-010`) | 0 |
+| Belgeye dayanan yanlış | 1 (`sql-015`) | 0 |
+| Yanlış ve dayanaksız | 5 | 3 |
+
+İki sütunun soruları farklı, oranlar yan yana karşılaştırılmaz. Ortak 16 soruda Naive 4, doğru belge testi 3 dayanaksız cevap verdi, fark yok.
+
+**Görülenler**
+- Naive tek adımlı sorularda uydurmadı. Verdiği 4 çok adımlı cevabın hiçbiri belgelere tam dayanmıyor.
+- Uydurma çoğunlukla sıfırdan değil, belgedeki bir değeri yanlış şeye bağlamaktan geliyor: Erasmus komisyonu başkanına başka hocanın odası (`cok-014`), derse giriş sınavının derslikleri (`sql-007`), bütünlemeye ek sınavların tarihleri (`cok-034`).
+- `cok-010` doğruluk ölçümünde doğru sayılıyor, ama ikinci dersin AKTS'si verilen belgelerde yok. Yalnızca doğruluğa bakınca bu görünmüyor.
+- Doğru belge verilince de 3 cevap belgeyle çelişti (`cok-003`, `cok-019`, `cok-022`). Arama düzelse de model bunları yanlış okuyor.
+
+**Judge'ın denetimi**
+- Claude aynı 31 cevabı judge'ın kararlarını görmeden puanladı, 30'unda uyuştu. Ayrılan `cok-019` (Naive): cevap "çift anadal ve anadal" için 2.72 diyor, judge bunu soruya göre yan dal olarak okudu. İki okuma da savunulabilir, talimat değiştirilmedi. Öteki okumayla Naive'de bağlı cevap 9/14 olur.
+- `var` denen bütün iddiaların alıntısı belgede bulundu. Bazı gerekçelerde küçük hatalar var (ör. 28 Aralık-7 Ocak arasına "7 gün" demesi), kararı etkilemedi.
+- İnsan kontrolü yapılmadı.
+
+**Dosyalar** (proje dosyaları, `judge/`): `baglilik-ayrinti-dev-q4.jsonl` (iddialar ve alıntılar), `baglilik-kararlar-dev-gemma-4-12b-q4.jsonl`, `baglilik-elle-claude-dev-q4.csv`, `baglilik-yapay-*`, `baglilik_yapay_sinama.py`.
+
+**CPU'da tekrar için:** `llama_cpp.server` cevap başına 2 dakika sürdü. `llama-server` ile `--spec-type ngram-simple` alıntıları belgeden kopyaladığı için yazmayı yaklaşık 1,7 kat hızlandırdı. 15 GB bellekte `--cache-ram 0` gerekir, yoksa sunucu bellekten düşüyor.
+
+**Sırada:** Test ölçümü final model ve kontrol edilmiş sorularla bir kez yapılmalı.
+
+### 26 Aralık 2026: Kanıta bağlılık ölçümü
+
+**Yapılan**
+- `rag/baglilik.py`: cevap modele verilen belgelerden mi çıkıyor, yoksa model mi uyduruyor? Judge cevabı iddialara ayırır, her iddiaya belgeden alıntı arar. Komutlar README'de.
+- `rag/judge.py`: `Judge` ve kayıt döngüsü (`fill`) iki ölçümde ortak kullanılacak şekilde ayrıldı. Doğruluk puanlaması ve eski karar dosyaları değişmedi.
+- `tests/test_baglilik.py`: 5 test, model ve veri gerekmez.
+
+**Kararlar**
+- Judge doğru cevabı görmez. Doğru çıkan ama belgede olmayan cevap da `bagsiz` sayılır, bunlar şanslı tahmindir.
+- Bir iddia bile dayanaksızsa cevap `bagsiz` sayılır. İddia düzeyindeki sayılar raporda ayrıca var.
+- Karar iddialardan kodla hesaplanır, judge'a bir de genel karar sorulmaz. Alıntının belgede geçtiğini de kod denetler.
+- Belge metni kayıttan okunur: Naive ve Advanced'de son model çağrısındaki belgeler, Agentic'te bütün araç çıktıları (SQL sonuçları ve sorguları dahil). Gerçek Advanced ve Agentic kayıtlarıyla da çalıştı (yukarıdaki üç sistem kaydı).
+- "Belgeye bağlı" oranı yalnızca cevap verilen sorulardan hesaplanır. Çok çekimser kalan sistem iyi görünmesin diye bütün sorular üzerinden "dayanaksız cevap" oranı da verilir, sistemler onunla karşılaştırılır.
+
+**Sınama**
+- Claude'un yazdığı, kararı baştan belli 26 yapay cevapta Gemma 4 12B (4-bit, CPU) 25 kez beklenen kararı verdi. Ayrıldığı cevap: belgede "21.12.2026" yazarken "21 Aralık 2026 Pazartesi" diyen cevabı, gün adı belgede geçmediği için dayanaksız saydı. Talimat buna göre değiştirilmedi.
+- Doğruluk judge'ında olduğu gibi bu, güvenilirliği göstermez: cevapları ve kuralları aynı model yazdı.
+
+### 26 Aralık 2026: Öğrenci diliyle sorular, aramanın sonucu (dev)
+
+Aşağıdaki planla, 42 deneme ve 16 dev sorusunda (8 `tek`, 8 `cok`). **Ön sonuç:** öğrenci dilini insan kontrol etmedi, sorular da yapay zekâ yazımı.
+
+| Gerekli kanıt modele giden parçalarda (58 soru) | Asıl | Karaktersiz | Öğrenci dili |
+|---|---|---|---|
+| dense, ilk 5 (Naive) | %81,0 | %74,1 (bozulan 6, düzelen 2, p = 0,29) | **%63,8** (11 / 1, p = 0,006) |
+| hibrit + cross-encoder, ilk 3 (Advanced) | %81,0 | %82,8 (0 / 1, p = 1,00) | **%72,4** (5 / 0, p = 0,06) |
+| yalnızca BM25, ilk 5 | %65,5 | %41,4 (14 / 0, p < 0,001) | %41,4 (15 / 1, p < 0,001) |
+| hibrit aday listesi, ilk 20 | %94,8 | %89,7 | %81,0 |
+
+- **Naive'in araması bozuluyor:** 58 sorunun 11'inde kanıt ilk 5'ten düştü. Advanced'de düşüş yarısı kadar (8,6'ya karşı 17,2 puan), ama iki düşüş arasındaki fark için %95 aralık -1,7 ile +19,0 puan, yani Advanced'in daha dayanıklı olduğu kanıtlanmış değil.
+- **Türkçe karakterlerin yokluğu en çok BM25'i vuruyor.** "bütünleme" ile "butunleme" onun için iki ayrı kelime. Cross-encoder bunu telafi ediyor: karaktersiz yazımda Advanced hiç soru kaybetmedi.
+- **Yazım hatası ve kısaltma cross-encoder'ı da aşıyor,** çünkü doğru parça ilk 20 adaya giremeyebiliyor.
+- **Olası düzeltme (denenmedi, ekip kararı ister):** BM25'te hem belgeden hem sorgudan Türkçe karakterleri düşürmek. `rag/hybrid.py` Eren'in dosyasıdır.
+- Bu ölçümde sorgu yeniden yazma yok. Agentic kendi sorgusunu yazdığı için de burada yer almaz, ikisi cevap ölçümünde görülecek.
+- **Çalıştırma:** `python scripts/eval_student.py arama --advanced`, `mert` branch'inin `fdd4ef4` commit'inde. Hız için cross-encoder bfloat16 ile çalıştı. Asıl yazımda ilk 3, önceki fp32 kaydıyla 58 sorunun 58'inde aynı çıktı.
+- Kayıt ve yazımlar proje dosyalarında: `ogrenci-dili/ogrenci-arama-dev.json`, `ogrenci-dili/ogrenci_yazim.csv`.
+
+### 26 Aralık 2026: Öğrenci diliyle sorular, plan (sonuçlara bakılmadan yazıldı)
+
+- **Soru:** "butunleme ne zmn" gibi yazılınca hangi sistem bozuluyor, bozulma nereden geliyor?
+- **Üç yazım, aynı soru:** `asil`; `karaktersiz` (otomatik: Türkçe karakter, büyük harf ve noktalama yok); `ogrenci` (buna ek olarak yazım hatası, kısaltma, konuşma dili). Böylece bozulmanın harflerden mi kelimelerden mi geldiği ayrılır.
+- **Öğrenci dilini Claude yazdı** (İsmail'in isteğiyle): 200 soru ve 42 deneme sorusu, hepsi hiçbir ölçüme bakılmadan. Kişi adları, ders adları, kodlar ve sayılar korunur, ders adlarına yazım hatası konmaz. **İnsan kontrolü bekliyor.**
+- **Asıl ölçü, arama:** 42 deneme ve 16 dev sorusunda gerekli kanıtın Naive'in ilk 5'inde ve Advanced'in ilk 3'ünde bulunması. Arama rastgelelik içermez.
+- **İkinci ölçü, cevap:** 30 dev sorusunda üç sistemin asıl ve öğrenci diliyle verdiği cevaplar, judge ile. Judge soruyu asıl haliyle görür. Tek seed ve 4-bit model: `temperature=0.7` yüzünden bazı cevaplar yazım değişmese de değişirdi, tek soruya anlam yüklenmez.
+- **Sistemlere dokunulmaz.** Sonuca bakıp düzeltme (ör. sorgudan Türkçe karakter düşürme) yapılacaksa bu ayrı bir ekip kararıdır. Test soruları açılmaz.
+- **Betikler:** `scripts/student_questions.py`, `scripts/eval_student.py`. Yeni yazımlar soru dosyası gibi depoda değildir.
+
+### 26 Aralık 2026: "Naive'e daha çok belge" deneyinin planı (sonuçlara bakılmadan yazıldı)
+
+- **Soru:** Agentic'in harcadığı kadar token'ı Naive daha çok belge okumaya harcarsa aradaki fark kapanıyor mu? Bu ek bir deneydir, **asıl Naive 5 parçada kalır.**
+- **Yalnızca 30 dev sorusu,** seed 0, 1 ve 2. Test soruları açılmaz.
+- **Ajan:** Mert'in `mert` branch'indeki (`bf42494`) en iyi varyantı, yani net talimat ve `require_tool=True` birlikte. Aynı soru ve seed'lerle, aynı sunucuda çalıştırılır. Bu varyant henüz ajanın varsayılanı değil.
+- **Eşit bütçe:** Naive, k = 5, 10 ve 20 ile çalışır. Soru başına ortalama token'ı (girdi + çıktı) ajanınkine en yakın olan k "eşit bütçe" sayılır, diğerleri eğriyi gösterir. Seçim doğruluğa değil yalnızca token'a bakar.
+- **Asıl ölçü:** SQL hariç 23 soruda judge doğruluğu, eşit bütçeli Naive ile ajan arasında. SQL ayrı verilir: o bilgiler belgelerde yok, daha çok belge bunu değiştiremez.
+- **Yan ölçüler:** gerekli kanıtın modele ulaşması (16 soru), soru türüne göre doğruluk, cevaplanabilir sorularda gereksiz "yok".
+- **Yorum sınırı:** 30 soruyla ve 4-bit modelle bu bir ön denemedir. Üç seed aynı soruların tekrarıdır, bağımsız soru sayılmaz. Süreler karşılaştırılmaz: istem önbelleği açık çalışır.
+- `rag/naive.py`'ye `--k` eklendi, verilmezse eski davranış değişmez.
+
+### 26 Aralık 2026: Mert ve Eren'in branch'lerine uyum
+
+- **Düzeltilen hata:** `rag/oracle.py kaynak` Advanced'de modele giden 3 parça yerine 20 adaya bakıyordu, Agentic'te kanıtı hiç göremiyordu. İkisinde de hata vermeden yanlış grup yazardı. Naive etkilenmiyordu, önceki sonuçlar geçerli.
+- Yeni ortak işlev `shown_ids` (`rag/runs.py`): kayıttan modele gerçekten gösterilen parçaları okur, üç sistemde de çalışır. Kanıta bakan her ölçüm bunu kullanmalı.
+- `AGENTS.md`: Advanced, Agentic, verimlilik, HotpotQA ve prompt injection'ın durumu güncellendi.
+- **Eksik:** gerçek Advanced ve Agentic kayıtlarıyla denenmedi, kayıt biçimi `eren` (`e07dbb8`) ve `mert` (`bf42494`) kodundan alındı. Ajan bir bilgiyi SQL ile bulursa bu, kanıt gelmiş sayılmaz.
 
 ### 26 Aralık 2026: Contextual retrieval, test sonucu (ön sonuç)
 

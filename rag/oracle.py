@@ -17,11 +17,11 @@ from pathlib import Path
 from rag.data import ROOT, load_chunks, read_jsonl
 from rag.llm import LLM
 from rag.prompts import answer_messages
-from rag.runs import run_questions
+from rag.runs import run_questions, shown_ids
 
 QUESTIONS = ROOT / "data/questions/ytu_rag_qa.jsonl"
 TYPES = ("tek", "cok")
-# (kanit geldi mi, dogru belgeyle dogru mu) -> Naive'in yanlis cevabinin kaynagi
+# (kanit geldi mi, dogru belgeyle dogru mu) -> sistemin yanlis cevabinin kaynagi
 SOURCES = {
     (False, True): "arama",
     (True, True): "karisma",
@@ -42,7 +42,7 @@ def needed(q):
 
 
 def found(q, hit_ids):
-    """Arama yeterli kaniti getirdi mi?"""
+    """Modele giden parcalarda yeterli kanit var mi?"""
     return (any if q["type"] == "tek" else all)(e in hit_ids for e in q["evidence"])
 
 
@@ -90,7 +90,7 @@ def compare(runs, details, questions, system="naive"):
             raise SystemExit(f"{q['id']} (seed {seed}): {system if not a else Oracle.name} kararı --details dosyasında yok.")
         if a["answer"] != run["answer"]:
             raise SystemExit(f"{q['id']} (seed {seed}): --details başka bir çalıştırmanın cevaplarını puanlamış.")
-        ok = found(q, {h["id"] for s in run["steps"] if s["type"] == "search" for h in s["hits"]})
+        ok = found(q, shown_ids(run))
         rows.append({"id": q["id"], "seed": seed, "type": q["type"], "found": ok, "correct": a["correct"], "oracle_correct": b["correct"],
                      "source": None if a["correct"] else SOURCES[ok, b["correct"]],
                      "question": q["question"], "gold": q["answer"], "answer": a["answer"], "oracle_answer": b["answer"]})
@@ -116,12 +116,12 @@ def report(rows, system="naive"):
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("command", choices=["calistir", "kaynak"])
-    p.add_argument("files", nargs="*", help="kaynak: Naive kayıtları")
+    p.add_argument("files", nargs="*", help="kaynak: bir sistemin kayıtları")
     p.add_argument("--split", choices=["dev", "test"], default="dev")
     p.add_argument("--out", help="calistir: kayıtlar. kaynak: isteğe bağlı, soru başına sonuç (hata analizi için)")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--details", help="kaynak: `rag.judge rapor --details` çıktısı")
-    p.add_argument("--system", default="naive", help="kaynak: --details içindeki sistem adı")
+    p.add_argument("--system", default="naive", help="kaynak: --details içindeki sistem adı (naive, advanced, agentic)")
     args = p.parse_args()
     keep = lambda q: q["type"] in TYPES and q["split"] == args.split
     questions = [q for q in read_jsonl(QUESTIONS) if keep(q)]
@@ -132,7 +132,7 @@ def main():
         run_questions(Oracle(load_chunks("ytu"), questions, LLM(seed=args.seed)), QUESTIONS, args.out, keep=keep)
         return
     if not args.files or not args.details:
-        p.error("kaynak için Naive kayıtlarını ve --details verin")
+        p.error("kaynak için bir sistemin kayıtlarını ve --details verin")
     rows = compare([r for f in args.files for r in read_jsonl(f)], read_jsonl(args.details), {q["id"]: q for q in questions}, args.system)
     report(rows, args.system)
     if args.out:
