@@ -50,6 +50,16 @@ Kurulum ve komutlar: [README.md](../README.md).
 
 ## Kayıtlar
 
+### 27 Aralık 2026: Final sunumunun ilk hali
+
+- **Ne:** İsmail'in isteğiyle Claude 45 slaytlık İngilizce sunum hazırladı. Düzenlenebilir artifact olarak duruyor, bağlantısı İsmail'de.
+- **Düzen:** ortak giriş, İsmail (WP1), Mert (WP2), Eren (WP3), ortak sonuç ve ek. Her slaytta konuşmacı notu var.
+- **Sayılar:** yalnızca `60a6364` kayıtları ve bunların judge sonuçları. Kaynak: üç rapor taslağı ve `hata-analizi-sql-cok-adimli.md`. Eski dev denemelerinin sayıları girmedi. Contextual retrieval notu ve sayıları var.
+- **Kayıtlardan yeniden hesaplananlar:** token, süre ve ajanın araç kullanımı. Taslaklarla aynı çıktı.
+- **Sonuç bekleyen yerler** ("Being scored"): doğru belge testi, öğrenci dili, savunmaların normal doğruluğa etkisi.
+- **Kontrol edilecek:** "Who did what" slaytındaki iş bölümü. Veritabanını kuran betik İsmail'in, SQL aracı Mert'in altında yazıyor. Mert ve Eren kendi bölümlerini okumalı.
+- Test soruları slaytlarda yazmıyor, örnekler dev bölümünden.
+
 ### 27 Aralık 2026: SQL ve çok adımlı soruların hata analizi
 
 Claude yaptı, **Mert (SQL) ve Eren (çok adımlı) kontrol edecek.** Rapora yapıştırılabilir İngilizce metin: [hata-analizi-sql-cok-adimli.md](hata-analizi-sql-cok-adimli.md). Etiketler ve sayım: `scripts/analiz_hata.py`. Yeni koşu yapılmadı.
