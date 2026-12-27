@@ -22,7 +22,7 @@ Son güncelleme: 27 Aralık 2026
 | Doğru belge testi | Kod hazır, 16 dev sorusunda denendi (4-bit) | `rag/oracle.py` |
 | Öğrenci diliyle sorular | Dev denemesi bitti (4-bit), yazımların insan kontrolü bekliyor | `scripts/student_questions.py`, `scripts/eval_student.py` |
 | Kanıta bağlılık ölçümü | Kod hazır, son kayıtlar Eren'in Mac'inde aynı judge ile puanlanacak | `rag/baglilik.py`, `rag/baglilik_talimati.md` |
-| Rapor, WP1 bölümü | İngilizce taslak, doğruluk ve bağlılık sayıları bekliyor | [wp1-report-draft.md](wp1-report-draft.md), `scripts/analiz_wp1.py` |
+| Rapor, WP1 bölümü | İngilizce taslak, doğruluk sonuçları girildi. Naive k=7, doğru belge testi, bağlılık ve insan etiketleri bekliyor | [wp1-report-draft.md](wp1-report-draft.md), `scripts/analiz_wp1.py` |
 | Advanced RAG | Eren'de, ilk sürüm hazır | `eren` branch'i |
 | Agentic RAG, SQL aracı | Mert'te, ilk sürüm hazır | `mert` branch'i |
 
@@ -48,6 +48,15 @@ Kurulum ve komutlar: [README.md](../README.md).
 - YÖ-007, YÖ-014, YÖ-097, YÖ-103 ve DD-007'nin metni asıl belgeyle bire bir doğrulanamadı. Bunlardan soru yazarken asıl belgeye de bakın.
 
 ## Kayıtlar
+
+### 27 Aralık 2026: WP1 bölümüne doğruluk sonuçları girildi
+
+- [Taslakta](wp1-report-draft.md) doğruluk, pass³, işaret testleri, H1-H3 yorumu ve judge kararlarına göre hata analizi var. H1 desteklendi, H2 yalnızca SQL'de, H3 doğrulanmadı (yönü uygun, anlamlı değil).
+- **Tek adımlı, kanıt geldiğinde doğru cevap:** Naive 86/99, Advanced 94/118, Agentic 40/49. Ajanın asıl sorunu aramaması: kanıtsız 63 "yok" cevabının 39'unda hiç araç çağırmadı.
+- **Naive'in kanıt gelen 13 yanlışının 6'sı eksik cevap** (`tek-003`, `tek-050`): iki bilgiden biri yazılmamış, katı puanlama kuralı yüzünden yanlış.
+- **WP3 taslağı için not (Eren):** cevaplanamaz sorulardaki "yok" oranı orada kelimeyle sayılıyor, ajanda %73,6. Judge'a göre %87,6, çünkü ajan başka sözlerle de reddediyor. İki sayı aynı şey diye okunmamalı.
+- `scripts/analiz_wp1.py`, ayrıntı dosyası varsa judge kararlarını kanıtla birlikte de sayar.
+- **Hâlâ `[PENDING]`:** Naive k=7, doğru belge testi, kanıta bağlılık, insan etiketleriyle uyum.
 
 ### 27 Aralık 2026: YTÜ testinin doğruluk sonucu
 

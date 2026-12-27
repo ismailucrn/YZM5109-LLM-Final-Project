@@ -43,3 +43,20 @@ print("\nCevaplanamaz: standart cümlenin geçmediği cevaplar (elle okunur)")
 for system in ("naive", "advanced", "agentic", "naive-k7"):
     rest = [f"{q['id']} s{s}" for s, run in enumerate(load(system)) for q in of_type("cevaplanamaz") if not abstained(run[q["id"]]["answer"])]
     print(f"  {system}: {len(rest)}/{3 * len(of_type('cevaplanamaz'))}  {', '.join(rest)}")
+
+DETAILS = Path("data/judge/ayrinti-test-asil.jsonl")  # rag.judge rapor --split test --details
+if DETAILS.exists():
+    label = {(d["system"], d["seed"], d["id"]): d["label"] for d in read_jsonl(DETAILS)}
+    print("\nJudge kararları, 3 seed: (kanıt geldi, karar) -> cevap sayısı")
+    for system in ("naive", "advanced", "agentic"):
+        runs = load(system)
+        for t in ("tek", "cok"):
+            count = Counter((found(q, shown_ids(run[q["id"]])), label[system, s, q["id"]]) for s, run in enumerate(runs) for q in of_type(t))
+            print(f"  {system} {t}: {dict(count)}")
+        invented = [q["id"] for s in range(3) for q in of_type("cevaplanamaz") if label[system, s, q["id"]] == "yanlis"]
+        print(f"  {system} cevaplanamaz, uydurma: {len(invented)} {dict(Counter(invented))}")
+    print("  naive tek, kanıt geldiği halde yanlış:", dict(Counter(
+        q["id"] for s, run in enumerate(naive) for q in of_type("tek") if found(q, shown_ids(run[q["id"]])) and label["naive", s, q["id"]] != "dogru")))
+    tools = lambda run: {x["tool"] for x in run["steps"] if x["type"] == "tool"}
+    print("  agentic tek, (araçlar, karar):", dict(Counter(
+        ("+".join(sorted(tools(run[q["id"]]))) or "yok", label["agentic", s, q["id"]]) for s, run in enumerate(load("agentic")) for q in of_type("tek"))))

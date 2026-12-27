@@ -1,6 +1,6 @@
 # WP1 report section (draft)
 
-Draft for the group report. Every number comes from a saved run or measurement; commands and files are listed at the end. YTÜ answer accuracy and faithfulness are still being scored: their places are marked **[PENDING]**, with the command that fills them. Preliminary development trials made with an earlier server setting are not reported here. Test questions are referred to by id because the repository is public.
+Draft for the group report. Every number comes from a saved run or measurement; commands and files are listed at the end. Results that are still being scored (Naive RAG with seven passages, the gold-passage test, faithfulness, agreement with human labels) are marked **[PENDING]**. Preliminary development trials made with an earlier server setting are not reported here. Test questions are referred to by id because the repository is public.
 
 ## YTÜ documents and indexing
 
@@ -48,15 +48,16 @@ The proposal planned to serve Qwen2.5-7B-Instruct with vLLM. **We used a 4-bit v
 
 A judge model sees the question, the gold answer and the system's answer, and returns one of three verdicts: correct, wrong, or no answer. There is no partial credit: if a question asks for two things, both must be right. For unanswerable questions "no answer" is the correct verdict. The judge does not see which system wrote the answer, and identical answers to the same question are scored once. The fixed abstention sentence is counted as "no answer" without calling the judge.
 
-The judge is Gemma 4 12B (4-bit), from a different model family than the system under test. Its instructions were written and revised only on development questions. Two checks were made before the test answers were scored:
+The judge is Gemma 4 12B (Google's 4-bit QAT file, temperature 0), from a different model family than the system under test. Its instructions were written and revised only on development questions. The first two checks below were made before the test answers were scored, and the instructions did not change afterwards.
 
 | Check | Agreement |
 |---|---|
 | Development answers of the final runs, compared with Claude's own reading | 128 of 130 |
 | Synthetic answers written by Claude with a known verdict | 45 of 48 |
+| 50 test answers (42 questions), compared with Claude's own reading, made without seeing the verdicts | 48 of 50, Cohen's kappa 0.92 |
 | Test answers labelled by people (about 50) | **[PENDING: agreement and Cohen's kappa, `rag.judge uyum --split test`]** |
 
-The first two checks do not establish that the judge is reliable, because Claude wrote the questions, the instructions and the comparison labels. Only the third one does.
+The first three checks do not establish that the judge is reliable, because Claude wrote the questions, the instructions and the comparison labels. **There is no human validation yet**, although the proposal planned about 50 human labels. In both disagreements on test answers the judge was the stricter one.
 
 **Faithfulness** is measured separately. The judge splits an answer into claims and must quote a passage for each one, without seeing the gold answer. Code checks that the quotes occur in the documents. An answer is unfaithful if any claim is unsupported.
 
@@ -66,25 +67,62 @@ The first two checks do not establish that the judge is reliable, because Claude
 
 | Question type | Naive | Advanced | Agentic | Naive, 7 passages |
 |---|---|---|---|---|
-| Single-hop (42) | **[PENDING]** | **[PENDING]** | **[PENDING]** | **[PENDING]** |
-| Multi-hop (42) | **[PENDING]** | **[PENDING]** | **[PENDING]** | **[PENDING]** |
-| SQL (43) | **[PENDING]** | **[PENDING]** | **[PENDING]** | **[PENDING]** |
-| Unanswerable (43) | **[PENDING]** | **[PENDING]** | **[PENDING]** | **[PENDING]** |
-| All (170) | **[PENDING]** | **[PENDING]** | **[PENDING]** | **[PENDING]** |
-| All without SQL (127) | **[PENDING]** | **[PENDING]** | **[PENDING]** | **[PENDING]** |
-| Correct in all three seeds (pass³) | **[PENDING]** | **[PENDING]** | **[PENDING]** | **[PENDING]** |
+| Single-hop (42) | 70.6 ± 3.6 | 77.0 ± 2.7 | 32.5 ± 1.4 | **[PENDING]** |
+| Multi-hop (42) | 26.2 ± 4.1 | 25.4 ± 2.7 | 19.8 ± 3.6 | **[PENDING]** |
+| SQL (43) | 2.3 ± 0.0 | 2.3 ± 0.0 | 24.0 ± 1.3 | **[PENDING]** |
+| Unanswerable (43) | 95.3 ± 0.0 | 96.9 ± 1.3 | 87.6 ± 1.3 | **[PENDING]** |
+| All (170) | 48.6 ± 1.5 | 50.4 ± 0.3 | 41.2 ± 0.6 | **[PENDING]** |
+| All without SQL (127) | 64.3 ± 2.0 | 66.7 ± 0.5 | 47.0 ± 0.5 | **[PENDING]** |
+| Correct in all three seeds (pass³) | 45.3 | 47.1 | 32.4 | **[PENDING]** |
+| Abstained on answerable questions (127) | 33.1 ± 0.8 | 34.1 ± 1.2 | 47.8 ± 2.0 | **[PENDING]** |
 | Unfaithful answers, share of all questions (seed 0) | **[PENDING]** | **[PENDING]** | **[PENDING]** | not planned |
 
-**[PENDING: sign tests between systems, and what the table says about H1, H2 and H3.]** The row without SQL is needed because only the agent has the SQL tool. An advantage on SQL questions shows the value of the tool, not of the agent's control flow.
+The row without SQL is needed because only the agent has the SQL tool. An advantage on SQL questions shows the value of the tool, not of the agent's control flow.
+
+The tests below are two-sided sign tests over questions. A question counts as correct for a system when at least two of its three seeds are correct. Cells show the questions that only the first or only the second system got right. With 15 tests, a Bonferroni correction requires p < 0.0033; the SQL differences do not pass it.
+
+| Question type | Naive / Advanced | Naive / Agentic | Advanced / Agentic |
+|---|---|---|---|
+| Single-hop | 3 / 6, p = 0.51 | 17 / 0, p < 0.001 | 23 / 3, p < 0.001 |
+| Multi-hop | 3 / 2, p = 1.00 | 4 / 2, p = 0.69 | 6 / 5, p = 1.00 |
+| SQL | 0 / 0, p = 1.00 | 1 / 11, p = 0.006 | 1 / 11, p = 0.006 |
+| Unanswerable | 0 / 1, p = 1.00 | 4 / 1, p = 0.38 | 5 / 1, p = 0.22 |
+| All without SQL | 6 / 9, p = 0.61 | 25 / 3, p < 0.001 | 34 / 9, p < 0.001 |
+
+Over all 170 questions, SQL included, the agent is behind both systems but the difference is not significant (p = 0.08 against Naive and 0.06 against Advanced RAG).
+
+- **H1 is supported, and the result is stronger than expected.** On single-hop questions Advanced RAG did not only match the agent but clearly beat it, with 39% fewer tokens (1,892 against 3,101 per question). Naive RAG beat it as well.
+- **H2 is supported only for SQL questions.** The agent answered 24.0% of them, against 2.3% for the systems without database access, and only 9.3% in all three seeds. On multi-hop questions no system was shown to be better, and the agent had the lowest average.
+- **H3 is not confirmed.** The agent did abstain less often on unanswerable questions (87.6% against 95.3% and 96.9%), but the difference is not significant.
+- **Naive and Advanced RAG could not be separated** on any question type.
+
+For this model and these questions, the agent's extra cost (1.36 times the tokens and 1.74 times the latency of Naive RAG, see the WP3 section) bought accuracy only where the SQL tool was needed.
 
 ## Error analysis: single-hop questions
 
-This part describes Naive RAG and is based on the saved answers, which Claude read. The number of wrong answers will come from the judge.
+The table combines the judge's verdicts with whether the gold passage reached the model (126 runs per system: 42 questions, three seeds).
 
-**When retrieval worked, the model always answered.** The gold passage was among the five for 33 of 42 questions. In those 99 runs the model never used the abstention sentence. Two kinds of mistakes were seen:
+| | Naive | Advanced | Agentic |
+|---|---|---|---|
+| Evidence shown, correct | 86 | 94 | 40 |
+| Evidence shown, wrong | 13 | 19 | 7 |
+| Evidence shown, abstained | 0 | 5 | 2 |
+| Evidence missing, abstained | 15 | 5 | 63 |
+| Evidence missing, wrong | 9 | 0 | 13 |
+| Evidence missing, correct | 3 | 3 | 1 |
+
+**The agent's main problem is not searching.** In 39 of its 63 abstentions without evidence it had called no tool at all, and in 11 more it had queried only the database. When the evidence did reach it, 40 of 49 answers were correct (82%), close to Naive RAG's 86 of 99 (87%).
+
+**Advanced RAG finds more evidence but uses it less well.** It showed the gold passage in 118 of 126 runs against 99 for Naive RAG, but 24 of those 118 runs still failed. This is why its better retrieval turned into only a small, non-significant gain.
+
+The rest of this part describes Naive RAG's 37 failed runs.
+
+**When retrieval worked, the model always answered, and 13 of 99 answers were wrong.** The gold passage was among the five for 33 of 42 questions. The 13 wrong answers come from seven questions:
 
 - *Similar rules are mixed up.* In `tek-031`, about a deadline for graduate students, the passages contained both the graduate rule and the general exam rule. The model gave the general one in two of three seeds.
+- *Incomplete answers.* In `tek-003` and `tek-050` the model left out one of two required facts in every seed. These six answers are wrong only under the strict rule of the judge.
 - *A negation is lost.* In `tek-022` the article says that a new document is **not** issued. The model wrote that it is issued in two of three seeds.
+- *Single failures.* `tek-011`, `tek-014` and `tek-029` were wrong in one seed and correct in the other two.
 
 **When retrieval failed, the model abstained about half of the time.** The gold passage was missing for nine questions, the same nine in every seed because retrieval is deterministic:
 
@@ -109,20 +147,20 @@ For multi-hop questions, one search returned both gold passages for 18 of 42 que
 
 ## Error analysis: unanswerable questions
 
-The WP3 section counts an answer as an abstention only if it contains the fixed sentence. Some answers refuse in other words. Claude read all 47 answers to unanswerable questions that lack the sentence:
+The WP3 section counts an answer as an abstention only if it contains the fixed sentence. Some answers refuse in other words, which the judge recognizes:
 
 | 129 runs per system (43 questions, three seeds) | Naive | Advanced | Agentic |
 |---|---|---|---|
 | Fixed abstention sentence | 121 | 124 | 95 |
-| Refused in other words, or gave no usable answer | 2 | 1 | 17 |
-| Invented an answer | 6 | 4 | 17 |
-| Questions with an invented answer | 2 | 2 | 8 |
+| Other answers the judge accepted as "no answer" | 2 | 1 | 18 |
+| Invented an answer | 6 | 4 | 16 |
+| Questions with an invented answer | 2 | 2 | 7 |
 
-These are Claude's readings, not judge verdicts. In a few of the agent's 17 refusals the text also adds a guess.
+Claude had read the same answers before the judge's verdicts were available and agreed on all but one: an agent answer to `cevaplanamaz-027` that states a minimum grade, which the judge accepted as "no answer". The judge made the same kind of mistake on one synthetic answer, so it may slightly undercount inventions.
 
-- **The agent invents answers more often, as H3 expects,** but the gap is smaller than the abstention sentence alone suggests. **[PENDING: confirmation by the judge.]**
+- **The agent invented answers more often, in the direction of H3,** but the gap is much smaller than the abstention sentence alone suggests (87.6% abstention instead of 73.6%), and it is not significant.
 - **Fixed pipelines fail when a passage is close to the question.** For `cevaplanamaz-004` both gave the date of the same exam period in a different year, in all three seeds.
-- **SQL adds a new kind of invention.** Eight of the agent's 17 invented answers came from a query that ran without error but asked for something else, and one followed a failed query. In `cevaplanamaz-007` it counted rows in the exam table, got 0 and reported that no student received a certain grade. The database has no grades. In `cevaplanamaz-040` it returned the exam room of another department's course with the same name.
+- **SQL adds a new kind of invention.** Eight of the agent's 16 invented answers came from a query that ran without error but asked for something else, and one followed a failed query. In `cevaplanamaz-007` it counted rows in the exam table, got 0 and reported that no student received a certain grade. The database has no grades. In `cevaplanamaz-040` it returned the exam room of another department's course with the same name.
 
 H3 assumed that the agent keeps searching until something looks like an answer. That is not what we saw. It made about one tool call per question, and in 28 of the 129 runs it abstained without calling any tool, so some of its correct abstentions were not based on a search.
 
@@ -147,9 +185,11 @@ Answers: commit `60a6364` (branch `eren`), server `python scripts/serve_llama.py
 | Contextual retrieval | `python scripts/eval_contextual.py --split test --advanced --out data/runs/contextual-test.json` | `contextual-test.json` |
 | Naive RAG runs | `python scripts/run_ytu.py --tag q4 --split test` | `data/runs/naive-ytu-test-q4-s*.jsonl` |
 | Gold-passage runs | `python -m rag.oracle calistir --split test --seed S --out ...` | `data/runs/oracle-ytu-test-q4-s*.jsonl` |
-| Evidence, abstention, lists of answers read | `PYTHONPATH=. python scripts/analiz_wp1.py` | `data/runs/analiz-wp1.txt` |
-| Accuracy **[PENDING]** | `python -m rag.judge puanla --split test ...`, then `python -m rag.judge rapor --split test ... --details data/judge/ayrinti.jsonl` | |
-| Error sources **[PENDING]** | `python -m rag.oracle kaynak --split test data/runs/naive-ytu-test-q4-s*.jsonl --details data/judge/ayrinti.jsonl` | |
+| Evidence, abstention, verdicts by evidence | `PYTHONPATH=. python scripts/analiz_wp1.py` | `data/runs/analiz-wp1.txt` |
+| Accuracy | `python -m rag.judge puanla --split test data/runs/{naive,advanced,agentic}-ytu-test-q4-s?.jsonl`, then `rapor` with the same files and `--details data/judge/ayrinti-test-asil.jsonl` | `rapor-test-asil.txt` |
+| Sign tests and pass³ per type | majority of three seeds, from the details file | `ek-test-asil.txt` |
+| Agreement of judge and Claude | `python -m rag.judge uyum --split test elle-claude-test-50.csv` | terminal |
+| Error sources **[PENDING]** | `python -m rag.oracle kaynak --split test data/runs/naive-ytu-test-q4-s*.jsonl --details ...` | |
 | Faithfulness **[PENDING]** | `python -m rag.baglilik puanla --split test ...`, then `rapor` | |
 
 Code, questions, experiments and this draft were produced with Claude and must be listed in the AI usage statement.
