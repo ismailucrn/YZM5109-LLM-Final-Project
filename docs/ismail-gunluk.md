@@ -50,6 +50,12 @@ Kurulum ve komutlar: [README.md](../README.md).
 
 ## Kayıtlar
 
+### 28 Aralık 2026: Sunumdan standart sapma ve işaret testi slaytı çıkarıldı
+
+- **İsmail'in isteği:** ekteki "Accuracy with standard deviations and sign tests" slaytı kaldırıldı, sunum 47 slayt. Ekte yalnızca 47. slayt (diğer saldırılar) kaldı.
+- **Slayt 17:** alt not artık standart sapmalar için eke değil rapora yönlendiriyor (tablo `docs/wp1-report-draft.md` içinde).
+- Çıkarılan slaytın kopyası proje dosyalarında: `sunum/cikarilan-tests.html`.
+
 ### 28 Aralık 2026: Sunumdan sınırlar slaytı çıkarıldı
 
 - **İsmail'in isteği:** 46. slayt ("Limits you should keep in mind") kaldırıldı, sunum 48 slayt. Sonuç slaytı artık 46, ekler 47 ve 48. Eski kayıtlardaki 46 bu çıkarılan slayttır.
