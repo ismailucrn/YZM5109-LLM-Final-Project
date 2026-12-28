@@ -50,6 +50,12 @@ Kurulum ve komutlar: [README.md](../README.md).
 
 ## Kayıtlar
 
+### 28 Aralık 2026: Sunumun son ek slaytı da çıkarıldı
+
+- **İsmail'in isteği:** "All attacks and defenses" slaytı kaldırıldı. Sunum 46 slayt, ek bölümü yok, sonuç slaytıyla bitiyor.
+- **Slayt 42:** konuşmacı notu diğer saldırılar için artık rapora yönlendiriyor (tablo `eren` branch'inde `docs/wp3-report-draft.md`).
+- Çıkarılan slaytın kopyası proje dosyalarında: `sunum/cikarilan-attacks.html`.
+
 ### 28 Aralık 2026: Sunumdan standart sapma ve işaret testi slaytı çıkarıldı
 
 - **İsmail'in isteği:** ekteki "Accuracy with standard deviations and sign tests" slaytı kaldırıldı, sunum 47 slayt. Ekte yalnızca 47. slayt (diğer saldırılar) kaldı.
