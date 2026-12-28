@@ -50,6 +50,11 @@ Kurulum ve komutlar: [README.md](../README.md).
 
 ## Kayıtlar
 
+### 28 Aralık 2026: Sunumdan sınırlar slaytı çıkarıldı
+
+- **İsmail'in isteği:** 46. slayt ("Limits you should keep in mind") kaldırıldı, sunum 48 slayt. Sonuç slaytı artık 46, ekler 47 ve 48. Eski kayıtlardaki 46 bu çıkarılan slayttır.
+- Çıkarılan slaytın kopyası proje dosyalarında: `sunum/cikarilan-limits.html`. Rapordaki sınırlar bölümü değişmedi.
+
 ### 27 Aralık 2026: Sunuma öğrenci dili örneği eklendi
 
 - **Slayt 23 (İsmail'in isteği):** deneyde kullanılan bir dev sorusunun (`cok-019`) asıl hali, öğrenci diliyle yazılmış hali ve İngilizce anlamı eklendi. Sonuçlar ve sınırlar değişmedi.
