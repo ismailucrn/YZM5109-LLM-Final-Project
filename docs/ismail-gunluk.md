@@ -50,6 +50,37 @@ Kurulum ve komutlar: [README.md](../README.md).
 
 ## Kayıtlar
 
+### 28 Aralık 2026: Slayt 45'ten iki madde çıkarıldı
+
+- **İsmail'in isteği:** "Hand-written questions" ve "Human labels for the judge" maddeleri kaldırıldı. Soruları Claude'un yazdığı slayt 14'te, 50 etiketin nasıl verildiği slayt 16'nın konuşmacı notunda duruyor. 45'in notu bu iki slayta yönlendiriyor.
+
+### 28 Aralık 2026: Sunumun son ek slaytı da çıkarıldı
+
+- **İsmail'in isteği:** "All attacks and defenses" slaytı kaldırıldı. Sunum 46 slayt, ek bölümü yok, sonuç slaytıyla bitiyor.
+- **Slayt 42:** konuşmacı notu diğer saldırılar için artık rapora yönlendiriyor (tablo `eren` branch'inde `docs/wp3-report-draft.md`).
+- Çıkarılan slaytın kopyası proje dosyalarında: `sunum/cikarilan-attacks.html`.
+
+### 28 Aralık 2026: Sunumdan standart sapma ve işaret testi slaytı çıkarıldı
+
+- **İsmail'in isteği:** ekteki "Accuracy with standard deviations and sign tests" slaytı kaldırıldı, sunum 47 slayt. Ekte yalnızca 47. slayt (diğer saldırılar) kaldı.
+- **Slayt 17:** alt not artık standart sapmalar için eke değil rapora yönlendiriyor (tablo `docs/wp1-report-draft.md` içinde).
+- Çıkarılan slaytın kopyası proje dosyalarında: `sunum/cikarilan-tests.html`.
+
+### 28 Aralık 2026: Sunumdan sınırlar slaytı çıkarıldı
+
+- **İsmail'in isteği:** 46. slayt ("Limits you should keep in mind") kaldırıldı, sunum 48 slayt. Sonuç slaytı artık 46, ekler 47 ve 48. Eski kayıtlardaki 46 bu çıkarılan slayttır.
+- Çıkarılan slaytın kopyası proje dosyalarında: `sunum/cikarilan-limits.html`. Rapordaki sınırlar bölümü değişmedi.
+
+### 27 Aralık 2026: Sunuma öğrenci dili örneği eklendi
+
+- **Slayt 23 (İsmail'in isteği):** deneyde kullanılan bir dev sorusunun (`cok-019`) asıl hali, öğrenci diliyle yazılmış hali ve İngilizce anlamı eklendi. Sonuçlar ve sınırlar değişmedi.
+
+### 27 Aralık 2026: İsmail'in İngilizce konuşma metni
+
+- Sunumun 1-23. slaytları için sade İngilizce konuşma metni, gelebilecek sorulara kısa cevaplar ve zor kelimeler hazırlandı. Yaklaşık 2.300 kelime, 18-21 dakika. Metin İsmail'in özel belgesinde, depoda değil.
+- Sayılar sunumun canlı halinden ve `docs/wp1-report-draft.md` dosyasından alındı. Sunumda değişiklik yapılmadı.
+- "Belgeleri nasıl parçaladınız?" sorusuna ayrıntılı cevap eklendi, kurallar `scripts/clean_corpus.py` dosyasından. Ölçülen: 414 maddenin 378'i tek parça kaldı, 25 parçada listenin giriş cümlesi tekrarlandı. Farklı parça boyutları denenmedi.
+
 ### 27 Aralık 2026: WP1 bölümünde insan kontrolü bilgisi güncellendi
 
 - **Yeni bilgi (İsmail):** ekip 200 soruyu ve doğru cevaplarını kontrol etti. 50 test cevabına da Claude'un puanlamasından sonra İsmail baktı ve aynı sonuçları buldu.
