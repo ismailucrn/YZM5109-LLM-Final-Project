@@ -1,4 +1,4 @@
-"""Teslim zip'ini hazırlar: rapor, kod, çıktılar ve AI kullanım kaydı. Yüklemez.
+"""Teslim zip'ini hazırlar: rapor, sunum, kod, çıktılar, AI kullanım kaydı ve akran değerlendirmesi. Yüklemez.
 
     python scripts/teslim_paketi.py
 
@@ -24,6 +24,8 @@ Repository: https://github.com/ismailucrn/YZM5109-LLM-Final-Project
 | Folder or file | Content |
 |---|---|
 | `report/report.pdf` | Report (IEEE conference template), LaTeX source in `report/source/` |
+| `slides.pdf` | Presentation, 28 December 2026 |
+| `Peer_Evaluation.docx` | Peer evaluation of the three members |
 | `AI_USAGE_LOG.md` | AI usage log of all three members |
 | `outputs/` | Result tables as text, and the manual check of 45 test questions |
 | `code/` | Code, tests, configuration, data and all run records |
@@ -101,6 +103,8 @@ files["AI_USAGE_LOG.md"] = log
 if not log or b"DRAFT" in log:
     missing.append("docs/ai-usage-log.md: İsmail'in bölümü taslak, onayı gerekiyor")
 
+add("slides.pdf", ROOT / "data/teslim/slides.pdf", "sunum")
+add("Peer_Evaluation.docx", ROOT / "data/teslim/Peer_Evaluation_Group.docx", "akran değerlendirmesi")
 add("report/report.pdf", ROOT / "data/rapor-taslak.pdf", "rapor PDF'i")
 add("report/source/main.tex", ROOT / "report/main.tex", "rapor kaynağı")
 add("report/source/numaralar.tex", ROOT / "report/numaralar.tex", "öğrenci numaraları")
