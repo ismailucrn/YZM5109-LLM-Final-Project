@@ -266,5 +266,6 @@ Geliştirme denemesidir, rapora girmez: model 4-bit, sorular yapay zekâ yazım�
 | 27 Aralık 2026 | Claude Code (Opus 5.6) | Ortak rapor ve sunum notları | "Önce konuşma metnin ve soru-cevapların, ardından tek rapor" | Sayılar taslaklarla otomatik karşılaştırıldı, kaynaklar arXiv ve doi.org'dan doğrulandı. İnsan kontrolü yapılmadı |
 | 27 Aralık 2026 | Claude Code (Opus 5.6) | 45 sorunun kontrol listeleri | "Neleri kontrol etmem gerekli söyle ben yapacağım" | Kontrolü Mert yaptı: 44 doğru, 1 kararsız |
 | 27 Aralık 2026 | Claude Code (Opus 5.6) | Teslim zip'i ve ortak AI kullanım kaydı | "Zip'i hazırla" | Zip boş klasörde açıldı, testler ve değerlendirme komutları orada çalıştırıldı |
+| 28 Aralık 2026 | Claude Code (Opus 5.6) | Sunuma hazırlık dosyası (Türkçe anlatım, kolay İngilizce metin) | "Sunuma hazırlık dosyası hazırla" | Sayılar raporla karşılaştırıldı. Dosya git'e girmez |
 
 Mert'in kendi kontrolü (kodu okuma, cevapları okuma) yapıldıkça bu tabloya eklenmeli.
