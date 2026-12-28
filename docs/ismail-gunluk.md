@@ -50,6 +50,10 @@ Kurulum ve komutlar: [README.md](../README.md).
 
 ## Kayıtlar
 
+### 28 Aralık 2026: Slayt 45'ten iki madde çıkarıldı
+
+- **İsmail'in isteği:** "Hand-written questions" ve "Human labels for the judge" maddeleri kaldırıldı. Soruları Claude'un yazdığı slayt 14'te, 50 etiketin nasıl verildiği slayt 16'nın konuşmacı notunda duruyor. 45'in notu bu iki slayta yönlendiriyor.
+
 ### 28 Aralık 2026: Sunumun son ek slaytı da çıkarıldı
 
 - **İsmail'in isteği:** "All attacks and defenses" slaytı kaldırıldı. Sunum 46 slayt, ek bölümü yok, sonuç slaytıyla bitiyor.
