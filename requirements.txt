@@ -1,4 +1,5 @@
 numpy
 openai>=2
+langgraph>=1
 sentence-transformers>=5
 pytest

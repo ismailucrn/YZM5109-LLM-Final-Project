@@ -4,3 +4,12 @@
 
 .DS_Store
 __pycache__/
+
+# Veri paketinden cikan rehber kopyasi. Asli AGENTS.md
+/ONCE-BENI-OKU.md
+
+# Rapordaki ogrenci numaralari ve derleme ciktisi
+/report/numaralar.tex
+/report/*.pdf
+/report/*.png
+/report/*.jpg
